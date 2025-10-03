@@ -1,0 +1,14 @@
+import dotenv from "dotenv";
+dotenv.config();
+
+export const env = {
+  CLIENT_URL: process.env.CLIENT_URL | "http://localhost:5173",
+  SERVER_PORT: process.env.PORT | 8000,
+  MONGO_URI: process.env.MONGO_URI,
+};
+
+// Exit on absence of key environment variables
+if (!env.MONGO_URI) {
+  console.error("MONGO_URI is required.");
+  process.exit(1);
+}
