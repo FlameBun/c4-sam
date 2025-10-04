@@ -57,7 +57,7 @@ const programDeclarationRequestSchema = new Schema(
           evaluatedBy: {
             type: Schema.Types.ObjectId,
             ref: "User",
-            required: true,
+            default: null,
           },
         },
       ],
@@ -92,7 +92,7 @@ const programDeclarationRequestSchema = new Schema(
           evaluatedBy: {
             type: Schema.Types.ObjectId,
             ref: "User",
-            required: true,
+            default: null,
           },
         },
       ],
