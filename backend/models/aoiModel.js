@@ -1,23 +1,29 @@
 import mongoose, { Schema } from "mongoose";
 
-const aoiSchema = new Schema({
-  name: {
+const areaOfInterestSchema = new Schema({
+  associatedMajor: {
+    name: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    ref: {
+      type: Schema.Types.ObjectId,
+      ref: "Program",
+      required: true,
+      unique: true,
+    },
+  },
+  collegeAcronym: {
     type: String,
     required: true,
-    unique: true,
   },
-  associatedMajor: {
-    type: Schema.Types.ObjectId,
-    ref: "Program",
-    required: true,
-  },
-  department: {
-    type: Schema.Types.ObjectId,
-    ref: "Department",
+  subject: {
+    type: String,
     required: true,
   },
 });
 
-const AOI = mongoose.Model("AOI", aoiSchema);
+const AreaOfInterest = mongoose.Model("AreaOfInterest", areaOfInterestSchema);
 
-export default AOI;
+export default AreaOfInterest;

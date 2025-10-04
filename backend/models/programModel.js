@@ -11,9 +11,12 @@ const programSchema = new Schema({
     required: true,
     index: true,
   },
-  department: {
-    type: Schema.Types.ObjectId,
-    ref: "Department",
+  collegeAcronym: {
+    type: String,
+    required: true,
+  },
+  subject: {
+    type: String,
     required: true,
   },
 });

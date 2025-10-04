@@ -52,46 +52,12 @@ const studentSchema = new Schema({
     ref: "Program",
     default: null,
   },
-  college: {
-    type: new Schema(
-      {
-        ref: {
-          type: Schema.Types.ObjectId,
-          ref: "College",
-          required: true,
-        },
-        name: {
-          type: String,
-          required: true,
-        },
-        acronym: {
-          type: String,
-          required: true,
-        },
-      },
-      { _id: false }
-    ),
+  collegeAcronym: {
+    type: String,
     default: null,
   },
-  department: {
-    type: new Schema(
-      {
-        ref: {
-          type: Schema.Types.ObjectId,
-          ref: "Department",
-          required: true,
-        },
-        name: {
-          type: String,
-          required: true,
-        },
-        acronym: {
-          type: String,
-          required: true,
-        },
-      },
-      { _id: false }
-    ),
+  subject: {
+    type: String,
     default: null,
   },
   classStanding: {
@@ -113,8 +79,86 @@ const studentSchema = new Schema({
   },
   aoi: {
     type: Schema.Types.ObjectId,
-    ref: "AOI",
+    ref: "AreaOfInterest",
     default: null,
+  },
+  majors: {
+    type: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+        major: {
+          type: Schema.Types.ObjectId,
+          ref: "Program",
+          required: true,
+        },
+        degreeRequirements: {
+          type: Schema.Types.ObjectId,
+          ref: "DegreeRequirements",
+          required: true,
+        },
+      },
+    ],
+    required: true,
+    default: [],
+  },
+  minors: {
+    type: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+        minor: {
+          type: Schema.Types.ObjectId,
+          ref: "Program",
+          required: true,
+        },
+        degreeRequirements: {
+          type: Schema.Types.ObjectId,
+          ref: "DegreeRequirements",
+          required: true,
+        },
+      },
+    ],
+    required: true,
+    default: [],
+  },
+  plannedMajors: {
+    type: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+        major: {
+          type: Schema.Types.ObjectId,
+          ref: "Program",
+          required: true,
+        },
+      },
+    ],
+    required: true,
+    default: [],
+  },
+  plannedMinors: {
+    type: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+        minor: {
+          type: Schema.Types.ObjectId,
+          ref: "Program",
+          required: true,
+        },
+      },
+    ],
+    required: true,
+    default: [],
   },
 });
 
