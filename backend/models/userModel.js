@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema";
 import { classStandingEnum } from "./shared/classStandingEnum";
+import { userNameSchema } from "./shared/userNameSchema";
 
 const userSchema = new Schema(
   {
@@ -18,17 +19,8 @@ const userSchema = new Schema(
       unique: true,
     },
     name: {
-      first: {
-        type: String,
-        required: true,
-      },
-      middle: {
-        type: String,
-      },
-      last: {
-        type: String,
-        required: true,
-      },
+      type: userNameSchema,
+      required: true,
     },
     email: {
       type: String,
@@ -38,9 +30,6 @@ const userSchema = new Schema(
   },
   { discriminatorKey: "role", collection: "users" }
 );
-
-// Base User model
-export const User = mongoose.Model("User", userSchema);
 
 const studentSchema = new Schema({
   universityEntry: {
@@ -160,7 +149,76 @@ const studentSchema = new Schema({
     required: true,
     default: [],
   },
+  shoppingCart: {
+    type: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Class",
+      },
+    ],
+    required: true,
+    default: [],
+  },
+  auditLogEntries: {
+    type: [
+      new Schema(
+        {
+          actor: {
+            ref: {
+              type: {
+                type: Schema.Types.ObjectId,
+                ref: "User",
+              },
+              required: true,
+            },
+            name: {
+              type: userNameSchema,
+              required: true,
+            },
+            role: {
+              type: String,
+              enum: ["student", "instructor", "academic_advisor", "registrar"],
+              required: true,
+            },
+          },
+          actionType: {
+            type: String,
+            required: true,
+          },
+          actionDescription: {
+            type: String,
+            required: true,
+          },
+          note: {
+            type: String,
+            default: null,
+          },
+        },
+        { timestamps: { createdAt: true, updatedAt: false } }
+      ),
+    ],
+    required: true,
+    default: [],
+  },
 });
+
+const academicAdvisorSchema = new Schema({
+  level: {
+    type: String,
+    enum: ["department", "college", "university"],
+    required: true,
+  },
+  collegeAcronym: {
+    type: String,
+  },
+  subject: {
+    type: String,
+  },
+});
+
+// Base User model
+export const User = mongoose.Model("User", userSchema);
 
 // Role-based models derived from User
 export const Student = User.discriminator("student", studentSchema);
+export const AcademicAdvisor = User.discriminator("academic_advisor", academicAdvisorSchema);
