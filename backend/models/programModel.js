@@ -9,7 +9,6 @@ const programSchema = new Schema({
     type: String,
     enum: ["major", "minor"],
     required: true,
-    index: true,
   },
   collegeAcronym: {
     type: String,
@@ -22,6 +21,7 @@ const programSchema = new Schema({
 });
 
 programSchema.index({ name: 1, type: 1 }, { unique: true });
+programSchema.index({ type: 1 });
 
 const Program = mongoose.Model("Program", programSchema);
 
