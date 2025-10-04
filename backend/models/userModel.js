@@ -216,6 +216,20 @@ const academicAdvisorSchema = new Schema({
   },
 });
 
+userSchema.index({ "name.first": 1 });
+userSchema.index({ "name.last": 1 });
+userSchema.index({ role: 1 });
+userSchema.index({ classStanding: 1 });
+userSchema.index({ "expectedGraduationTerm.year": 1, "expectedGraduationTerm.semester": 1 });
+userSchema.index({ "majors.name": 1 });
+userSchema.index({ "minors.name": 1 });
+userSchema.index({ collegeAcronym: 1, role: 1 });
+userSchema.index({ subject: 1, role: 1 });
+
+// Indices for querying specific levels of academic advisors
+userSchema.index({ role: 1, level: 1 });
+userSchema.index({ role: 1, level: 1 });
+
 // Base User model
 export const User = mongoose.Model("User", userSchema);
 
