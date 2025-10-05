@@ -1,52 +1,6 @@
 import mongoose, { Schema } from "mongoose";
-import { userNameSchema } from "./shared/userNameSchema";
-
-const requestingStudentSchema = new Schema(
-  {
-    ref: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    sbuId: {
-      type: Number,
-      required: true,
-    },
-    email: {
-      type: String,
-      required: true,
-    },
-    name: {
-      type: userNameSchema,
-      required: true,
-    },
-  },
-  { _id: false }
-);
-
-const requestedProgramSchema = new Schema(
-  {
-    type: {
-      type: String,
-      enum: ["major", "minor"],
-      required: true,
-    },
-    name: {
-      type: String,
-      required: true,
-    },
-    subject: {
-      type: String,
-      required: true,
-    },
-    ref: {
-      type: Schema.Types.ObjectId,
-      ref: "Program",
-      required: true,
-    },
-  },
-  { _id: false }
-);
+import { requestingStudentSchema } from "./shared/programChangeRequests/requestingStudentSchema";
+import { requestedProgramSchema } from "./shared/programChangeRequests/requestedProgramSchema";
 
 const programDeclarationRequestSchema = new Schema(
   {
@@ -82,14 +36,14 @@ const programDeclarationRequestSchema = new Schema(
     /**
      * A ProgramDeclarationRequest has a status of:
      *
-     * - "pending" if the requested major/minor has NOT yet been evaluated by the appropriate
+     * - "pending" if the ProgramDeclarationRequest has NOT yet been evaluated by the appropriate
      * User.
      *
-     * - "completed" if the requested major/minor has been evaluated by the appropriate User AND
-     * the accepted major/minor was successfully added for the specified student.
+     * - "completed" if the ProgramDeclarationRequest has been evaluated by the appropriate User
+     * AND the accepted major/minor was successfully added for the specified student.
      *
-     * - "invalidated" if the requested major/minor has been evaluated by the appropriate User BUT
-     * there was an error in adding the specified student’s accepted major/minor.
+     * - "invalidated" if the ProgramDeclarationRequest has been evaluated by the appropriate User
+     * BUT there was an error in adding the specified student’s accepted major/minor.
      */
     status: {
       type: String,
@@ -103,20 +57,36 @@ const programDeclarationRequestSchema = new Schema(
 // Index for querying all requests a particular student made
 programDeclarationRequestSchema.index({ "requestingStudent.ref": 1 });
 
-// Index for querying evaluated/unevaluated requests for CEAS advisors to approve
+// Index for querying unevaluated requests for CEAS advisors to approve
 programDeclarationRequestSchema.index({
   status: 1,
   requestToTransferIntoCeas: 1,
   createdAt: 1,
 });
 
-// Index for querying evaluated/unevaluated requests for department-level advisors to approve
+// Index for querying requests CEAS advisors already evaluated
+programDeclarationRequestSchema.index({
+  status: 1,
+  requestToTransferIntoCeas: 1,
+  updatedAt: -1,
+});
+
+// Index for querying unevaluated requests for department-level advisors to approve
 programDeclarationRequestSchema.index({
   status: 1,
   "requestedProgram.subject": 1,
   "requestedProgram.type": 1,
   requestToTransferIntoCeas: 1,
   createdAt: 1,
+});
+
+// Index for querying requests department-level advisors already evaluated
+programDeclarationRequestSchema.index({
+  status: 1,
+  "requestedProgram.subject": 1,
+  "requestedProgram.type": 1,
+  requestToTransferIntoCeas: 1,
+  updatedAt: -1,
 });
 
 const ProgramDeclarationRequest = mongoose.model(
