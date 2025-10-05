@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
-const areaOfInterestSchema = new Schema({
-  associatedMajor: {
+const associatedMajorSchema = new Schema(
+  {
     name: {
       type: String,
       required: true,
@@ -13,6 +13,14 @@ const areaOfInterestSchema = new Schema({
       required: true,
       unique: true,
     },
+  },
+  { _id: false }
+);
+
+const areaOfInterestSchema = new Schema({
+  associatedMajor: {
+    type: associatedMajorSchema,
+    required: true,
   },
   collegeAcronym: {
     type: String,
