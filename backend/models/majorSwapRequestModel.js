@@ -75,10 +75,10 @@ const majorSwapRequestSchema = new Schema(
      * - "pending" if the MajorSwapRequest has NOT yet been evaluated by an appropriate User.
      *
      * - "completed" if the MajorSwapRequest has been evaluated by an appropriate User AND the
-     * requested major was successfully swapped for the specified student's original major.
+     * accepted major was successfully swapped for the specified student's original major.
      *
      * - "invalidated" if the MajorSwapRequest has been evaluated by an appropriate User BUT there
-     * was an error in swapping the requested major for the specified student's original major.
+     * was an error in swapping the accepted major for the specified student's original major.
      */
     status: {
       type: String,
