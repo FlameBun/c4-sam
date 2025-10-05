@@ -73,78 +73,90 @@ const studentSchema = new Schema({
   },
   majors: {
     type: [
-      {
-        name: {
-          type: String,
-          required: true,
+      new Schema(
+        {
+          name: {
+            type: String,
+            required: true,
+          },
+          major: {
+            type: Schema.Types.ObjectId,
+            ref: "Program",
+            required: true,
+          },
+          degreeRequirements: {
+            type: Schema.Types.ObjectId,
+            ref: "DegreeRequirements",
+            required: true,
+          },
         },
-        major: {
-          type: Schema.Types.ObjectId,
-          ref: "Program",
-          required: true,
-        },
-        degreeRequirements: {
-          type: Schema.Types.ObjectId,
-          ref: "DegreeRequirements",
-          required: true,
-        },
-      },
+        { _id: false }
+      ),
     ],
     required: true,
     default: [],
   },
   minors: {
     type: [
-      {
-        name: {
-          type: String,
-          required: true,
+      new Schema(
+        {
+          name: {
+            type: String,
+            required: true,
+          },
+          minor: {
+            type: Schema.Types.ObjectId,
+            ref: "Program",
+            required: true,
+          },
+          degreeRequirements: {
+            type: Schema.Types.ObjectId,
+            ref: "DegreeRequirements",
+            required: true,
+          },
         },
-        minor: {
-          type: Schema.Types.ObjectId,
-          ref: "Program",
-          required: true,
-        },
-        degreeRequirements: {
-          type: Schema.Types.ObjectId,
-          ref: "DegreeRequirements",
-          required: true,
-        },
-      },
+        { _id: false }
+      ),
     ],
     required: true,
     default: [],
   },
   plannedMajors: {
     type: [
-      {
-        name: {
-          type: String,
-          required: true,
+      new Schema(
+        {
+          name: {
+            type: String,
+            required: true,
+          },
+          major: {
+            type: Schema.Types.ObjectId,
+            ref: "Program",
+            required: true,
+          },
         },
-        major: {
-          type: Schema.Types.ObjectId,
-          ref: "Program",
-          required: true,
-        },
-      },
+        { _id: false }
+      ),
     ],
     required: true,
     default: [],
   },
   plannedMinors: {
     type: [
-      {
-        name: {
-          type: String,
-          required: true,
+      new Schema(
+        {
+          name: {
+            type: String,
+            required: true,
+          },
+          minor: {
+            type: Schema.Types.ObjectId,
+            ref: "Program",
+            required: true,
+          },
         },
-        minor: {
-          type: Schema.Types.ObjectId,
-          ref: "Program",
-          required: true,
-        },
-      },
+        { _id: false }
+      ),
     ],
     required: true,
     default: [],
@@ -164,22 +176,26 @@ const studentSchema = new Schema({
       new Schema(
         {
           actor: {
-            ref: {
-              type: {
-                type: Schema.Types.ObjectId,
-                ref: "User",
+            type: new Schema(
+              {
+                ref: {
+                  type: Schema.Types.ObjectId,
+                  ref: "User",
+                  required: true,
+                },
+                name: {
+                  type: userNameSchema,
+                  required: true,
+                },
+                role: {
+                  type: String,
+                  enum: ["student", "instructor", "academic_advisor", "registrar"],
+                  required: true,
+                },
               },
-              required: true,
-            },
-            name: {
-              type: userNameSchema,
-              required: true,
-            },
-            role: {
-              type: String,
-              enum: ["student", "instructor", "academic_advisor", "registrar"],
-              required: true,
-            },
+              { _id: false }
+            ),
+            required: true,
           },
           actionType: {
             type: String,
@@ -210,15 +226,14 @@ studentSchema.pre("validate", function (next) {
       "Students cannot have more than two total majors (including planned majors)."
     );
   }
-  next();
-});
-studentSchema.pre("validate", function (next) {
+
   if (this.minors.length + this.plannedMinors.length > 3) {
     this.invalidate(
       "minors",
       "Students cannot have more than three total minors (including planned minors)."
     );
   }
+
   next();
 });
 
@@ -236,9 +251,12 @@ const academicAdvisorSchema = new Schema({
   },
 });
 
+// Indices for querying general users
 userSchema.index({ "name.first": 1 });
 userSchema.index({ "name.last": 1 });
 userSchema.index({ role: 1 });
+
+// Indices for querying students
 userSchema.index({ classStanding: 1 });
 userSchema.index({ "expectedGraduationTerm.year": 1, "expectedGraduationTerm.semester": 1 });
 userSchema.index({ "majors.name": 1 });
@@ -247,11 +265,11 @@ userSchema.index({ collegeAcronym: 1, role: 1 });
 userSchema.index({ subject: 1, role: 1 });
 
 // Indices for querying specific levels of academic advisors
-userSchema.index({ role: 1, level: 1 });
-userSchema.index({ role: 1, level: 1 });
+userSchema.index({ role: 1, level: 1, collegeAcronym: 1 });
+userSchema.index({ role: 1, level: 1, subject: 1 });
 
 // Base User model
-export const User = mongoose.Model("User", userSchema);
+export const User = mongoose.model("User", userSchema);
 
 // Role-based models derived from User
 export const Student = User.discriminator("student", studentSchema);
