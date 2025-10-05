@@ -24,26 +24,29 @@ const requestingStudentSchema = new Schema(
   { _id: false }
 );
 
-const requestedProgramSchema = new Schema({
-  type: {
-    type: String,
-    enum: ["major", "minor"],
-    required: true,
+const requestedProgramSchema = new Schema(
+  {
+    type: {
+      type: String,
+      enum: ["major", "minor"],
+      required: true,
+    },
+    name: {
+      type: String,
+      required: true,
+    },
+    subject: {
+      type: String,
+      required: true,
+    },
+    ref: {
+      type: Schema.Types.ObjectId,
+      ref: "Program",
+      required: true,
+    },
   },
-  name: {
-    type: String,
-    required: true,
-  },
-  subject: {
-    type: String,
-    required: true,
-  },
-  ref: {
-    type: Schema.Types.ObjectId,
-    ref: "Program",
-    required: true,
-  },
-});
+  { _id: false }
+);
 
 const programDeclarationRequestSchema = new Schema(
   {
@@ -110,8 +113,9 @@ programDeclarationRequestSchema.index({
 // Index for querying evaluated/unevaluated requests for department-level advisors to approve
 programDeclarationRequestSchema.index({
   status: 1,
-  requestToTransferIntoCeas: 1,
   "requestedProgram.subject": 1,
+  "requestedProgram.type": 1,
+  requestToTransferIntoCeas: 1,
   createdAt: 1,
 });
 
