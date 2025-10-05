@@ -60,7 +60,7 @@ const majorSwapRequestSchema = new Schema(
       type: Boolean,
       required: true,
     },
-    approved: {
+    accepted: {
       type: Boolean,
       default: null,
     },
@@ -72,7 +72,7 @@ const majorSwapRequestSchema = new Schema(
     /**
      * A MajorSwapRequest has a status of:
      *
-     * - "incompleted" if the MajorSwapRequest has NOT yet been evaluated by an appropriate User.
+     * - "pending" if the MajorSwapRequest has NOT yet been evaluated by an appropriate User.
      *
      * - "completed" if the MajorSwapRequest has been evaluated by an appropriate User AND the
      * requested major was successfully swapped for the specified student's original major.
@@ -82,12 +82,23 @@ const majorSwapRequestSchema = new Schema(
      */
     status: {
       type: String,
-      enum: ["incompleted", "completed", "invalidated"],
+      enum: ["pending", "completed", "invalidated"],
       required: true,
     },
   },
   { timestamps: true }
 );
+
+// Index for querying all requests a particular student made
+majorSwapRequestSchema.index({ "requestingStudent.ref": 1 });
+
+// Index for querying evaluated/unevaluated requests
+programDeclarationRequestSchema.index({
+  accepted: 1,
+  "requestedMajor.subject": 1,
+  requestToTransferIntoCeas: 1,
+  createdAt: 1,
+});
 
 const MajorSwapRequest = mongoose.Model("MajorSwapRequest", majorSwapRequestSchema);
 
