@@ -1,41 +1,92 @@
 import mongoose, { Schema } from "mongoose";
 import { userNameSchema } from "./shared/userNameSchema";
 
+const requestingStudentSchema = new Schema(
+  {
+    ref: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    sbuId: {
+      type: Number,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+    },
+    name: {
+      type: userNameSchema,
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
+const requestedProgramSchema = new Schema({
+  type: {
+    type: String,
+    enum: ["major", "minor"],
+    required: true,
+  },
+  name: {
+    type: String,
+    required: true,
+  },
+  subject: {
+    type: String,
+    required: true,
+  },
+  ref: {
+    type: Schema.Types.ObjectId,
+    ref: "Program",
+    required: true,
+  },
+});
+
 const programDeclarationRequestSchema = new Schema(
   {
     requestingStudent: {
-      type: {
-        ref: {
-          type: Schema.Types.ObjectId,
-          ref: "User",
-          required: true,
-        },
-        sbuId: {
-          type: Number,
-          required: true,
-        },
-        email: {
-          type: String,
-          required: true,
-        },
-        name: {
-          type: userNameSchema,
-          required: true,
-        },
-      },
+      type: requestingStudentSchema,
       required: true,
+    },
+    requestedProgram: {
+      type: requestedProgramSchema,
+      required: true,
+    },
+    /**
+     * requestToTransferIntoCeas is true only if all of the following conditions below are
+     * satisfied:
+     *
+     * 1. The ProgramDeclarationRequest is a major declaration request.
+     * 2. The requesting student is not originally an AOI or major in CEAS.
+     * 3. The requested major is in CEAS.
+     */
+    requestToTransferIntoCeas: {
+      type: Boolean,
+      required: true,
+    },
+    accepted: {
+      type: Boolean,
+      default: null,
+    },
+    evaluatedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
     /**
      * A ProgramDeclarationRequest has a status of:
      *
-     * - "pending" if all of the requested majors/minors have NOT yet been evaluated by the
-     * appropriate Users.
+     * - "pending" if the requested major/minor has NOT yet been evaluated by the appropriate
+     * User.
      *
-     * - "completed" if all of the requested majors/minors have been evaluated by the appropriate
-     * Users AND the accepted majors/minors were successfully added for the specified student.
+     * - "completed" if the requested major/minor has been evaluated by the appropriate User AND
+     * the accepted major/minor was successfully added for the specified student.
      *
-     * - "invalidated" if all of the requested majors/minors have been evaluated by the appropriate
-     * Users BUT there was an error in adding the specified student’s accepted majors/minors.
+     * - "invalidated" if the requested major/minor has been evaluated by the appropriate User BUT
+     * there was an error in adding the specified student’s accepted major/minor.
      */
     status: {
       type: String,
@@ -46,115 +97,20 @@ const programDeclarationRequestSchema = new Schema(
   { timestamps: true, discriminatorKey: "type", collection: "programdeclarationrequests" }
 );
 
-const majorDeclarationRequestSchema = new Schema({
-  requestedMajors: {
-    type: [
-      {
-        major: {
-          type: {
-            name: {
-              type: String,
-              required: true,
-            },
-            subject: {
-              type: String,
-              required: true,
-            },
-            ref: {
-              type: Schema.Types.ObjectId,
-              ref: "Program",
-              required: true,
-            },
-          },
-          required: true,
-        },
-        requestToTransferIntoCeas: {
-          type: Boolean,
-          required: true,
-        },
-        accepted: {
-          type: Boolean,
-          default: null,
-        },
-        evaluatedBy: {
-          type: Schema.Types.ObjectId,
-          ref: "User",
-          default: null,
-        },
-      },
-    ],
-    required: true,
-    default: [],
-  },
-});
-
-const minorDeclarationRequestSchema = new Schema({
-  requestedMinors: {
-    type: [
-      {
-        minor: {
-          type: {
-            name: {
-              type: String,
-              required: true,
-            },
-            subject: {
-              type: String,
-              required: true,
-            },
-            ref: {
-              type: Schema.Types.ObjectId,
-              ref: "Program",
-              required: true,
-            },
-          },
-          required: true,
-        },
-        accepted: {
-          type: Boolean,
-          default: null,
-        },
-        evaluatedBy: {
-          type: Schema.Types.ObjectId,
-          ref: "User",
-          default: null,
-        },
-      },
-    ],
-    required: true,
-    default: [],
-  },
-});
-
 // Index for querying all requests a particular student made
 programDeclarationRequestSchema.index({ "requestingStudent.ref": 1 });
 
 // Indices for querying evaluated/unevaluated requests
 programDeclarationRequestSchema.index({
-  "requestedMajors.accepted": 1,
-  "requestedMajors.major.subject": 1,
-  "requestedMajors.requestToTransferIntoCeas": 1,
-  createdAt: 1,
-});
-programDeclarationRequestSchema.index({
-  "requestedMinors.accepted": 1,
-  "requestedMinors.minor.subject": 1,
-  "requestedMinors.requestToTransferIntoCeas": 1,
+  status: 1,
+  requestToTransferIntoCeas: 1,
+  "requestedProgram.subject": 1,
   createdAt: 1,
 });
 
-// Base ProgramDeclarationRequest model
 const ProgramDeclarationRequest = mongoose.Model(
   "ProgramDeclarationRequest",
   programDeclarationRequestSchema
 );
 
-// Major-based/minor-based models derived from ProgramDeclarationRequest
-export const MajorDeclarationRequest = ProgramDeclarationRequest.discriminator(
-  "major_request",
-  majorDeclarationRequestSchema
-);
-export const MinorDeclarationRequest = ProgramDeclarationRequest.discriminator(
-  "minor_request",
-  minorDeclarationRequestSchema
-);
+export default ProgramDeclarationRequest;
