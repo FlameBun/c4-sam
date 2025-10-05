@@ -100,7 +100,14 @@ const programDeclarationRequestSchema = new Schema(
 // Index for querying all requests a particular student made
 programDeclarationRequestSchema.index({ "requestingStudent.ref": 1 });
 
-// Indices for querying evaluated/unevaluated requests
+// Index for querying evaluated/unevaluated requests for CEAS advisors to approve
+programDeclarationRequestSchema.index({
+  status: 1,
+  requestToTransferIntoCeas: 1,
+  createdAt: 1,
+});
+
+// Index for querying evaluated/unevaluated requests for department-level advisors to approve
 programDeclarationRequestSchema.index({
   status: 1,
   requestToTransferIntoCeas: 1,
