@@ -24,6 +24,6 @@ const areaOfInterestSchema = new Schema({
   },
 });
 
-const AreaOfInterest = mongoose.Model("AreaOfInterest", areaOfInterestSchema);
+const AreaOfInterest = mongoose.model("AreaOfInterest", areaOfInterestSchema);
 
 export default AreaOfInterest;

@@ -23,6 +23,6 @@ const programSchema = new Schema({
 programSchema.index({ name: 1, type: 1 }, { unique: true });
 programSchema.index({ type: 1 });
 
-const Program = mongoose.Model("Program", programSchema);
+const Program = mongoose.model("Program", programSchema);
 
 export default Program;

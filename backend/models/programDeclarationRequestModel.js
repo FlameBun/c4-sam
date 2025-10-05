@@ -115,7 +115,7 @@ programDeclarationRequestSchema.index({
   createdAt: 1,
 });
 
-const ProgramDeclarationRequest = mongoose.Model(
+const ProgramDeclarationRequest = mongoose.model(
   "ProgramDeclarationRequest",
   programDeclarationRequestSchema
 );

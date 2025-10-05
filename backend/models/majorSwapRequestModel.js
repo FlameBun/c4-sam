@@ -100,6 +100,6 @@ programDeclarationRequestSchema.index({
   createdAt: 1,
 });
 
-const MajorSwapRequest = mongoose.Model("MajorSwapRequest", majorSwapRequestSchema);
+const MajorSwapRequest = mongoose.model("MajorSwapRequest", majorSwapRequestSchema);
 
 export default MajorSwapRequest;
