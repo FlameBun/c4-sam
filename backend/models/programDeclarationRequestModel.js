@@ -97,7 +97,7 @@ const programDeclarationRequestSchema = new Schema(
       required: true,
     },
   },
-  { timestamps: true, discriminatorKey: "type", collection: "programdeclarationrequests" }
+  { timestamps: true }
 );
 
 // Index for querying all requests a particular student made
