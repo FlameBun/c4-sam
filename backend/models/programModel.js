@@ -10,6 +10,10 @@ const programSchema = new Schema({
     enum: ["major", "minor"],
     required: true,
   },
+  restricted: {
+    type: Boolean,
+    required: true,
+  },
   collegeAcronym: {
     type: String,
     required: true,
