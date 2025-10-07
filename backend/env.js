@@ -5,6 +5,8 @@ export const env = {
   CLIENT_URL: process.env.CLIENT_URL | "http://localhost:5173",
   SERVER_PORT: process.env.PORT | 8000,
   MONGO_URI: process.env.MONGO_URI,
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
 };
 
 // Exit on absence of key environment variables
