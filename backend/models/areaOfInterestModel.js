@@ -7,7 +7,7 @@ const associatedMajorSchema = new Schema(
       required: true,
       unique: true,
     },
-    ref: {
+    majorRef: {
       type: Schema.Types.ObjectId,
       ref: "Program",
       required: true,
