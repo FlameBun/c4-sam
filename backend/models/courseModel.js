@@ -80,7 +80,7 @@ const courseSchema = new Schema({
     type: String,
     required: true,
   },
-  number: {
+  courseNum: {
     type: Number,
     required: true,
   },
@@ -183,7 +183,7 @@ const courseSchema = new Schema({
 });
 
 courseSchema.index(
-  { subject: 1, number: 1, "version.year": 1, "version.semester": 1 },
+  { subject: 1, courseNum: 1, "version.year": 1, "version.semester": 1 },
   { unique: true }
 );
 courseSchema.index({ credits: 1 });
