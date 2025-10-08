@@ -15,7 +15,5 @@ app.use(
 );
 app.use(express.json());
 
-const router = express.Router();
-
 // Routes
-router.use("/api/auth", authRouter);
+app.use("/api/auth", authRouter);
