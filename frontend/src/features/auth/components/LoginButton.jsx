@@ -10,10 +10,8 @@ function LoginButton() {
       try {
         console.log(response);
         const res = await axios.post(
-          "http://localhost:5000/api/auth/google",
-          {
-            code: response.code,
-          },
+          "http://localhost:8000/api/auth/login",
+          { authCode: response.code },
           { withCredentials: true },
         );
 
