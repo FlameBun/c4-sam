@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import LoginButton from "./components/LoginButton";
+import LoginButton from "../components/LoginButton";
 
 function handleCredentialResponse(res) {
   console.log(res);

@@ -1,9 +1,9 @@
 import { BrowserRouter } from "react-router-dom";
 
-import LoginPage from "./features/auth/loginPage";
+import LoginPage from "./features/auth/pages/LoginPage";
 import Header from "./components/Header";
 import Navbar from "./components/Navbar";
-import Import from "./features/import/ImportPage";
+import Import from "./features/import/pages/ImportPage";
 
 function App() {
   return (

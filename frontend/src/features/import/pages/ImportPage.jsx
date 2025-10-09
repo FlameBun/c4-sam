@@ -1,5 +1,5 @@
-import AddFileIcon from "../../assets/importIcons/AddFIleIcon";
-import ImportIcon from "../../assets/importIcons/IimportIcon";
+import AddFileIcon from "../../../assets/importIcons/AddFIleIcon";
+import ImportIcon from "../../../assets/importIcons/IimportIcon";
 
 export default function ImportPage() {
   return (
