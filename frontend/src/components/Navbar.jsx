@@ -1,28 +1,40 @@
 import DashboardIcon from "../assets/navbarIcons/dashboardIcon";
+import EnrollmentIcon from "../assets/navbarIcons/EnrollmentIcon";
+import SchedulePlanningIcon from "../assets/navbarIcons/SchedulePlanningIcon";
+import DegreeRequirementsIcon from "../assets/navbarIcons/DegreeRequirementsIcon";
+import DeclareMajorMinorIcon from "../assets/navbarIcons/DeclareMajorMinorIcon";
+import AcademicHistoryIcon from "../assets/navbarIcons/AcademicHistoryIcon";
 
 function Navbar() {
   return (
     <>
-      <div className="h-screen w-[205px] rounded-tr-[22.5px] bg-[#6B0009]">
-        <div className="w-[83px] pt-10 text-[13.5px] text-white">
-          <div className="flex">
-            <DashboardIcon />
-            <h2>DASHBOARD</h2>
-          </div>
-          <div>
-            <h2>ENROLLMENT</h2>
-          </div>
-          <div>
-            <h2>SCHEDULE PLANNING</h2>
-          </div>
-          <div>
-            <h2>DEGREE REQUIREMENTS</h2>
-          </div>
-          <div>
-            <h2>DECLARE MAJOR/MINOR</h2>
-          </div>
-          <div>
-            <h2>ACADEMIC HISTORY</h2>
+      <div className="w-[205]">
+        <div className="h-screen w-[200px] rounded-tr-[22.5px] bg-[#6B000d] pl-6">
+          <div className="w-[130px] space-y-8 pt-15 text-[13.5px] text-white">
+            <div className="flex items-center space-x-4">
+              <DashboardIcon />
+              <h2>DASHBOARD</h2>
+            </div>
+            <div className="flex items-center space-x-4">
+              <EnrollmentIcon />
+              <h2>ENROLLMENT</h2>
+            </div>
+            <div className="flex w-[130px] items-center space-x-4">
+              <SchedulePlanningIcon />
+              <h2>SCHEDULE PLANNING</h2>
+            </div>
+            <div className="flex items-center space-x-4">
+              <DegreeRequirementsIcon />
+              <h2>DEGREE REQUIREMENTS</h2>
+            </div>
+            <div className="flex items-center space-x-4">
+              <DeclareMajorMinorIcon />
+              <h2>DECLARE MAJOR/MINOR</h2>
+            </div>
+            <div className="flex items-center space-x-4">
+              <AcademicHistoryIcon />
+              <h2>ACADEMIC HISTORY</h2>
+            </div>
           </div>
         </div>
       </div>

@@ -1,0 +1,38 @@
+import { Routes, Route } from "react-router-dom";
+
+export default function AppRoutes() {
+  // probably group routes BY FEATURE later in the future
+  return (
+    <Routes>
+      {/* student routes */}
+      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/enrollment" element={<EnrollmentPage />} />
+      <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
+      <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
+      <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
+      <Route path="/declare-program" element={<DeclareProgramPage />} />
+      <Route path="/academic-history" element={<AcademicHistoryPage />} />
+
+      {/* instructor routes */}
+      <Route path="/my-classes" element={<MyClassesPage />} />
+      <Route path="/waivers/time-conflict" element={<WaiverTimeConflictPage />} />
+      <Route
+        path="/incomplete-deadline-change-request"
+        element={<IncompleteDeadlineChangeRequestPage />}
+      />
+
+      {/* registrar routes */}
+      <Route path="/users" element={<UsersPage />} />
+      <Route path="/import" element={<ImportPage />} />
+
+      {/* advisor routes */}
+      <Route path="/students" element={<StudentsPage />} />
+      <Route path="/requests/programs" element={<ProgramRequestsPage />} />
+      <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
+
+      {/* shared routes */}
+      <Route path="/course-catalog" element={<CourseCatalogPage />} />
+      <Route path="/class-search" element={<ClassSearchPage />} />
+    </Routes>
+  );
+}
