@@ -39,10 +39,10 @@ export async function googleLogin(req, res) {
     );
 
     // Send JWT in cookie
-    res.cookie("sessionToken", sessionToken, {
+    res.cookie("token", sessionToken, {
       httpOnly: true,
-      secure: env.NODE_ENV === "development" ? false : true,
-      sameSite: "Strict",
+      secure: env.NODE_ENV === "production",
+      sameSite: "strict",
       maxAge: 3600000, // 1 hour
     });
 
