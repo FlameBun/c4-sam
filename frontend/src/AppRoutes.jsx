@@ -1,11 +1,14 @@
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/layouts/Layout";
 import ImportPage from "./features/import/pages/ImportPage";
+import LoginPage from "./features/auth/pages/LoginPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
   return (
     <Routes>
+      <Route path="/" element={<LoginPage />} />
+
       {/* student routes */}
       {/* <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/enrollment" element={<EnrollmentPage />} />
