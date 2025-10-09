@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 export const env = {
-  NODE_ENV: process.env.NODE_ENV || "development",
+  NODE_ENV: process.env.NODE_ENV,
   CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173",
   SERVER_PORT: process.env.PORT || 8000,
   MONGO_URI: process.env.MONGO_URI,
@@ -12,7 +12,17 @@ export const env = {
 };
 
 // Exit on absence of key environment variables
+let envVariablesSet = true;
+if (!env.NODE_ENV || (env.NODE_ENV !== "development" && env.NODE_ENV !== "production")) {
+  console.error(`NODE_ENV is required. It must be set to either "development" or "production".`);
+  envVariablesSet = false;
+}
+
 if (!env.MONGO_URI) {
   console.error("MONGO_URI is required.");
+  envVariablesSet = false;
+}
+
+if (!envVariablesSet) {
   process.exit(1);
 }
