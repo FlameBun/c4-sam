@@ -2,7 +2,7 @@ import mongoose, { Schema } from "mongoose";
 
 const requestingStudentSchema = new Schema(
   {
-    ref: {
+    studentRef: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
@@ -38,7 +38,7 @@ const requestedProgramSchema = new Schema(
       type: String,
       required: true,
     },
-    ref: {
+    programRef: {
       type: Schema.Types.ObjectId,
       ref: "Program",
       required: true,
@@ -86,7 +86,7 @@ const programDeclarationRequest = new Schema({
 });
 
 // Index for querying all requests a particular student made
-programChangeRequestSchema.index({ "requestingStudent.ref": 1 });
+programChangeRequestSchema.index({ "requestingStudent.studentRef": 1 });
 
 // Index for querying unevaluated declaration requests for CEAS advisors to approve
 programChangeRequestSchema.index({

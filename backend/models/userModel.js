@@ -178,7 +178,7 @@ const studentSchema = new Schema({
           actor: {
             type: new Schema(
               {
-                ref: {
+                userRef: {
                   type: Schema.Types.ObjectId,
                   ref: "User",
                   required: true,
