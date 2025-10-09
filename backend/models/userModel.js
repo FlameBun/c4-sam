@@ -269,7 +269,7 @@ userSchema.index({ role: 1, level: 1, collegeAcronym: 1 });
 userSchema.index({ role: 1, level: 1, subject: 1 });
 
 // Base User model
-const User = mongoose.model("User", userSchema);
+export const User = mongoose.model("User", userSchema);
 
 // Role-based models derived from User
 export const Student = User.discriminator("student", studentSchema);

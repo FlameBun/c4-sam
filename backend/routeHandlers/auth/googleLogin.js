@@ -3,6 +3,7 @@ import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import axios from "axios";
 import StatusCodes from "http-status-codes";
+import { User, Student, Instructor, AcademicAdvisor, Registrar } from "../../models/userModel.js";
 
 export async function googleLogin(req, res) {
   const { authCode } = req.body;
@@ -25,14 +26,27 @@ export async function googleLogin(req, res) {
       idToken: id_token,
       audience: env.GOOGLE_CLIENT_ID,
     });
-    const { sub, email, name, picture } = ticket.getPayload();
+
+    // Find info of requesting user
+    const { email, picture } = ticket.getPayload();
+    const user = await User.findOne({ email }).select("role level subject collegeAcronym");
+
+    // Prohibit user from logging in if they do not exist in the database
+    if (user === null) {
+      const errorMessage = `Email "${email}" does not exist in the database.`;
+      console.error(errorMessage);
+      res.status(StatusCodes.FORBIDDEN).json({ errorMessage });
+    }
 
     // Create JWT that represents the user's authenticated session
+    const { _id, role, level, subject, collegeAcronym } = user;
     const sessionToken = jwt.sign(
       {
-        sub,
-        email,
-        name,
+        _id,
+        role,
+        advisorLevel: role === "academic_advisor" ? level : null,
+        advisorSubject: role === "academic_advisor" ? subject : null,
+        advisorCollegeAcronym: role === "academic_advisor" ? collegeAcronym : null,
       },
       env.JWT_SECRET,
       { expiresIn: "1h" }
@@ -46,7 +60,15 @@ export async function googleLogin(req, res) {
       maxAge: 3600000, // 1 hour
     });
 
-    res.sendStatus(StatusCodes.NO_CONTENT);
+    res.status(StatusCodes.OK).json({
+      user: {
+        _id,
+        role,
+        advisorLevel: level ?? null,
+        advisorSubject: subject ?? null,
+        advisorCollegeAcronym: collegeAcronym ?? null,
+      },
+    });
   } catch (error) {
     console.error("Error verifying Google login. ", error.response?.data || error.message);
     res
