@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 import DashboardIcon from "../assets/navbarIcons/dashboardIcon";
 import EnrollmentIcon from "../assets/navbarIcons/EnrollmentIcon";
 import SchedulePlanningIcon from "../assets/navbarIcons/SchedulePlanningIcon";
@@ -6,12 +8,14 @@ import DeclareMajorMinorIcon from "../assets/navbarIcons/DeclareMajorMinorIcon";
 import AcademicHistoryIcon from "../assets/navbarIcons/AcademicHistoryIcon";
 
 function Navbar() {
+  const navigate = useNavigate();
+
   return (
     <>
-      <div className="w-[205]">
-        <div className="h-screen w-[200px] rounded-tr-[22.5px] bg-[#6B000d] pl-6">
-          <div className="w-[130px] space-y-8 pt-15 text-[13.5px] text-white">
-            <div className="flex items-center space-x-4">
+      <div className="flex w-[205]">
+        <div className="w-[200px] grow rounded-tr-[22.5px] bg-[#6B000d] pl-6">
+          <div className="w-[130px] space-y-8 py-15 text-[13.5px] text-white">
+            <div className="flex items-center space-x-4" onClick={navigate("/import")}>
               <DashboardIcon />
               <h2>DASHBOARD</h2>
             </div>
