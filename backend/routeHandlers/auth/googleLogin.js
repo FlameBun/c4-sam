@@ -8,9 +8,9 @@ export async function googleLogin(req, res) {
   const { authCode } = req.body;
 
   try {
-    // Exchange authorization code for tokens
+    // (TP: ChatGPT) Exchange authorization code for tokens
     const tokenRes = await axios.post("https://oauth2.googleapis.com/token", {
-      authCode,
+      code: authCode,
       client_id: env.GOOGLE_CLIENT_ID,
       client_secret: env.GOOGLE_CLIENT_SECRET,
       redirect_uri: "postmessage",
@@ -19,15 +19,13 @@ export async function googleLogin(req, res) {
 
     const { id_token } = tokenRes.data;
 
-    // Use OAuth2Client to verify integrity/authenticity of ID token
+    // (TP: ChatGPT) Use OAuth2Client to verify integrity/authenticity of ID token
     const client = new OAuth2Client(env.GOOGLE_CLIENT_ID);
     const ticket = await client.verifyIdToken({
       idToken: id_token,
       audience: env.GOOGLE_CLIENT_ID,
     });
     const { sub, email, name, picture } = ticket.getPayload();
-
-    console.log("Payload:", payload);
 
     // Create JWT that represents the user's authenticated session
     const sessionToken = jwt.sign(
