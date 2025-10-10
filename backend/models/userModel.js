@@ -1,18 +1,10 @@
 import mongoose, { Schema } from "mongoose";
-import { termSchema } from "./shared/termSchema";
-import { classStandingEnum } from "./shared/classStandingEnum";
-import { userNameSchema } from "./shared/userNameSchema";
+import { termSchema } from "./shared/termSchema.js";
+import { classStandingEnum } from "./shared/classStandingEnum.js";
+import { userNameSchema } from "./shared/userNameSchema.js";
 
 const userSchema = new Schema(
   {
-    /**
-     * Unique identifier for a Google authenticated user.
-     */
-    sub: {
-      type: String,
-      required: true,
-      unique: true,
-    },
     sbuId: {
       type: Number,
       required: true,
@@ -45,10 +37,6 @@ const studentSchema = new Schema({
     type: String,
     default: null,
   },
-  subject: {
-    type: String,
-    default: null,
-  },
   classStanding: {
     type: String,
     enum: classStandingEnum,
@@ -75,9 +63,13 @@ const studentSchema = new Schema({
     type: [
       new Schema(
         {
-          name: {
+          majorName: {
             type: String,
             required: true,
+          },
+          subject: {
+            type: String,
+            default: null,
           },
           major: {
             type: Schema.Types.ObjectId,
@@ -100,9 +92,13 @@ const studentSchema = new Schema({
     type: [
       new Schema(
         {
-          name: {
+          minorName: {
             type: String,
             required: true,
+          },
+          subject: {
+            type: String,
+            default: null,
           },
           minor: {
             type: Schema.Types.ObjectId,
@@ -125,7 +121,7 @@ const studentSchema = new Schema({
     type: [
       new Schema(
         {
-          name: {
+          majorName: {
             type: String,
             required: true,
           },
@@ -145,7 +141,7 @@ const studentSchema = new Schema({
     type: [
       new Schema(
         {
-          name: {
+          minorName: {
             type: String,
             required: true,
           },
@@ -259,10 +255,10 @@ userSchema.index({ role: 1 });
 // Indices for querying students
 userSchema.index({ classStanding: 1 });
 userSchema.index({ "expectedGraduationTerm.year": 1, "expectedGraduationTerm.semester": 1 });
-userSchema.index({ "majors.name": 1 });
-userSchema.index({ "minors.name": 1 });
+userSchema.index({ "majors.majorName": 1 });
+userSchema.index({ "minors.minorName": 1 });
 userSchema.index({ collegeAcronym: 1, role: 1 });
-userSchema.index({ subject: 1, role: 1 });
+userSchema.index({ "majors.subject": 1 });
 
 // Indices for querying specific levels of academic advisors
 userSchema.index({ role: 1, level: 1, collegeAcronym: 1 });

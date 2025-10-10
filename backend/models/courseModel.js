@@ -1,8 +1,8 @@
 import mongoose, { Schema } from "mongoose";
-import { termSchema } from "./shared/termSchema";
-import { gradeEnum } from "./shared/gradeEnum";
-import { classStandingEnum } from "./shared/classStandingEnum";
-import { sbcEnum } from "./shared/sbcEnum";
+import { termSchema } from "./shared/termSchema.js";
+import { gradeEnum } from "./shared/gradeEnum.js";
+import { classStandingEnum } from "./shared/classStandingEnum.js";
+import { sbcEnum } from "./shared/sbcEnum.js";
 
 const prerequisiteMajorSchema = new Schema(
   {

@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
-import { termSchema } from "./shared/termSchema";
-import { userNameSchema } from "./shared/userNameSchema";
-import { gradeEnum } from "./shared/gradeEnum";
+import { termSchema } from "./shared/termSchema.js";
+import { userNameSchema } from "./shared/userNameSchema.js";
+import { gradeEnum } from "./shared/gradeEnum.js";
 
 const courseSubschema = new Schema(
   {

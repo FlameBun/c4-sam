@@ -33,7 +33,7 @@ export async function googleLogin(req, res) {
 
     // Prohibit user from logging in if they do not exist in the database
     if (user === null) {
-      const errorMessage = `Email "${email}" does not exist in the database.`;
+      const errorMessage = `Email "${email}" does not exist in SAM.`;
       console.error(errorMessage);
       res.status(StatusCodes.FORBIDDEN).json({ errorMessage });
     }
