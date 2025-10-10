@@ -18,6 +18,7 @@ const registrar = {
     last: "Rogers",
   },
   email: "rob.rogers@stonybrook.edu",
+  role: "registrar",
 };
 
 const academicAdvisor = {
@@ -27,6 +28,7 @@ const academicAdvisor = {
     last: "Kamper",
   },
   email: "kevin.kamper@stonybrook.edu",
+  role: "academic_advisor",
   level: "department",
   subject: "CSE",
 };
@@ -38,6 +40,7 @@ const instructor = {
     last: "Stoller",
   },
   email: "scott.stoller@stonybrook.edu",
+  role: "instructor",
 };
 
 const student1 = {
@@ -47,6 +50,7 @@ const student1 = {
     last: "Wu",
   },
   email: "justinyuu111@gmail.com",
+  role: "student",
   universityEntry: {
     semester: "fall",
     year: 2025,
@@ -74,6 +78,7 @@ const student2 = {
     last: "Boo",
   },
   email: "justin.wu.2@stonybrook.edu",
+  role: "student",
   universityEntry: {
     semester: "fall",
     year: 2024,
