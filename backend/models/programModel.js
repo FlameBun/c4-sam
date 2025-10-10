@@ -21,6 +21,7 @@ const programSchema = new Schema({
   subject: {
     type: String,
     required: true,
+    unique: true, // Subjects seem to have a 1-1 correspondence with majors/minors, based on users1.yaml
   },
 });
 

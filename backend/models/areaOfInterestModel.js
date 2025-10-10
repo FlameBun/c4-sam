@@ -1,26 +1,16 @@
 import mongoose, { Schema } from "mongoose";
 
-const associatedMajorSchema = new Schema(
-  {
-    name: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    majorRef: {
-      type: Schema.Types.ObjectId,
-      ref: "Program",
-      required: true,
-      unique: true,
-    },
-  },
-  { _id: false }
-);
-
 const areaOfInterestSchema = new Schema({
-  associatedMajor: {
-    type: associatedMajorSchema,
+  name: {
+    type: String,
     required: true,
+    unique: true,
+  },
+  associatedMajor: {
+    type: Schema.Types.ObjectId,
+    ref: "Program",
+    required: true,
+    unique: true,
   },
   collegeAcronym: {
     type: String,
@@ -29,6 +19,7 @@ const areaOfInterestSchema = new Schema({
   subject: {
     type: String,
     required: true,
+    unique: true, // Subjects seem to have a 1-1 correspondence with AOIs, based on users1.yaml
   },
 });
 
