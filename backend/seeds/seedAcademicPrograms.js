@@ -2,7 +2,7 @@
  * This script is intended to be ran only once before starting the web server.
  */
 
-import { connectDb } from "../connectDb.js";
+import { connectDb } from "../config/connectDb.js";
 import yaml from "js-yaml";
 import fs from "fs";
 import Program from "../models/programModel.js";

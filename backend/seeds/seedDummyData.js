@@ -5,7 +5,7 @@
  * out and ignoring schema constraints.
  */
 
-import { connectDb } from "../connectDb.js";
+import { connectDb } from "../config/connectDb.js";
 import { User } from "../models/userModel.js";
 
 // Connect to MongoDB
