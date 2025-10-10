@@ -27,7 +27,7 @@ export async function verifySession(req, res) {
       },
     });
   } catch (error) {
-    console.error("Session verification failed. ", error);
+    logger.info("User session expired.", error);
     res.status(StatusCodes.OK).json({ user: null });
   }
 }

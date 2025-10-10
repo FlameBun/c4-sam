@@ -1,4 +1,6 @@
 import dotenv from "dotenv";
+import { logger } from "./logger.js";
+
 dotenv.config();
 
 export const env = {
@@ -14,12 +16,14 @@ export const env = {
 // Exit on absence of key environment variables
 let envVariablesSet = true;
 if (!env.NODE_ENV || (env.NODE_ENV !== "development" && env.NODE_ENV !== "production")) {
-  console.error(`NODE_ENV is required. It must be set to either "development" or "production".`);
+  logger.error(
+    `NODE_ENV is required in .env. It must be set to either "development" or "production".`
+  );
   envVariablesSet = false;
 }
 
 if (!env.MONGO_URI) {
-  console.error("MONGO_URI is required.");
+  logger.error("MONGO_URI is required in .env.");
   envVariablesSet = false;
 }
 

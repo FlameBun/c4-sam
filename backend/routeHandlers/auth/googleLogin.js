@@ -3,7 +3,8 @@ import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import axios from "axios";
 import StatusCodes from "http-status-codes";
-import { User, Student, Instructor, AcademicAdvisor, Registrar } from "../../models/userModel.js";
+import { User } from "../../models/userModel.js";
+import { logger } from "../../config/logger.js";
 
 export async function googleLogin(req, res) {
   const { authCode } = req.body;
@@ -34,7 +35,7 @@ export async function googleLogin(req, res) {
     // Prohibit user from logging in if they do not exist in the database
     if (user === null) {
       const errorMessage = `Email "${email}" does not exist in SAM.`;
-      console.error(errorMessage);
+      logger.error(errorMessage);
       res.status(StatusCodes.FORBIDDEN).json({ errorMessage });
     }
 
@@ -70,7 +71,7 @@ export async function googleLogin(req, res) {
       },
     });
   } catch (error) {
-    console.error("Error verifying Google login. ", error.response?.data || error.message);
+    logger.error(error);
     res
       .status(StatusCodes.INTERNAL_SERVER_ERROR)
       .json({ errorMessage: "Failed to authenticate with Google." });

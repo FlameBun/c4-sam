@@ -7,8 +7,9 @@ import yaml from "js-yaml";
 import fs from "fs";
 import Program from "../models/programModel.js";
 import AreaOfInterest from "../models/areaOfInterestModel.js";
+import { logger } from "../config/logger.js";
 
-console.log("Begin seeding database with academic programs...");
+logger.info("Begin seeding database with academic programs...");
 
 await connectDb();
 
@@ -30,6 +31,6 @@ for (const aoi of areaOfInterests) {
   });
 }
 
-console.log("Database successfully seeded!");
+logger.info("Database successfully seeded!");
 
 process.exit(0);

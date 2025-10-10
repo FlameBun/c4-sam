@@ -6,6 +6,7 @@
  */
 
 import { connectDb } from "../config/connectDb.js";
+import { logger } from "../config/logger.js";
 import { User } from "../models/userModel.js";
 
 // Connect to MongoDB
@@ -99,9 +100,9 @@ const student2 = {
   ],
 };
 
-console.log("Inserting dummy data to database...");
+logger.info("Inserting dummy data to database...");
 await User.collection.insertMany([registrar, academicAdvisor, instructor, student1, student2]);
-console.log("Dummy data insertion successful!");
+logger.info("Dummy data insertion successful!");
 
 process.exit(0);
 
