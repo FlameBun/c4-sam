@@ -28,8 +28,18 @@ export async function googleLogin(req, res) {
       audience: env.GOOGLE_CLIENT_ID,
     });
 
-    // Find info of requesting user
     const { email, picture } = ticket.getPayload();
+
+    // Verify user's email domain is stonybrook.edu
+    const domain = email.split("@")[1]?.toLowerCase();
+    if (domain !== "stonybrook.edu") {
+      const errorMessage = `Email domains outside of "stonybrook.edu" are prohibited.`;
+      logger.error(errorMessage);
+      res.status(StatusCodes.FORBIDDEN).json({ errorMessage });
+      return;
+    }
+
+    // Find info of requesting user
     const user = await User.findOne({ email }).select("role level subject collegeAcronym");
 
     // Prohibit user from logging in if they do not exist in the database
@@ -37,17 +47,21 @@ export async function googleLogin(req, res) {
       const errorMessage = `Email "${email}" does not exist in SAM.`;
       logger.error(errorMessage);
       res.status(StatusCodes.FORBIDDEN).json({ errorMessage });
+      return;
     }
 
     // Create JWT that represents the user's authenticated session
     const { _id, role, level, subject, collegeAcronym } = user;
+    const advisorLevel = role === "academic_advisor" ? level : null;
+    const advisorSubject = role === "academic_advisor" ? subject : null;
+    const advisorCollegeAcronym = role === "academic_advisor" ? collegeAcronym : null;
     const sessionToken = jwt.sign(
       {
         _id,
         role,
-        advisorLevel: role === "academic_advisor" ? level : null,
-        advisorSubject: role === "academic_advisor" ? subject : null,
-        advisorCollegeAcronym: role === "academic_advisor" ? collegeAcronym : null,
+        advisorLevel,
+        advisorSubject,
+        advisorCollegeAcronym,
       },
       env.JWT_SECRET,
       { expiresIn: "1h" }
@@ -65,9 +79,9 @@ export async function googleLogin(req, res) {
       user: {
         _id,
         role,
-        advisorLevel: level ?? null,
-        advisorSubject: subject ?? null,
-        advisorCollegeAcronym: collegeAcronym ?? null,
+        advisorLevel,
+        advisorSubject,
+        advisorCollegeAcronym,
       },
     });
   } catch (error) {
