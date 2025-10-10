@@ -1,7 +1,10 @@
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import { useGoogleLogin } from "@react-oauth/google";
 
 function LoginButton() {
+  const navigate = useNavigate();
+
   const login = useGoogleLogin({
     flow: "auth-code",
     ux_mode: "popup",
@@ -15,9 +18,10 @@ function LoginButton() {
           { withCredentials: true },
         );
 
-        console.log("Logged in:", res);
+        console.log("Logged in.", res);
+        navigate("/import");
       } catch (err) {
-        console.error("Login failed:", err);
+        console.error("Login failed.", err);
       }
     },
   });
