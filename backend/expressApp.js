@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import authRouter from "./routers/authRouter.js";
-import { env } from "./env.js";
+import { env } from "./config/env.js";
 
 export const app = express();
 

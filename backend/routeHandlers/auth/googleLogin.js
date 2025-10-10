@@ -1,4 +1,4 @@
-import { env } from "../../env.js";
+import { env } from "../../config/env.js";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import axios from "axios";

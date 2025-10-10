@@ -1,6 +1,6 @@
 import { app } from "./expressApp.js";
 import { connectDb } from "./config/connectDb.js";
-import { env } from "./env.js";
+import { env } from "./config/env.js";
 
 // Connect to MongoDB database
 await connectDb();

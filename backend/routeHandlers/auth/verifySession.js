@@ -1,4 +1,4 @@
-import { env } from "../../env.js";
+import { env } from "../../config/env.js";
 import jwt from "jsonwebtoken";
 import { StatusCodes } from "http-status-codes";
 
