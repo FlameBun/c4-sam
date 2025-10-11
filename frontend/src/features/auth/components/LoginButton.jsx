@@ -19,7 +19,7 @@ function LoginButton() {
         );
 
         console.log("Logged in.", res);
-        navigate("/import");
+        navigate("/import/user-data");
       } catch (err) {
         console.error("Login failed.", err);
       }
