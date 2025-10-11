@@ -29,7 +29,39 @@ export default function AppRoutes() {
       {/* registrar routes */}
       {/* <Route path="/users" element={<UsersPage />} /> */}
       <Route
-        path="/import"
+        path="/import/user-data"
+        element={
+          <Layout>
+            <ImportPage />
+          </Layout>
+        }
+      />
+      <Route
+        path="/import/course-catalog"
+        element={
+          <Layout>
+            <ImportPage />
+          </Layout>
+        }
+      />
+      <Route
+        path="/import/class-schedule"
+        element={
+          <Layout>
+            <ImportPage />
+          </Layout>
+        }
+      />
+      <Route
+        path="/import/degree-requirements"
+        element={
+          <Layout>
+            <ImportPage />
+          </Layout>
+        }
+      />
+      <Route
+        path="/import/academic-calendar"
         element={
           <Layout>
             <ImportPage />
