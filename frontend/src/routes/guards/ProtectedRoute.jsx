@@ -30,7 +30,7 @@ export default function ProtectedRoute({
   }
 
   // Redirect user to login page if unauthenticated
-  if (authUser === null) {
+  if (!authUser) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
