@@ -2,6 +2,8 @@ import { Navigate, useLocation, Outlet } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 
+// ProtectedRoute surrounds routes only accessible by authenticated users; further access control
+// constraints are specified in its props
 export default function ProtectedRoute({
   allowedRoles,
   allowedAdvisorLevels,

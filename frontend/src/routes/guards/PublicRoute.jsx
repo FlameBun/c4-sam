@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 
+// PublicRoute surrounds routes only accessible by unauthenticated users
 export default function PublicRoute() {
   const { data, isLoading, isError } = useContext(AuthContext);
 
