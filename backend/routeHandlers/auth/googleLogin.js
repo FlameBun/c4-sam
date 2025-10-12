@@ -28,7 +28,7 @@ export async function googleLogin(req, res) {
       audience: env.GOOGLE_CLIENT_ID,
     });
 
-    const { email, picture } = ticket.getPayload();
+    const { email } = ticket.getPayload();
 
     // Verify user's email domain is stonybrook.edu
     const domain = email.split("@")[1]?.toLowerCase();
