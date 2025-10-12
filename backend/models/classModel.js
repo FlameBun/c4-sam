@@ -76,28 +76,45 @@ const enrolledStudentSchema = new Schema(
   { _id: false }
 );
 
-const waitlistedStudentSchema = new Schema({
-  student: {
-    type: Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
+const waitlistedStudentSchema = new Schema(
+  {
+    student: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    sbuId: {
+      type: Number,
+      required: true,
+    },
+    name: {
+      type: userNameSchema,
+      required: true,
+    },
+    /**
+     * majors is a String because it's just for display purposes when viewing class rosters.
+     */
+    majors: {
+      type: String,
+      required: true,
+    },
   },
-  sbuId: {
-    type: Number,
-    required: true,
+  { _id: false }
+);
+
+const locationSchema = new Schema(
+  {
+    room: {
+      type: String,
+      required: true,
+    },
+    building: {
+      type: String,
+      required: true,
+    },
   },
-  name: {
-    type: userNameSchema,
-    required: true,
-  },
-  /**
-   * majors is a String because it's just for display purposes when viewing class rosters.
-   */
-  majors: {
-    type: String,
-    required: true,
-  },
-});
+  { _id: false }
+);
 
 const classSchema = new Schema({
   course: {
@@ -143,8 +160,8 @@ const classSchema = new Schema({
     type: String,
     required: true,
   },
-  room: {
-    type: String,
+  location: {
+    type: locationSchema,
     required: true,
   },
   instructors: {
