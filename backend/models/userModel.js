@@ -2,6 +2,7 @@ import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
 import { classStandingEnum } from "./shared/classStandingEnum.js";
 import { userNameSchema } from "./shared/userNameSchema.js";
+import { gradeEnum } from "./shared/gradeEnum.js";
 
 const userSchema = new Schema(
   {
@@ -79,7 +80,7 @@ const studentSchema = new Schema({
           degreeRequirements: {
             type: Schema.Types.ObjectId,
             ref: "DegreeRequirements",
-            required: true,
+            default: null, // In case they don't yet exist
           },
         },
         { _id: false }
@@ -108,7 +109,7 @@ const studentSchema = new Schema({
           degreeRequirements: {
             type: Schema.Types.ObjectId,
             ref: "DegreeRequirements",
-            required: true,
+            default: null, // In case they don't yet exist
           },
         },
         { _id: false }
@@ -148,6 +149,54 @@ const studentSchema = new Schema({
           minor: {
             type: Schema.Types.ObjectId,
             ref: "Program",
+            required: true,
+          },
+        },
+        { _id: false }
+      ),
+    ],
+    required: true,
+    default: [],
+  },
+  classes: {
+    type: [
+      new Schema(
+        {
+          class: {
+            type: Schema.Types.ObjectId,
+            default: null, // In case class doesn't yet exist
+          },
+          classNum: {
+            type: Number,
+            required: true,
+          },
+          subject: {
+            type: String,
+            required: true,
+          },
+          courseNum: {
+            type: Number,
+            required: true,
+          },
+          section: {
+            type: Number,
+            required: true,
+          },
+          term: {
+            type: termSchema,
+            required: true,
+          },
+          credits: {
+            type: Number,
+            required: true,
+          },
+          gpnc: {
+            type: Boolean,
+            required: true,
+          },
+          grade: {
+            type: String,
+            enum: gradeEnum,
             required: true,
           },
         },
