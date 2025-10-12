@@ -80,7 +80,7 @@ const student = {
     first: "Justin",
     last: "Wu",
   },
-  email: "justinyuu111@gmail.com",
+  email: "justinboo@stonybrook.edu",
   role: "student",
   universityEntry: {
     semester: "fall",
