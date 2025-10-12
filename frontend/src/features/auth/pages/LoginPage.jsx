@@ -1,6 +1,10 @@
+import { useState } from "react";
 import LoginButton from "../components/LoginButton";
+import { MdError } from "react-icons/md";
 
 export default function LoginPage() {
+  const [errorMessage, setErrorMessage] = useState(null);
+
   return (
     <div className="flex h-screen flex-col items-center justify-center bg-[#6B000d]">
       <div className="w-[50%] rounded-2xl bg-white px-6 py-15 shadow-2xl lg:w-[35%] xl:w-[25%]">
@@ -14,8 +18,14 @@ export default function LoginPage() {
           <h2>Sign in to continue</h2>
         </div>
         <div className="flex justify-center">
-          <LoginButton />
+          <LoginButton setErrorMessage={setErrorMessage} />
         </div>
+        {errorMessage && (
+          <div className="mt-5 flex items-center justify-center gap-1 text-[#F44336]">
+            <MdError />
+            <div className="text-sm">{errorMessage}</div>
+          </div>
+        )}
       </div>
     </div>
   );

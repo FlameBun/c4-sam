@@ -1,0 +1,62 @@
+import { Navigate, useLocation, Outlet } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../../contexts/AuthContext";
+
+export default function ProtectedRoute({
+  allowedRoles,
+  allowedAdvisorLevels,
+  allowedCollegeAdvisors,
+}) {
+  const { data, isLoading, isError } = useContext(AuthContext);
+  const location = useLocation();
+
+  // Display full page loading screen while fetching current user's session
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p className="text-lg text-gray-500">Loading your session...</p>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p className="text-lg text-gray-500">There was an error with loading the page.</p>
+      </div>
+    );
+  }
+
+  // Redirect user to login page if unauthenticated
+  if (data.user === null) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  const { user } = data;
+
+  // Redirect user to unauthorized page if they're not an authorized role
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  // Redirect user to unauthorized page if they're not an authorized academic advisor level
+  if (
+    user.role === "academic_advisor" &&
+    allowedAdvisorLevels &&
+    !allowedAdvisorLevels.includes(user.advisorLevel)
+  ) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  // Redirect user to unauthorized page if they're not an authorized college academic advisor
+  if (
+    user.role === "academic_advisor" &&
+    user.advisorLevel === "college" &&
+    allowedCollegeAdvisors &&
+    !allowedCollegeAdvisors.includes(user.advisorCollegeAcronym)
+  ) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  return <Outlet />; // Render any child routes nested inside the current <Route>
+}

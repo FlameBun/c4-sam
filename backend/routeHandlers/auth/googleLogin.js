@@ -33,9 +33,9 @@ export async function googleLogin(req, res) {
     // Verify user's email domain is stonybrook.edu
     const domain = email.split("@")[1]?.toLowerCase();
     if (domain !== "stonybrook.edu") {
-      const errorMessage = `Email domains outside of "stonybrook.edu" are prohibited.`;
+      const errorMessage = `Only @stonybrook.edu emails are allowed.`;
       logger.error(errorMessage);
-      res.status(StatusCodes.FORBIDDEN).json({ errorMessage });
+      res.status(StatusCodes.FORBIDDEN).json({ message: errorMessage });
       return;
     }
 
@@ -44,9 +44,9 @@ export async function googleLogin(req, res) {
 
     // Prohibit user from logging in if they do not exist in the database
     if (user === null) {
-      const errorMessage = `Email "${email}" does not exist in SAM.`;
+      const errorMessage = `Email does not exist in SAM.`;
       logger.error(errorMessage);
-      res.status(StatusCodes.FORBIDDEN).json({ errorMessage });
+      res.status(StatusCodes.FORBIDDEN).json({ message: errorMessage });
       return;
     }
 
@@ -88,6 +88,6 @@ export async function googleLogin(req, res) {
     logger.error(error);
     res
       .status(StatusCodes.INTERNAL_SERVER_ERROR)
-      .json({ errorMessage: "Failed to authenticate with Google." });
+      .json({ message: "Failed to authenticate with Google." });
   }
 }

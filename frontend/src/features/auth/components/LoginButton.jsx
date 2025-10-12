@@ -1,9 +1,12 @@
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import api from "../../../api/axios";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useGoogleLogin } from "@react-oauth/google";
+import { useQueryClient } from "@tanstack/react-query";
 
-function LoginButton() {
+function LoginButton({ setErrorMessage }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
 
   const login = useGoogleLogin({
     flow: "auth-code",
@@ -11,17 +14,11 @@ function LoginButton() {
     redirect_uri: "postmessage",
     onSuccess: async (response) => {
       try {
-        console.log(response);
-        const res = await axios.post(
-          "http://localhost:8000/api/auth/login",
-          { authCode: response.code },
-          { withCredentials: true },
-        );
-
-        console.log("Logged in.", res);
-        navigate("/import/user-data");
-      } catch (err) {
-        console.error("Login failed.", err);
+        const res = await api.post(`/api/auth/login`, { authCode: response.code });
+        queryClient.setQueryData(["authUser"], res.data);
+        navigate(location.state?.from || "/", { replace: true });
+      } catch (error) {
+        setErrorMessage(error?.response?.data?.message || "There was an error with logging in.");
       }
     },
   });
