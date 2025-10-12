@@ -1,4 +1,5 @@
 import express from "express";
+import multer from "multer";
 import { scrapeCourseCatalog } from "../routeHandlers/import/scrapeCourseCatalog";
 import { importUsers } from "../routeHandlers/import/importUsers";
 import { importDegreeRequirements } from "../routeHandlers/import/importDegreeRequirements";
@@ -7,10 +8,13 @@ import { importAdmissionRequirements } from "../routeHandlers/import/importAdmis
 
 const importRouter = express.Router();
 
-importRouter.post("/users", importUsers);
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
+
+importRouter.post("/users", upload.single("file"), importUsers);
 importRouter.post("/course-catalog", scrapeCourseCatalog);
-importRouter.post("/class-schedule", importClassSchedule);
-importRouter.post("/degree-requirements", importDegreeRequirements);
-importRouter.post("/admission-requirements", importAdmissionRequirements);
+importRouter.post("/class-schedule", upload.single("file"), importClassSchedule);
+importRouter.post("/degree-requirements", upload.single("file"), importDegreeRequirements);
+importRouter.post("/admission-requirements", upload.single("file"), importAdmissionRequirements);
 
 export default importRouter;
