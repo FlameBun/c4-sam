@@ -40,7 +40,9 @@ export async function googleLogin(req, res) {
     }
 
     // Find info of requesting user
-    const user = await User.findOne({ email }).select("role level subject collegeAcronym");
+    const user = await User.findOne({ email }).select(
+      "sbuId name role level subject collegeAcronym"
+    );
 
     // Prohibit user from logging in if they do not exist in the database
     if (user === null) {
@@ -51,13 +53,16 @@ export async function googleLogin(req, res) {
     }
 
     // Create JWT that represents the user's authenticated session
-    const { _id, role, level, subject, collegeAcronym } = user;
+    const { _id, sbuId, name, role, level, subject, collegeAcronym } = user;
     const advisorLevel = role === "academic_advisor" ? level : null;
     const advisorSubject = role === "academic_advisor" ? subject : null;
     const advisorCollegeAcronym = role === "academic_advisor" ? collegeAcronym : null;
     const sessionToken = jwt.sign(
       {
         _id,
+        sbuId,
+        name,
+        email,
         role,
         advisorLevel,
         advisorSubject,
@@ -78,6 +83,9 @@ export async function googleLogin(req, res) {
     res.status(StatusCodes.OK).json({
       user: {
         _id,
+        sbuId,
+        name,
+        email,
         role,
         advisorLevel,
         advisorSubject,

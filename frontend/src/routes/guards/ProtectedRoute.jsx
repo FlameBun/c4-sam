@@ -9,7 +9,7 @@ export default function ProtectedRoute({
   allowedAdvisorLevels,
   allowedCollegeAdvisors,
 }) {
-  const { data, isLoading, isError } = useContext(AuthContext);
+  const { authUser, isLoading, isError } = useContext(AuthContext);
   const location = useLocation();
 
   // Display full page loading screen while fetching current user's session
@@ -30,32 +30,30 @@ export default function ProtectedRoute({
   }
 
   // Redirect user to login page if unauthenticated
-  if (data.user === null) {
+  if (authUser === null) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  const { user } = data;
-
   // Redirect user to unauthorized page if they're not an authorized role
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  if (allowedRoles && !allowedRoles.includes(authUser.role)) {
     return <Navigate to="/unauthorized" replace />;
   }
 
   // Redirect user to unauthorized page if they're not an authorized academic advisor level
   if (
-    user.role === "academic_advisor" &&
+    authUser.role === "academic_advisor" &&
     allowedAdvisorLevels &&
-    !allowedAdvisorLevels.includes(user.advisorLevel)
+    !allowedAdvisorLevels.includes(authUser.advisorLevel)
   ) {
     return <Navigate to="/unauthorized" replace />;
   }
 
   // Redirect user to unauthorized page if they're not an authorized college academic advisor
   if (
-    user.role === "academic_advisor" &&
-    user.advisorLevel === "college" &&
+    authUser.role === "academic_advisor" &&
+    authUser.advisorLevel === "college" &&
     allowedCollegeAdvisors &&
-    !allowedCollegeAdvisors.includes(user.advisorCollegeAcronym)
+    !allowedCollegeAdvisors.includes(authUser.advisorCollegeAcronym)
   ) {
     return <Navigate to="/unauthorized" replace />;
   }

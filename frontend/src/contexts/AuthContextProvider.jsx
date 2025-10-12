@@ -11,8 +11,10 @@ export default function AuthContextProvider({ children }) {
     },
   });
 
+  const authUser = data?.user;
+
   return (
-    <AuthContext.Provider value={{ data, isLoading, isError, error }}>
+    <AuthContext.Provider value={{ authUser, isLoading, isError, error }}>
       {children}
     </AuthContext.Provider>
   );

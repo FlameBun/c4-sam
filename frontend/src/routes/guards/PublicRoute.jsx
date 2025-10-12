@@ -4,7 +4,7 @@ import { AuthContext } from "../../contexts/AuthContext";
 
 // PublicRoute surrounds routes only accessible by unauthenticated users
 export default function PublicRoute() {
-  const { data, isLoading, isError } = useContext(AuthContext);
+  const { authUser, isLoading, isError } = useContext(AuthContext);
 
   // Display full page loading screen while fetching current user's session
   if (isLoading) {
@@ -23,10 +23,9 @@ export default function PublicRoute() {
     );
   }
 
-  const { user } = data;
-
-  if (user) {
-    switch (user.role) {
+  // Redirect authenticated user to the appropriate default page
+  if (authUser) {
+    switch (authUser.role) {
       case "student":
         return <Navigate to="/dashboard" replace />;
       case "instructor":
