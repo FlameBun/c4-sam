@@ -1,41 +1,73 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import Layout from "../components/layouts/Layout";
-import ImportPage from "../features/import/pages/ImportPage";
-import LoginPage from "../features/auth/pages/LoginPage";
 import ProtectedRoute from "./guards/ProtectedRoute";
 import PublicRoute from "./guards/PublicRoute";
+import Layout from "../components/layouts/Layout";
+import LoginPage from "../features/auth/pages/LoginPage";
+import DashboardPage from "../features/studentDashboard/pages/DashboardPage";
+import StudentSearchPage from "../features/userSearch/pages/StudentSearchPage";
+import MyClassesPage from "../features/classRoster/pages/MyClassesPage";
+import UserSearchPage from "../features/userSearch/pages/UserSearchPage";
+import ImportPage from "../features/import/pages/ImportPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
   return (
     <Routes>
-      {/* TEMPORARY ROUTE */}
+      {/* Public routes; accessible by unauthenticated users */}
       <Route element={<PublicRoute />}>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage />} />
       </Route>
 
-      {/* student routes */}
-      {/* <Route path="/dashboard" element={<DashboardPage />} />
-      <Route path="/enrollment" element={<EnrollmentPage />} />
-      <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
-      <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
-      <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
-      <Route path="/declare-program" element={<DeclareProgramPage />} />
-      <Route path="/academic-history" element={<AcademicHistoryPage />} /> */}
+      {/* Student-specific routes */}
+      <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
+        <Route
+          path="/dashboard"
+          element={
+            <Layout>
+              <DashboardPage />
+            </Layout>
+          }
+        />
+        {/*
+        <Route path="/enrollment" element={<EnrollmentPage />} />
+        <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
+        <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
+        <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
+        <Route path="/declare-program" element={<DeclareProgramPage />} />
+        <Route path="/academic-history" element={<AcademicHistoryPage />} />
+        */}
+      </Route>
 
-      {/* instructor routes */}
-      {/* <Route path="/my-classes" element={<MyClassesPage />} />
+      {/* Instructor-specific routes */}
+      <Route element={<ProtectedRoute allowedRoles={["instructor"]} />}>
+        <Route
+          path="/my-classes"
+          element={
+            <Layout>
+              <MyClassesPage />
+            </Layout>
+          }
+        />
+      </Route>
+      {/*
       <Route path="/waivers/time-conflict" element={<WaiverTimeConflictPage />} />
       <Route
         path="/incomplete-deadline-change-request"
         element={<IncompleteDeadlineChangeRequestPage />}
-      /> */}
+      />
+      */}
 
-      {/* registrar routes */}
-      {/* <Route path="/users" element={<UsersPage />} /> */}
-
+      {/* Registrar-specific routes */}
       <Route element={<ProtectedRoute allowedRoles={["registrar"]} />}>
+        <Route
+          path="/search/users"
+          element={
+            <Layout>
+              <UserSearchPage />
+            </Layout>
+          }
+        />
         <Route
           path="/import/user-data"
           element={
@@ -78,10 +110,22 @@ export default function AppRoutes() {
         />
       </Route>
 
-      {/* advisor routes */}
-      {/* <Route path="/students" element={<StudentsPage />} />
-      <Route path="/requests/programs" element={<ProgramRequestsPage />} />
-      <Route path="/requests/waivers" element={<WaiverRequestsPage />} /> */}
+      {/* Academic advisor-specific routes */}
+      <Route element={<ProtectedRoute allowedRoles={["academic_advisor"]} />}>
+        <Route
+          path="/search/students"
+          element={
+            <Layout>
+              <StudentSearchPage />
+            </Layout>
+          }
+        />
+        {/*
+        <Route path="/students" element={<StudentSearchPage />} />
+        <Route path="/requests/programs" element={<ProgramRequestsPage />} />
+        <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
+        */}
+      </Route>
 
       {/* shared routes */}
       {/* <Route path="/course-catalog" element={<CourseCatalogPage />} />

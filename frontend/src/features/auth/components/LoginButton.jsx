@@ -15,7 +15,7 @@ function LoginButton({ setErrorMessage }) {
     onSuccess: async (response) => {
       try {
         const res = await api.post(`/api/auth/login`, { authCode: response.code });
-        queryClient.setQueryData(["authUser"], res.data);
+        queryClient.setQueryData(["authUser"], res.data.user);
         navigate(location.state?.from || "/", { replace: true });
       } catch (error) {
         setErrorMessage(error?.response?.data?.message || "There was an error with logging in.");

@@ -10,25 +10,32 @@ export async function googleLogin(req, res) {
   const { authCode } = req.body;
 
   try {
-    // (TP: ChatGPT) Exchange authorization code for tokens
-    const tokenRes = await axios.post("https://oauth2.googleapis.com/token", {
-      code: authCode,
-      client_id: env.GOOGLE_CLIENT_ID,
-      client_secret: env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: "postmessage",
-      grant_type: "authorization_code",
-    });
+    let email;
 
-    const { id_token } = tokenRes.data;
+    // Conditionally perform Google authentication depending on environment variable setup
+    if (env.ENABLE_GOOGLE_AUTH === "true") {
+      // (TP: ChatGPT) Exchange authorization code for tokens
+      const tokenRes = await axios.post("https://oauth2.googleapis.com/token", {
+        code: authCode,
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: "postmessage",
+        grant_type: "authorization_code",
+      });
 
-    // (TP: ChatGPT) Use OAuth2Client to verify integrity/authenticity of ID token
-    const client = new OAuth2Client(env.GOOGLE_CLIENT_ID);
-    const ticket = await client.verifyIdToken({
-      idToken: id_token,
-      audience: env.GOOGLE_CLIENT_ID,
-    });
+      const { id_token } = tokenRes.data;
 
-    const { email } = ticket.getPayload();
+      // (TP: ChatGPT) Use OAuth2Client to verify integrity/authenticity of ID token
+      const client = new OAuth2Client(env.GOOGLE_CLIENT_ID);
+      const ticket = await client.verifyIdToken({
+        idToken: id_token,
+        audience: env.GOOGLE_CLIENT_ID,
+      });
+
+      email = ticket.getPayload().email;
+    } else {
+      email = env.IMPERSONATE_USER_EMAIL;
+    }
 
     // Verify user's email domain is stonybrook.edu
     const domain = email.split("@")[1]?.toLowerCase();
