@@ -1,8 +1,9 @@
 import express from "express";
 import cors from "cors";
+import { env } from "./config/env.js";
 import cookieParser from "cookie-parser";
 import authRouter from "./routers/authRouter.js";
-import { env } from "./config/env.js";
+import importRouter from "./routers/importRouter.js";
 
 export const app = express();
 
@@ -19,3 +20,4 @@ app.use(cookieParser());
 
 // Routes
 app.use("/api/auth", authRouter);
+app.use("/api/import", importRouter);
