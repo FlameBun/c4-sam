@@ -1,72 +1,245 @@
+import toast from "react-hot-toast";
+import { useMutation } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+
+import { MdOutlineCancel } from "react-icons/md";
+import { RiErrorWarningLine } from "react-icons/ri";
+
 import Dropzone from "../components/Dropzone";
 import ImportIcon from "../assets/IimportIcon";
 import ImportTab from "../components/ImportTab";
-import { ImportTabContext } from "../contexts/ImportTabContext";
-import { MdOutlineCancel } from "react-icons/md";
+import TermDropdown from "../components/TermDropdown";
+import SubjectDropdown from "../components/SubjectDropdown";
+import ImportHistory from "../components/ImportHistory";
+
 import { uploadFile } from "../api/uploadFile";
-import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { scrapeCourseCatalog } from "../api/scrapeCourseCatalog";
 
 export default function ImportPage() {
-  const [file, setFile] = useState(null);
-  const removeFile = () => setFile(null);
+  const removeFile = () => handleTabDataChange({ file: null });
 
-  const [activeTab, setActiveTab] = useState("USER DATA");
+  const { tab } = useParams();
 
-  const uploadFileMutation = useMutation({
-    mutationFn: uploadFile,
+  const activeTabRoute = tab || "user-data";
+  const activeTab = activeTabRoute
+    .split("-")
+    .map((word) => word.toUpperCase())
+    .join(" ");
+
+  const [termError, setTermError] = useState("");
+  const [noFileError, setNoFileError] = useState("");
+
+  // mutations
+  const scrapeCourseCatalogMutation = useMutation({
+    mutationFn: scrapeCourseCatalog,
     onSuccess: (data) => {
       console.log("Upload successful:", data);
-      setFile(null);
     },
     onError: (error) => {
       console.error("Upload error:", error);
     },
   });
 
+  const importUserDataMutation = useMutation({
+    mutationFn: uploadFile,
+    onSuccess: (data) => {
+      console.log("Upload successful:", data);
+      handleTabDataChange({ file: null });
+    },
+    onError: (error) => {
+      console.error("Upload error:", error);
+    },
+  });
+
+  const importClassScheduleMutation = useMutation({
+    mutationFn: uploadFile,
+    onSuccess: (data) => {
+      console.log("Upload successful:", data);
+      handleTabDataChange({ file: null });
+    },
+    onError: (error) => {
+      console.error("Upload error:", error);
+    },
+  });
+
+  const importDegreeRequirementsMutation = useMutation({
+    mutationFn: uploadFile,
+    onSuccess: (data) => {
+      console.log("Upload successful:", data);
+      handleTabDataChange({ file: null });
+    },
+    onError: (error) => {
+      console.error("Upload error:", error);
+    },
+  });
+
+  const importAcademicCalendarMutation = useMutation({
+    mutationFn: uploadFile,
+    onSuccess: (data) => {
+      console.log("Upload successful:", data);
+      handleTabDataChange({ file: null });
+    },
+    onError: (error) => {
+      console.error("Upload error:", error);
+    },
+  });
+
+  // state per tab
+  const [tabData, setTabData] = useState({
+    "user-data": { file: null, term: "", subjects: [], mutation: importUserDataMutation },
+    "course-catalog": { file: null, term: "", subjects: [], mutation: scrapeCourseCatalogMutation },
+    "class-schedule": { file: null, term: "", subjects: [], mutation: importClassScheduleMutation },
+    "degree-requirements": {
+      file: null,
+      term: "",
+      subjects: [],
+      mutation: importDegreeRequirementsMutation,
+    },
+    "academic-calendar": {
+      file: null,
+      term: "",
+      subjects: [],
+      mutation: importAcademicCalendarMutation,
+    },
+  });
+
+  function handleImport() {
+    setTermError("");
+    setNoFileError("");
+
+    if (activeTab === "COURSE CATALOG" && !tabData[activeTabRoute].term) {
+      setTermError("Please select a term.");
+      return;
+    } else if (activeTab !== "COURSE CATALOG" && !tabData[activeTabRoute].file) {
+      setNoFileError("Please upload a file.");
+      return;
+    }
+
+    if (activeTab === "COURSE CATALOG") {
+      toast.promise(
+        scrapeCourseCatalogMutation.mutateAsync({
+          term: tabData[activeTabRoute].term?.value,
+          subjects: tabData[activeTabRoute].subjects?.map((s) => s.value) || [],
+        }),
+        {
+          loading: "Scraping course catalog...",
+          success: "Successfully imported course catalog!",
+          error: (err) => err.message || "Failed to scrape course catalog",
+        },
+      );
+    } else {
+      toast.promise(
+        tabData[activeTabRoute].mutation.mutateAsync({
+          file: tabData[activeTabRoute].file,
+          activeTab,
+          subjects: tabData[activeTabRoute].subjects?.map((s) => s.value) || [],
+        }),
+        {
+          loading: `Importing ${activeTabRoute.split("-").join(" ")}...`,
+          success: `Successfully imported ${activeTabRoute.split("-").join(" ")}`,
+          error: (err) => err.message || `Failed to import ${activeTabRoute.split("-").join(" ")}`,
+        },
+      );
+    }
+  }
+
+  const handleTabDataChange = (newData) => {
+    setTabData((prevData) => ({
+      ...prevData,
+      [activeTabRoute]: { ...prevData[activeTabRoute], ...newData },
+    }));
+  };
+
+  // resets errors when tab changes
+  useEffect(() => {
+    setTermError("");
+    setNoFileError("");
+  }, [activeTabRoute]);
+
   return (
-    <ImportTabContext.Provider value={{ activeTab, setActiveTab }}>
-      <div className="mr-8 ml-15 flex w-full flex-col">
-        <div className="mt-10 mb-6">
-          <div className="flex border-b pb-1 text-[12px]">
-            <ImportTab>USER DATA</ImportTab>
-            <ImportTab>COURSE CATALOG</ImportTab>
-            <ImportTab>CLASS SCHEDULE</ImportTab>
-            <ImportTab>DEGREE REQUIREMENTS</ImportTab>
-            <ImportTab>ACADEMIC CALENDAR</ImportTab>
-          </div>
-        </div>
-
-        {activeTab === "COURSE CATALOG" && {}}
-
-        {activeTab === "CLASS SCHEDULE" && {}}
-
-        <div className="flex justify-between">
-          <div className="w-[60%]">
-            <Dropzone setFile={setFile} />
-            {file && (
-              <div className="mt-4 flex w-full items-center justify-between rounded-xl border p-4">
-                <p>{file.name}</p>
-                <button onClick={removeFile}>
-                  <MdOutlineCancel className="h-5 w-5 cursor-pointer" />
-                </button>
-              </div>
-            )}
-            <button
-              className="mt-4 flex w-[125px] cursor-pointer items-center justify-center space-x-2 rounded-md bg-[#6b000d] py-1"
-              onClick={() => uploadFileMutation.mutate(file)}
-              disabled={!file || uploadFileMutation.isLoading}
-            >
-              <ImportIcon />
-              <h3 className="text-[13.5px] text-white">IMPORT</h3>
-            </button>
-          </div>
-
-          <div className="w-[35%]">
-            <h3 className="border-b text-[15px]">IMPORT HISTORY</h3>
-          </div>
+    <div className="mr-8 ml-15 flex w-full flex-col">
+      <div className="mt-10 mb-6">
+        <div className="flex border-b text-[12px]">
+          <ImportTab route="user-data" activeTab={activeTab}>
+            USER DATA
+          </ImportTab>
+          <ImportTab route="course-catalog" activeTab={activeTab}>
+            COURSE CATALOG
+          </ImportTab>
+          <ImportTab route="class-schedule" activeTab={activeTab}>
+            CLASS SCHEDULE
+          </ImportTab>
+          <ImportTab route="degree-requirements" activeTab={activeTab}>
+            DEGREE REQUIREMENTS
+          </ImportTab>
+          <ImportTab route="academic-calendar" activeTab={activeTab}>
+            ACADEMIC CALENDAR
+          </ImportTab>
         </div>
       </div>
-    </ImportTabContext.Provider>
+
+      <div className="flex justify-between">
+        <div className="w-[60%]">
+          {activeTab === "CLASS SCHEDULE" && (
+            <SubjectDropdown
+              value={tabData[activeTabRoute].subjects}
+              onChange={(subjects) => handleTabDataChange({ subjects })}
+            />
+          )}
+
+          {activeTab === "COURSE CATALOG" ? (
+            <>
+              <TermDropdown
+                value={tabData[activeTabRoute].term}
+                onChange={(term) => handleTabDataChange({ term })}
+              />
+              {termError && (
+                <div className="mt-[-14px] mb-4 flex items-center text-[12px] text-[#6B000d]">
+                  <RiErrorWarningLine className="mr-1" />
+                  {termError}
+                </div>
+              )}
+
+              <SubjectDropdown
+                value={tabData[activeTabRoute].subjects}
+                onChange={(subjects) => handleTabDataChange({ subjects })}
+              />
+            </>
+          ) : (
+            <>
+              <Dropzone setFile={(file) => handleTabDataChange({ file })} activeTab={activeTab} />
+
+              {noFileError && (
+                <div className="mt-1 mb-4 flex items-center text-[12px] text-[#6B000d]">
+                  <RiErrorWarningLine className="mr-1" />
+                  {noFileError}
+                </div>
+              )}
+
+              {tabData[activeTabRoute].file && (
+                <div className="mt-4 flex w-full items-center justify-between rounded-xl border p-4">
+                  <p>{tabData[activeTabRoute].file.name}</p>
+                  <button onClick={removeFile}>
+                    <MdOutlineCancel className="h-5 w-5 cursor-pointer" />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          <button
+            className="mt-4 flex w-[125px] cursor-pointer items-center justify-center space-x-2 rounded-md bg-[#6b000d] py-1"
+            onClick={handleImport}
+            disabled={tabData[activeTabRoute].mutation.isLoading}
+          >
+            <ImportIcon />
+            <h3 className="text-[13.5px] text-white">IMPORT</h3>
+          </button>
+        </div>
+
+        <ImportHistory />
+      </div>
+    </div>
   );
 }

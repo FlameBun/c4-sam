@@ -1,13 +1,12 @@
-import { useContext } from "react";
-import { ImportTabContext } from "../contexts/ImportTabContext";
+import { useNavigate } from "react-router-dom";
 
-export default function ImportTab({ children }) {
-  const { activeTab, setActiveTab } = useContext(ImportTabContext);
+export default function ImportTab({ children, route, activeTab }) {
+  const navigate = useNavigate();
 
   return (
     <button
-      className={`cursor-pointer ${activeTab === children ? "bg-[#e4e4e4]" : "bg-white"}`}
-      onClick={() => setActiveTab(children)}
+      className={`cursor-pointer rounded-t-lg p-[4px] ${activeTab === children ? "bg-[#e4e4e4]" : "bg-white"}`}
+      onClick={() => navigate(`/import/${route}`)}
     >
       <h2 className="px-4.5">{children}</h2>
     </button>
