@@ -1,10 +1,10 @@
 import express from "express";
 import multer from "multer";
-import { scrapeCourseCatalog } from "../routeHandlers/import/scrapeCourseCatalog";
-import { importUsers } from "../routeHandlers/import/importUsers";
-import { importDegreeRequirements } from "../routeHandlers/import/importDegreeRequirements";
-import { importClassSchedule } from "../routeHandlers/import/importClassSchedule";
-import { importAdmissionRequirements } from "../routeHandlers/import/importAdmissionRequirements";
+import { scrapeCourseCatalog } from "../routeHandlers/import/scrapeCourseCatalog.js";
+import { importUsers } from "../routeHandlers/import/importUsers.js";
+import { importDegreeRequirements } from "../routeHandlers/import/importDegreeRequirements.js";
+import { importClassSchedule } from "../routeHandlers/import/importClassSchedule.js";
+import { importAdmissionRequirements } from "../routeHandlers/import/importAdmissionRequirements.js";
 
 const importRouter = express.Router();
 
