@@ -61,47 +61,7 @@ export default function AppRoutes() {
       {/* Registrar-specific routes */}
       <Route element={<ProtectedRoute allowedRoles={["registrar"]} />}>
         <Route
-          path="/search/users"
-          element={
-            <Layout>
-              <UserSearchPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/import/user-data"
-          element={
-            <Layout>
-              <ImportPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/import/course-catalog"
-          element={
-            <Layout>
-              <ImportPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/import/class-schedule"
-          element={
-            <Layout>
-              <ImportPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/import/degree-requirements"
-          element={
-            <Layout>
-              <ImportPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/import/academic-calendar"
+          path="/import/:tab"
           element={
             <Layout>
               <ImportPage />

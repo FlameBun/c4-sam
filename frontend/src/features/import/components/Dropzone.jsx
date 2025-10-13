@@ -2,8 +2,14 @@ import { useDropzone } from "react-dropzone";
 import AddFileIcon from "../assets/AddFIleIcon";
 
 // TP: ChatGPT
-export default function Dropzone({ setFile }) {
+export default function Dropzone({ setFile, activeTab }) {
+  const acceptedFileTypes =
+    activeTab === "CLASS SCHEDULE"
+      ? { "application/pdf": [".pdf"] }
+      : { "application/x-yaml": [".yaml"] };
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    accept: acceptedFileTypes,
     multiple: false,
     onDrop: (acceptedFiles) => setFile(acceptedFiles[0]),
   });
@@ -22,7 +28,9 @@ export default function Dropzone({ setFile }) {
           <p className="mt-5 text-[14px]">Drop the files here...</p>
         ) : (
           <>
-            <p className="mt-5 text-[14px]">Drag and drop files here,</p>
+            <p className="mt-5 text-[14px]">
+              Drag and drop {activeTab === "CLASS SCHEDULE" ? ".pdf" : ".yaml"} files here,
+            </p>
             <p className="text-[14px]">or click to select</p>
           </>
         )}
