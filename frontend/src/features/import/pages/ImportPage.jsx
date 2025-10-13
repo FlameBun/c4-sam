@@ -85,23 +85,21 @@ export default function ImportPage() {
     },
   });
 
+  const mutations = {
+    "user-data": importUserDataMutation,
+    "course-catalog": scrapeCourseCatalogMutation,
+    "class-schedule": importClassScheduleMutation,
+    "degree-requirements": importDegreeRequirementsMutation,
+    "academic-calendar": importAcademicCalendarMutation,
+  };
+
   // state per tab
   const [tabData, setTabData] = useState({
-    "user-data": { file: null, term: "", subjects: [], mutation: importUserDataMutation },
-    "course-catalog": { file: null, term: "", subjects: [], mutation: scrapeCourseCatalogMutation },
-    "class-schedule": { file: null, term: "", subjects: [], mutation: importClassScheduleMutation },
-    "degree-requirements": {
-      file: null,
-      term: "",
-      subjects: [],
-      mutation: importDegreeRequirementsMutation,
-    },
-    "academic-calendar": {
-      file: null,
-      term: "",
-      subjects: [],
-      mutation: importAcademicCalendarMutation,
-    },
+    "user-data": { file: null, term: "", subjects: [] },
+    "course-catalog": { file: null, term: "", subjects: [] },
+    "class-schedule": { file: null, term: "", subjects: [] },
+    "degree-requirements": { file: null, term: "", subjects: [] },
+    "academic-calendar": { file: null, term: "", subjects: [] },
   });
 
   function handleImport() {
@@ -130,7 +128,7 @@ export default function ImportPage() {
       );
     } else {
       toast.promise(
-        tabData[activeTabRoute].mutation.mutateAsync({
+        mutations[activeTabRoute].mutateAsync({
           file: tabData[activeTabRoute].file,
           activeTab,
           subjects: tabData[activeTabRoute].subjects?.map((s) => s.value) || [],
@@ -231,7 +229,7 @@ export default function ImportPage() {
           <button
             className="mt-4 flex w-[125px] cursor-pointer items-center justify-center space-x-2 rounded-md bg-[#6b000d] py-1"
             onClick={handleImport}
-            disabled={tabData[activeTabRoute].mutation.isLoading}
+            disabled={mutations[activeTabRoute].isPending}
           >
             <ImportIcon />
             <h3 className="text-[13.5px] text-white">IMPORT</h3>
