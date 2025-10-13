@@ -8,7 +8,7 @@ import { RiErrorWarningLine } from "react-icons/ri";
 
 import Dropzone from "../components/Dropzone";
 import ImportIcon from "../assets/IimportIcon";
-import ImportTab from "../components/ImportTab";
+import Tab from "../../../components/Tab";
 import TermDropdown from "../components/TermDropdown";
 import SubjectDropdown from "../components/SubjectDropdown";
 import ImportHistory from "../components/ImportHistory";
@@ -159,24 +159,22 @@ export default function ImportPage() {
 
   return (
     <div className="mr-8 ml-15 flex w-full flex-col">
-      <div className="mt-10 mb-6">
-        <div className="flex border-b text-[12px]">
-          <ImportTab route="user-data" activeTab={activeTab}>
-            USER DATA
-          </ImportTab>
-          <ImportTab route="course-catalog" activeTab={activeTab}>
-            COURSE CATALOG
-          </ImportTab>
-          <ImportTab route="class-schedule" activeTab={activeTab}>
-            CLASS SCHEDULE
-          </ImportTab>
-          <ImportTab route="degree-requirements" activeTab={activeTab}>
-            DEGREE REQUIREMENTS
-          </ImportTab>
-          <ImportTab route="academic-calendar" activeTab={activeTab}>
-            ACADEMIC CALENDAR
-          </ImportTab>
-        </div>
+      <div className="mt-10 mb-6 flex border-b text-[12px]">
+        <Tab route="/import/user-data" activeTab={activeTab}>
+          USER DATA
+        </Tab>
+        <Tab route="/import/course-catalog" activeTab={activeTab}>
+          COURSE CATALOG
+        </Tab>
+        <Tab route="/import/class-schedule" activeTab={activeTab}>
+          CLASS SCHEDULE
+        </Tab>
+        <Tab route="/import/degree-requirements" activeTab={activeTab}>
+          DEGREE REQUIREMENTS
+        </Tab>
+        <Tab route="/import/academic-calendar" activeTab={activeTab}>
+          ACADEMIC CALENDAR
+        </Tab>
       </div>
 
       <div className="flex justify-between">

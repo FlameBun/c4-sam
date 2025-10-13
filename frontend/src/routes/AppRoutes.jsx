@@ -61,6 +61,30 @@ export default function AppRoutes() {
       {/* Registrar-specific routes */}
       <Route element={<ProtectedRoute allowedRoles={["registrar"]} />}>
         <Route
+          path="/search/users/:role"
+          element={
+            <Layout>
+              <UserSearchPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/course-catalog"
+          element={
+            <Layout>
+              <ImportPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/class-search"
+          element={
+            <Layout>
+              <ImportPage />
+            </Layout>
+          }
+        />
+        <Route
           path="/import/:tab"
           element={
             <Layout>
