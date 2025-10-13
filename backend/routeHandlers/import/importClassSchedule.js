@@ -2,8 +2,8 @@ export async function importClassSchedule(req, res) {
   try {
     // PDF file info
     const file = req.file;
-    // (Outline of shape of data)
-    // req.file = {
+    // (Shape of data in "file" variable)
+    // file = {
     //   fieldname: "file",
     //   originalname: "document.pdf",
     //   encoding: "7bit",
