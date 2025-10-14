@@ -1,12 +1,12 @@
 import { StatusCodes } from "http-status-codes";
 import AreaOfInterest from "../../models/areaOfInterestModel.js";
-import { User } from "../../models/userModel.js";
+import { Student, User } from "../../models/userModel.js";
+import Program from "../../models/programModel.js";
 
 export async function getStudentSearchCriteria(req, res) {
   try {
     // Query for Programs and group by majors and minors
     const programGroups = await Program.aggregate([
-      { $match: { subject: { $in: programSubjects } } },
       { $project: { _id: 1, name: 1, type: 1 } },
       {
         $group: {
@@ -29,11 +29,13 @@ export async function getStudentSearchCriteria(req, res) {
       }
     }
 
-    // Get AOI search criteria
-    const areaOfInterests = await AreaOfInterest.find().select("_id name");
+    // Get AOI search criteria (filter out null values)
+    let areaOfInterests = await AreaOfInterest.find().select("_id name");
+    areaOfInterests = areaOfInterests.filter((aoi) => aoi !== null);
 
-    // Get college search criteria
-    const collegeAcronyms = await User.distinct("collegeAcronym");
+    // Get college search criteria (filter out null values)
+    let collegeAcronyms = await Student.distinct("collegeAcronym");
+    collegeAcronyms = collegeAcronyms.filter((collegeAcronym) => collegeAcronym !== null);
 
     // Get expected graduation term search criteria
     const expectedGraduationTerms = await User.aggregate([

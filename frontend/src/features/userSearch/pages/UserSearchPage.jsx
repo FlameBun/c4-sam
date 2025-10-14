@@ -59,14 +59,14 @@ export default function UserSearchPage({ role, roleFilters, queryKey }) {
       </div>
 
       <h2 className="mb-1 w-full text-[12px] font-light text-[#4b4b4b] italic">
-        Showing <span className="font-bold">{data.length}</span> {role}s
+        Showing <span className="font-bold">{data?.length}</span> {role}s
       </h2>
 
       {isLoading ? (
         <p>Loading...</p>
       ) : (
         <div>
-          {data.map((user) => (
+          {data?.map((user) => (
             <UserCard key={user.id} user={user} role={role} />
           ))}
         </div>

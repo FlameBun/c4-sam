@@ -13,13 +13,13 @@ export default function UsersPage() {
 
   const { data: studentSearchCriteria, isLoading: loadingStudentSearchCriteria } = useQuery({
     queryKey: ["userSearch", role],
-    queryFn: getUserSearchCriteria(role),
+    queryFn: () => getUserSearchCriteria(role),
     enabled: role === "students",
   });
 
   const { data: advisorSearchCriteria, isLoading: loadingAdvisorSearchCriteria } = useQuery({
     queryKey: ["userSearch", role],
-    queryFn: getUserSearchCriteria(role),
+    queryFn: () => getUserSearchCriteria(role),
     enabled: role === "academic-advisors",
   });
 
