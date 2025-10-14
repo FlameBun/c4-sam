@@ -135,7 +135,7 @@ async function importStudents(students, importWarningLogs) {
       minors,
       minor_requirement_versions,
       graduation,
-      transfer_courses, // NEED TO ADD LATER
+      transfer_courses,
       classes, // NEED TO ADD LATER
       course_plan,
     } = student;

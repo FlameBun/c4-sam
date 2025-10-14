@@ -123,6 +123,10 @@ const classSchema = new Schema({
   },
   classNum: {
     type: Number,
+    default: null, // Some classes on the class schedule PDF do not have a written class number
+  },
+  component: {
+    type: String,
     required: true,
   },
   section: {
