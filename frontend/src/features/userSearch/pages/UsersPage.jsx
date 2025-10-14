@@ -1,4 +1,7 @@
 import { useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { getUserSearchCriteria } from "../api/getUserSearchCriteria";
+
 import Tab from "../../../components/Tab";
 import UserSearchPage from "./UserSearchPage";
 
@@ -7,6 +10,22 @@ export default function UsersPage() {
 
   const activeTabRoute = role || "students";
   const activeTab = activeTabRoute.toUpperCase();
+
+  const { data: studentSearchCriteria, isLoading: loadingStudentSearchCriteria } = useQuery({
+    queryKey: ["userSearch", role],
+    queryFn: getUserSearchCriteria(role),
+    enabled: role === "students",
+  });
+
+  const { data: advisorSearchCriteria, isLoading: loadingAdvisorSearchCriteria } = useQuery({
+    queryKey: ["userSearch", role],
+    queryFn: getUserSearchCriteria(role),
+    enabled: role === "academic-advisors",
+  });
+
+  if (loadingStudentSearchCriteria || loadingAdvisorSearchCriteria) {
+    return <div>Loading...</div>;
+  }
 
   const roleFilters = {
     students: [
@@ -17,37 +36,49 @@ export default function UsersPage() {
         name: "college",
         label: "COLLEGE",
         type: "select",
-        options: ["CEAS", "CAS"].map((college) => ({ value: college, label: college })),
+        options: studentSearchCriteria?.collegeAcronyms.map((college) => ({
+          value: college,
+          label: college,
+        })),
         placeholder: "Select college...",
       },
       {
         name: "aoi",
         label: "AOI",
         type: "select",
-        options: ["CSE", "MEC"].map((aoi) => ({ value: aoi, label: aoi })),
+        options: studentSearchCriteria?.areaOfInterests.map((aoi) => ({
+          value: aoi._id,
+          label: aoi.name,
+        })),
         placeholder: "Select AOI...",
       },
       {
         name: "major",
         label: "MAJOR",
         type: "select",
-        options: ["CSE", "WST", "BIO"].map((major) => ({ value: major, label: major })),
+        options: studentSearchCriteria?.majors.map((major) => ({
+          value: major._id,
+          label: major.name,
+        })),
         placeholder: "Select major...",
       },
       {
         name: "minor",
         label: "MINOR",
         type: "select",
-        options: ["AMS", "ARH"].map((minor) => ({ value: minor, label: minor })),
+        options: studentSearchCriteria?.minors.map((minor) => ({
+          value: minor._id,
+          label: minor.name,
+        })),
         placeholder: "Select minor...",
       },
       {
         name: "gradTerm",
         label: "GRAD TERM",
         type: "select",
-        options: ["Fall 2025", "Spring 2026"].map((gradTerm) => ({
+        options: studentSearchCriteria?.expectedGraduationTerms.map((gradTerm) => ({
           value: gradTerm,
-          label: gradTerm,
+          label: `${gradTerm.semester} ${gradTerm.year}`,
         })),
         placeholder: "Select term...",
       },
@@ -110,7 +141,7 @@ export default function UsersPage() {
         <Tab route="/search/users/instructors" activeTab={activeTab}>
           INSTRUCTORS
         </Tab>
-        <Tab route="/search/users/advisors" activeTab={activeTab}>
+        <Tab route="/search/users/academic-advisors" activeTab={activeTab}>
           ADVISORS
         </Tab>
         <Tab route="/search/users/registrars" activeTab={activeTab}>
