@@ -11,6 +11,7 @@ export const gradeEnum = [
   "D",
   "F",
   "I",
+  "I/F",
   "NC",
   "NR",
   "P",

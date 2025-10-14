@@ -10,6 +10,7 @@ const gradeToPointValueMap = {
   "D+": 1.33,
   D: 1.0,
   F: 0,
+  "I/F": 0,
 };
 
 /**
