@@ -190,6 +190,38 @@ const studentSchema = new Schema({
     required: true,
     default: [],
   },
+  transferCourses: {
+    type: [
+      new Schema({
+        class: {
+          type: String,
+          required: true,
+        },
+        university: {
+          type: String,
+          required: true,
+        },
+        credits: {
+          type: Number,
+          required: true,
+        },
+        subject: {
+          type: String,
+          default: null,
+        },
+        courseNum: {
+          type: Number,
+          default: null,
+        },
+        grade: {
+          type: gradeEnum,
+          default: null,
+        },
+      }),
+    ],
+    required: true,
+    default: [],
+  },
   shoppingCart: {
     type: [
       {

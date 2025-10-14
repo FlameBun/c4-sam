@@ -153,7 +153,7 @@ async function importStudents(students, importWarningLogs) {
         directAdmit: direct_admit
           ? {
               majorName: direct_admit,
-              degree: "BS", // PLACEHOLDER; currently, there is no degree associated with direct_admit
+              degree: "BS", // PLACEHOLDER; currently, there is no degree associated with direct_admit major
             }
           : null,
         aoi: AOI,
@@ -168,6 +168,14 @@ async function importStudents(students, importWarningLogs) {
           degreeRequirementsVersion: minor_requirement_versions[i],
         })),
         actualGraduationTerm: graduation,
+        transferCourses: transfer_courses.map((transferCourse) => ({
+          class: transferCourse.class,
+          university: transferCourse.university,
+          credits: transferCourse.credits,
+          subject: transferCourse.department,
+          courseNum: transferCourse.course_num,
+          grade: transferCourse.grade,
+        })),
         expectedGraduationTerm: {
           semester: university_entry.semester,
           year: university_entry.year + 4,
