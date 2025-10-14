@@ -56,7 +56,7 @@ export default function RegistrarSection() {
           className="flex h-[53px] cursor-pointer items-center space-x-3 pl-6"
           onClick={() => navigate("/import/user-data")}
         >
-          <TiDocumentAdd className="h-[20px] w-[20px]" />
+          <TiDocumentAdd className="h-[22px] w-[22px]" />
           <h2>IMPORT DATA</h2>
         </div>
       </div>

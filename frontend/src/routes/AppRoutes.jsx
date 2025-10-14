@@ -4,10 +4,12 @@ import PublicRoute from "./guards/PublicRoute";
 import Layout from "../components/layouts/Layout";
 import LoginPage from "../features/auth/pages/LoginPage";
 import DashboardPage from "../features/studentDashboard/pages/DashboardPage";
-import StudentSearchPage from "../features/userSearch/pages/StudentSearchPage";
 import MyClassesPage from "../features/classRoster/pages/MyClassesPage";
 import UserSearchPage from "../features/userSearch/pages/UserSearchPage";
 import ImportPage from "../features/import/pages/ImportPage";
+import CourseCatalogPage from "../features/courseCatalog/pages/CourseCatalogPage";
+import ClassSearchPage from "../features/classSearch/pages/ClassSearchPage";
+import UsersPage from "../features/userSearch/pages/UsersPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -64,7 +66,7 @@ export default function AppRoutes() {
           path="/search/users/:role"
           element={
             <Layout>
-              <UserSearchPage />
+              <UsersPage />
             </Layout>
           }
         />
@@ -72,7 +74,7 @@ export default function AppRoutes() {
           path="/course-catalog"
           element={
             <Layout>
-              <ImportPage />
+              <CourseCatalogPage />
             </Layout>
           }
         />
@@ -80,7 +82,7 @@ export default function AppRoutes() {
           path="/class-search"
           element={
             <Layout>
-              <ImportPage />
+              <ClassSearchPage />
             </Layout>
           }
         />
@@ -96,14 +98,14 @@ export default function AppRoutes() {
 
       {/* Academic advisor-specific routes */}
       <Route element={<ProtectedRoute allowedRoles={["academic_advisor"]} />}>
-        <Route
+        {/* <Route
           path="/search/students"
           element={
             <Layout>
               <StudentSearchPage />
             </Layout>
           }
-        />
+        /> */}
         {/*
         <Route path="/students" element={<StudentSearchPage />} />
         <Route path="/requests/programs" element={<ProgramRequestsPage />} />

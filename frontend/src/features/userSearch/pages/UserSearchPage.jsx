@@ -1,111 +1,76 @@
-import { useParams } from "react-router-dom";
-import Select from "react-select";
-import Tab from "../../../components/Tab";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { CiSearch } from "react-icons/ci";
+import SearchInput from "../components/SearchInput";
+import SelectFilter from "../components/SelectFilter";
+import UserCard from "../components/UserCard";
+import api from "../../../api/axios";
 
-export default function UserSearchPage() {
-  const { role } = useParams();
+export default function UserSearchPage({ role, roleFilters, queryKey }) {
+  const [filters, setFilters] = useState(
+    Object.fromEntries(roleFilters.map((filter) => [filter.name, ""])),
+  );
 
-  const activeTabRoute = role || "/search/users/students";
-  const activeTab = activeTabRoute
-    .split("-")
-    .map((word) => word.toUpperCase())
-    .join(" ");
+  const handleFilterChange = (name, value) => {
+    setFilters((filter) => ({ ...filter, [name]: value }));
+  };
 
-  const colleges = ["CEAS", "CAS"];
-  const collegeOption = colleges.map((college) => ({
-    value: college,
-    label: college,
-  }));
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: [queryKey, filters],
+    queryFn: async () => {
+      const params = new URLSearchParams(filters);
+      const { data } = await api.get(`/api/search/users?${params.toString()}`);
+      return data;
+    },
+  });
 
-  const majors = ["CSE", "WST", "BIO"];
-  const majorOption = majors.map((major) => ({
-    value: major,
-    label: major,
-  }));
-
-  const minors = ["AMS", "ARH"];
-  const minorOption = minors.map((minor) => ({
-    value: minor,
-    label: minor,
-  }));
-
-  const gradTerms = ["Fall 2025", "Spring 2026"];
-  const gradTermOption = gradTerms.map((gradTerm) => ({
-    value: gradTerm,
-    label: gradTerm,
-  }));
+  const handleSearch = () => refetch();
 
   return (
-    <div className="mr-8 ml-15 w-full">
-      <div className="mt-10 mb-3 flex border-b text-[12px]">
-        <Tab route="/search/users/students" activeTab={activeTab}>
-          STUDENTS
-        </Tab>
-        <Tab route="/search/users/instructors" activeTab={activeTab}>
-          INSTRUCTORS
-        </Tab>
-        <Tab route="/search/users/advisors" activeTab={activeTab}>
-          ADVISORS
-        </Tab>
-        <Tab route="/search/users/registrars" activeTab={activeTab}>
-          REGISTRARS
-        </Tab>
+    <div>
+      <p className="mb-1 text-[9px] text-[#4b4b4b]">FILTERS</p>
+      <div className="mb-7 flex flex-wrap space-x-4">
+        {roleFilters.map((filter) =>
+          filter.type === "select" ? (
+            <SelectFilter
+              key={filter.name}
+              label={filter.label}
+              options={filter.options}
+              placeholder={filter.placeholder}
+              value={filters[filter.name]}
+              onChange={(value) => handleFilterChange(filter.name, value)}
+            />
+          ) : (
+            <SearchInput
+              key={filter.name}
+              label={filter.label}
+              value={filters[filter.name]}
+              onChange={(value) => handleFilterChange(filter.name, value)}
+            />
+          ),
+        )}
+
+        <button
+          className="ml-4 flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full border"
+          onClick={handleSearch}
+        >
+          <CiSearch />
+        </button>
       </div>
 
-      <div>
-        <p className="mb-1 text-[9px] text-[#4b4b4b]">FILTERS</p>
-        <div className="flex space-x-4">
-          <div>
-            <p className="text-[12px]">SBUID:</p>
-            <input type="text" className="h-[38px] w-[150px] rounded-md border p-1" />
-          </div>
+      <h2 className="mb-1 w-full text-[12px] font-light text-[#4b4b4b] italic">
+        Showing <span className="font-bold">{data.length}</span> {role}s
+      </h2>
 
-          <div>
-            <p className="text-[12px]">NAME:</p>
-            <input type="text" className="h-[38px] w-[150px] rounded-md border p-1" />
-          </div>
-
-          <div>
-            <p className="text-[12px]">COLLEGE:</p>
-            <Select
-              options={collegeOption}
-              className="w-[150px] text-[12px]"
-              placeholder="Select college..."
-              isClearable
-            ></Select>
-          </div>
-
-          <div>
-            <p className="text-[12px]">MAJOR:</p>
-            <Select
-              options={majorOption}
-              className="w-[150px] text-[12px]"
-              placeholder="Select major..."
-              isClearable
-            ></Select>
-          </div>
-
-          <div>
-            <p className="text-[12px]">MINOR:</p>
-            <Select
-              options={minorOption}
-              className="w-[150px] text-[12px]"
-              placeholder="Select minor..."
-              isClearable
-            ></Select>
-          </div>
-
-          <div>
-            <p className="text-[12px]">GRAD TERM:</p>
-            <Select
-              options={gradTermOption}
-              className="w-[150px] text-[12px]"
-              placeholder="Select term..."
-              isClearable
-            ></Select>
-          </div>
+      {isLoading ? (
+        <p>Loading...</p>
+      ) : (
+        <div>
+          {data.map((user) => (
+            <UserCard key={user.id} user={user} role={role} />
+          ))}
         </div>
-      </div>
+      )}
     </div>
   );
 }
