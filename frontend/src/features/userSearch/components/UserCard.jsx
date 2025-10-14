@@ -1,4 +1,4 @@
-export default function StudentUser({ user, role }) {
+export default function UserCard({ user, role }) {
   return (
     <div>
       <div className="mt-2 rounded-lg border p-4">
