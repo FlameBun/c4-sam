@@ -83,7 +83,7 @@ const student = {
   email: "justinboo@stonybrook.edu",
   role: "student",
   universityEntry: {
-    semester: "fall",
+    semester: "Fall",
     year: 2025,
   },
   collegeAcronym: "CEAS",
@@ -91,7 +91,7 @@ const student = {
   cumGpa: 3.05,
   cumCredits: 12,
   expectedGraduationTerm: {
-    semester: "spring",
+    semester: "Spring",
     year: 2029,
   },
   majors: [
