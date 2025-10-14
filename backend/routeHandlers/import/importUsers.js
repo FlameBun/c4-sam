@@ -1,10 +1,10 @@
 import yaml from "js-yaml";
 import { StatusCodes } from "http-status-codes";
 import { AcademicAdvisor, Instructor, Registrar, Student } from "../../models/userModel.js";
-import Program from "../../models/programModel.js";
-import AreaOfInterest from "../../models/areaOfInterestModel.js";
 import PlannedSchedule from "../../models/plannedScheduleModel.js";
 import { logger } from "../../config/logger.js";
+import { calculateGpa } from "../../services/calculateGPA.js";
+import { calculateCreditsEarned } from "../../services/calculateCreditsEarned.js";
 
 export async function importUsers(req, res) {
   try {
@@ -117,72 +117,6 @@ async function importAcademicAdvisors(advisors, importWarningLogs) {
 }
 
 async function importStudents(students, importWarningLogs) {
-  // Gather unique list of all imported students' majors/minors as subjects (e.g., CSE, AMS, etc.)
-  const programSubjectSet = new Set();
-  for (const student of students) {
-    const { majors, minors } = student;
-    const programSubjects = [...majors, ...minors];
-
-    for (const programSubject of programSubjects) {
-      programSubjectSet.add(programSubject);
-    }
-  }
-  const programSubjects = [...programSubjectSet];
-
-  // Query for Programs and group by majors and minors
-  const programGroups = await Program.aggregate([
-    { $match: { subject: { $in: programSubjects } } },
-    { $project: { _id: 1, name: 1, subject: 1, type: 1 } },
-    {
-      $group: {
-        _id: "$type",
-        programs: { $push: "$$ROOT" },
-      },
-    },
-  ]);
-  console.log(programGroups);
-
-  // Create majorSubject/minorSubject to Program name/ObjectId map
-  let majorSubjectToProgramMap = new Map();
-  const majorObjectIds = []; // Going to be used for querying DegreeRequirements
-  let minorSubjectToProgramMap = new Map();
-  for (const programGroup of programGroups) {
-    const { _id, programs } = programGroup;
-    if (_id === "major") {
-      majorSubjectToProgramMap = new Map(
-        programs.map((major) => [major.subject, { _id: major._id, name: major.name }])
-      );
-      majorObjectIds = programs.map((major) => major._id);
-    }
-    if (_id === "minor") {
-      minorSubjectToProgramMap = new Map(
-        programs.map((minor) => [minor.subject, { _id: minor._id, name: minor.name }])
-      );
-    }
-  }
-
-  // Gather unique list of all imported students' AOIs as subjects (e.g., CSE, AMS, etc.)
-  const aoiSubjectSet = new Set();
-  for (const student of students) {
-    const { AOI } = student;
-    if (AOI) {
-      aoiSubjectSet.add(AOI);
-    }
-  }
-  const aoiSubjects = [...aoiSubjectSet];
-
-  // Query for AreaOfInterests
-  const areaOfInterests = await AreaOfInterest.find({ subject: { $in: aoiSubjects } })
-    .select("_id name subject")
-    .lean();
-
-  // Create aoiSubject to AreaOfInterest name/ObjectId map
-  const aoiSubjectToAoiMap = new Map(
-    areaOfInterests.map((aoi) => [aoi.subject, { _id: aoi._id, name: aoi.name }])
-  );
-
-  /* LATER ADD LOGIC FOR QUERYING DegreeRequirements */
-
   // Attempt to import one student at a time
   let errorFlag = 0;
   for (const student of students) {
@@ -196,6 +130,7 @@ async function importStudents(students, importWarningLogs) {
       AOI,
       college,
       majors,
+      degrees,
       major_requirement_versions,
       minors,
       minor_requirement_versions,
@@ -217,32 +152,20 @@ async function importStudents(students, importWarningLogs) {
         universityEntry: university_entry,
         directAdmit: direct_admit
           ? {
-              majorName: majorSubjectToProgramMap.get(direct_admit)?.name ?? direct_admit,
-              major: majorSubjectToProgramMap.get(direct_admit)?._id ?? null,
+              majorName: direct_admit,
+              degree: "BS", // PLACEHOLDER; currently, there is no degree associated with direct_admit
             }
           : null,
-        aoi: AOI
-          ? {
-              aoiName: aoiSubjectToAoiMap.get(AOI)?.name ?? AOI,
-              aoiRef: aoiSubjectToAoiMap.get(AOI)?._id ?? null,
-            }
-          : null,
+        aoi: AOI,
         collegeAcronym: college,
-        majors: majors.map((majorSubject, i) => ({
-          majorName: majorSubjectToProgramMap.get(majorSubject)?.name ?? majorSubject,
-          subject: majorSubject,
-          major: majorSubjectToProgramMap.get(majorSubject)?._id ?? null,
-          degreeRequirements: {
-            version: major_requirement_versions[i],
-          },
+        majors: majors.map((majorName, i) => ({
+          majorName,
+          degree: degrees[i],
+          degreeRequirementsVersion: major_requirement_versions[i],
         })),
-        minors: minors.map((minorSubject, i) => ({
-          minorName: minorSubjectToProgramMap.get(minorSubject)?.name ?? minorSubject,
-          subject: minorSubject,
-          minor: minorSubjectToProgramMap.get(minorSubject)?._id ?? null,
-          degreeRequirements: {
-            version: minor_requirement_versions[i],
-          },
+        minors: minors.map((minorName, i) => ({
+          minorName,
+          degreeRequirementsVersion: minor_requirement_versions[i],
         })),
         actualGraduationTerm: graduation,
         expectedGraduationTerm: {
@@ -250,8 +173,8 @@ async function importStudents(students, importWarningLogs) {
           year: university_entry.year + 4,
         },
         classStanding: "U1",
-        cumGpa: 3.21, // REPLACE LATER
-        cumCredits: 21, // REPLACE LATER
+        cumGpa: calculateGpa(classes),
+        cumCredits: calculateCreditsEarned(classes),
       });
     } catch (error) {
       console.log(error);
