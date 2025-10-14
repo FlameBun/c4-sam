@@ -30,8 +30,17 @@ const studentSchema = new Schema({
     required: true,
   },
   directAdmit: {
-    type: Schema.Types.ObjectId,
-    ref: "Program",
+    type: {
+      majorName: {
+        type: String,
+        required: true,
+      },
+      major: {
+        type: Schema.Types.ObjectId,
+        ref: "Program",
+        default: null, // In case it doesn't yet exist
+      },
+    },
     default: null,
   },
   collegeAcronym: {
@@ -55,9 +64,25 @@ const studentSchema = new Schema({
     type: termSchema,
     required: true,
   },
+  actualGraduationTerm: {
+    type: termSchema,
+    default: null,
+  },
   aoi: {
-    type: Schema.Types.ObjectId,
-    ref: "AreaOfInterest",
+    type: new Schema(
+      {
+        aoiName: {
+          type: String,
+          required: true,
+        },
+        aoiRef: {
+          type: Schema.Types.ObjectId,
+          ref: "AreaOfInterest",
+          default: null, // In case it doesn't yet exist
+        },
+      },
+      { _id: false }
+    ),
     default: null,
   },
   majors: {
@@ -75,12 +100,26 @@ const studentSchema = new Schema({
           major: {
             type: Schema.Types.ObjectId,
             ref: "Program",
-            required: true,
+            default: null, // In case it doesn't yet exist
           },
           degreeRequirements: {
-            type: Schema.Types.ObjectId,
-            ref: "DegreeRequirements",
-            default: null, // In case they don't yet exist
+            type: new Schema(
+              {
+                degreeRequirementsRef: {
+                  type: {
+                    type: Schema.Types.ObjectId,
+                    ref: "DegreeRequirements",
+                    default: null, // In case they don't yet exist
+                  },
+                },
+                version: {
+                  type: termSchema,
+                  required: true,
+                },
+              },
+              { _id: false }
+            ),
+            required: true,
           },
         },
         { _id: false }
@@ -104,7 +143,7 @@ const studentSchema = new Schema({
           minor: {
             type: Schema.Types.ObjectId,
             ref: "Program",
-            required: true,
+            default: null, // In case it doesn't yet exist
           },
           degreeRequirements: {
             type: Schema.Types.ObjectId,
@@ -312,6 +351,12 @@ userSchema.index({ "majors.subject": 1 });
 // Indices for querying specific levels of academic advisors
 userSchema.index({ role: 1, level: 1, collegeAcronym: 1 });
 userSchema.index({ role: 1, level: 1, subject: 1 });
+
+// Enforce partial unique index on instructor name
+userSchema.index(
+  { "name.first": 1, "name.last": 1 },
+  { unique: true, partialFilterExpression: { role: "instructor" } }
+);
 
 // Base User model
 export const User = mongoose.model("User", userSchema);
