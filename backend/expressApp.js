@@ -4,6 +4,7 @@ import { env } from "./config/env.js";
 import cookieParser from "cookie-parser";
 import authRouter from "./routers/authRouter.js";
 import importRouter from "./routers/importRouter.js";
+import searchRouter from "./routers/searchRouter.js";
 
 export const app = express();
 
@@ -21,3 +22,4 @@ app.use(cookieParser());
 // Routes
 app.use("/api/auth", authRouter);
 app.use("/api/import", importRouter);
+app.use("/api/search", searchRouter);

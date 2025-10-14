@@ -132,7 +132,7 @@ async function importStudents(students, importWarningLogs) {
   // Query for Programs and group by majors and minors
   const programGroups = await Program.aggregate([
     { $match: { subject: { $in: programSubjects } } },
-    { $project: { _id: 1, name: 1, subject: 1 } },
+    { $project: { _id: 1, name: 1, subject: 1, type: 1 } },
     {
       $group: {
         _id: "$type",
