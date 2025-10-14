@@ -5,6 +5,7 @@ import { gradeEnum } from "./shared/gradeEnum.js";
 
 const courseSubschema = new Schema(
   {
+    /* Consider whether to add Course reference */
     subject: {
       type: String,
       required: true,
@@ -13,26 +14,18 @@ const courseSubschema = new Schema(
       type: Number,
       required: true,
     },
-    courseRef: {
-      type: Schema.Types.ObjectId,
-      ref: "Course",
-      required: true,
-    },
   },
   { _id: false }
 );
 
 const instructorSubschema = new Schema(
   {
-    instructor: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+    /* Consider whether to add Instructor reference */
     sbuId: {
       type: Number,
       required: true,
     },
+    // Instructors are uniquely identified by their name
     name: {
       type: userNameSchema,
       required: true,
@@ -117,6 +110,9 @@ const locationSchema = new Schema(
 );
 
 const classSchema = new Schema({
+  // First, try to find the course information in the term this Class is offered in. If SAM needs
+  // course information for a term whose course catalog has not been scraped, SAM uses the
+  // information from the nearest term for which a course catalog is available.
   course: {
     type: courseSubschema,
     required: true,

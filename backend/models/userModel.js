@@ -31,14 +31,14 @@ const studentSchema = new Schema({
   },
   directAdmit: {
     type: {
+      /* Consider whether to add Program reference */
       majorName: {
         type: String,
         required: true,
       },
-      major: {
-        type: Schema.Types.ObjectId,
-        ref: "Program",
-        default: null, // In case it doesn't yet exist
+      degree: {
+        type: String,
+        required: true,
       },
     },
     default: null,
@@ -68,57 +68,27 @@ const studentSchema = new Schema({
     type: termSchema,
     default: null,
   },
+  /* Consider whether to add AreaOfInterest reference */
   aoi: {
-    type: new Schema(
-      {
-        aoiName: {
-          type: String,
-          required: true,
-        },
-        aoiRef: {
-          type: Schema.Types.ObjectId,
-          ref: "AreaOfInterest",
-          default: null, // In case it doesn't yet exist
-        },
-      },
-      { _id: false }
-    ),
+    type: String,
     default: null,
   },
   majors: {
     type: [
       new Schema(
         {
+          /* Consider whether to add Program reference */
           majorName: {
             type: String,
             required: true,
           },
-          subject: {
+          degree: {
             type: String,
-            default: null,
+            required: true,
           },
-          major: {
-            type: Schema.Types.ObjectId,
-            ref: "Program",
-            default: null, // In case it doesn't yet exist
-          },
-          degreeRequirements: {
-            type: new Schema(
-              {
-                degreeRequirementsRef: {
-                  type: {
-                    type: Schema.Types.ObjectId,
-                    ref: "DegreeRequirements",
-                    default: null, // In case they don't yet exist
-                  },
-                },
-                version: {
-                  type: termSchema,
-                  required: true,
-                },
-              },
-              { _id: false }
-            ),
+          /* Consider whether to add DegreeRequirements reference */
+          degreeRequirementsVersion: {
+            type: termSchema,
             required: true,
           },
         },
@@ -132,23 +102,15 @@ const studentSchema = new Schema({
     type: [
       new Schema(
         {
+          /* Consider whether to add Program reference */
           minorName: {
             type: String,
             required: true,
           },
-          subject: {
-            type: String,
-            default: null,
-          },
-          minor: {
-            type: Schema.Types.ObjectId,
-            ref: "Program",
-            default: null, // In case it doesn't yet exist
-          },
-          degreeRequirements: {
-            type: Schema.Types.ObjectId,
-            ref: "DegreeRequirements",
-            default: null, // In case they don't yet exist
+          /* Consider whether to add DegreeRequirements reference */
+          degreeRequirementsVersion: {
+            type: termSchema,
+            required: true,
           },
         },
         { _id: false }
@@ -157,6 +119,7 @@ const studentSchema = new Schema({
     required: true,
     default: [],
   },
+  /* Consider whether to add Program references for each plannedMajor */
   plannedMajors: {
     type: [
       new Schema(
@@ -165,31 +128,10 @@ const studentSchema = new Schema({
             type: String,
             required: true,
           },
-          major: {
-            type: Schema.Types.ObjectId,
-            ref: "Program",
-            required: true,
-          },
-        },
-        { _id: false }
-      ),
-    ],
-    required: true,
-    default: [],
-  },
-  plannedMinors: {
-    type: [
-      new Schema(
-        {
-          minorName: {
+          degree: {
             type: String,
             required: true,
           },
-          minor: {
-            type: Schema.Types.ObjectId,
-            ref: "Program",
-            required: true,
-          },
         },
         { _id: false }
       ),
@@ -197,14 +139,17 @@ const studentSchema = new Schema({
     required: true,
     default: [],
   },
-  classes: {
+  /* Consider whether to add Program references for each plannedMinor */
+  plannedMinors: {
+    type: [String],
+    required: true,
+    default: [],
+  },
+  // Classes taken/being taken by the student that couldn't be found in previously imported class schedules
+  unknownClasses: {
     type: [
       new Schema(
         {
-          class: {
-            type: Schema.Types.ObjectId,
-            default: null, // In case class doesn't yet exist
-          },
           classNum: {
             type: Number,
             required: true,
@@ -236,7 +181,7 @@ const studentSchema = new Schema({
           grade: {
             type: String,
             enum: gradeEnum,
-            required: true,
+            default: null,
           },
         },
         { _id: false }
@@ -346,7 +291,6 @@ userSchema.index({ "expectedGraduationTerm.year": 1, "expectedGraduationTerm.sem
 userSchema.index({ "majors.majorName": 1 });
 userSchema.index({ "minors.minorName": 1 });
 userSchema.index({ collegeAcronym: 1, role: 1 });
-userSchema.index({ "majors.subject": 1 });
 
 // Indices for querying specific levels of academic advisors
 userSchema.index({ role: 1, level: 1, collegeAcronym: 1 });

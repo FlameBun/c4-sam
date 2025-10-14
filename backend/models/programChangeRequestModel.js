@@ -30,13 +30,13 @@ const requestedProgramSchema = new Schema(
       enum: ["major", "minor"],
       required: true,
     },
-    name: {
+    programName: {
       type: String,
       required: true,
     },
-    subject: {
+    degree: {
       type: String,
-      required: true,
+      default: null, // Not applicable to minors
     },
     programRef: {
       type: Schema.Types.ObjectId,
@@ -105,7 +105,7 @@ programChangeRequestSchema.index({
 // Index for querying unevaluated declaration/drop requests for department-level advisors to approve
 programChangeRequestSchema.index({
   accepted: 1,
-  "requestedProgram.subject": 1,
+  "requestedProgram.programName": 1,
   "requestedProgram.type": 1,
   requestToTransferIntoCeas: 1, // ProgramDropRequests are treated as if this field is null for this index
   createdAt: 1,
@@ -113,7 +113,7 @@ programChangeRequestSchema.index({
 
 // Index for querying declaration/drop requests department-level advisors already evaluated
 programChangeRequestSchema.index({
-  "requestedProgram.subject": 1,
+  "requestedProgram.programName": 1,
   "requestedProgram.type": 1,
   requestToTransferIntoCeas: 1, // ProgramDropRequests are treated as if this field is null for this index
   accepted: 1,

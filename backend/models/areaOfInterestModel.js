@@ -1,25 +1,21 @@
 import mongoose, { Schema } from "mongoose";
 
 const areaOfInterestSchema = new Schema({
+  // name/subject; subjects seem to have a 1-1 correspondence with AOIs, based on users1.yaml
   name: {
     type: String,
     required: true,
     unique: true,
   },
-  associatedMajor: {
-    type: Schema.Types.ObjectId,
-    ref: "Program",
-    required: true,
+  // This assumes the major has only one degree variant.
+  /* Consider whether to add Program reference */
+  associatedMajorName: {
+    type: String,
     unique: true,
   },
   collegeAcronym: {
     type: String,
     required: true,
-  },
-  subject: {
-    type: String,
-    required: true,
-    unique: true, // Subjects seem to have a 1-1 correspondence with AOIs, based on users1.yaml
   },
 });
 
