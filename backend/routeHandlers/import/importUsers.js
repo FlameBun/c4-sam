@@ -31,7 +31,7 @@ export async function importUsers(req, res) {
       errorFlag = await importStudents(students, importWarningLogs);
     }
 
-    logger.info(importWarningLogs);
+    console.log(importWarningLogs);
 
     // Check if some unknown error occurred while importing
     if (importWarningLogs.length === 0 && errorFlag === 1) {
@@ -140,6 +140,7 @@ async function importStudents(students, importWarningLogs) {
       },
     },
   ]);
+  console.log(programGroups);
 
   // Create majorSubject/minorSubject to Program name/ObjectId map
   let majorSubjectToProgramMap = new Map();
@@ -199,8 +200,8 @@ async function importStudents(students, importWarningLogs) {
       minors,
       minor_requirement_versions,
       graduation,
-      transfer_courses,
-      classes,
+      transfer_courses, // NEED TO ADD LATER
+      classes, // NEED TO ADD LATER
       course_plan,
     } = student;
 
@@ -213,10 +214,7 @@ async function importStudents(students, importWarningLogs) {
           last: last_name,
         },
         email,
-        universityEntry: {
-          semester: university_entry.semester.toLowerCase(),
-          year: university_entry.year,
-        },
+        universityEntry: university_entry,
         directAdmit: direct_admit
           ? {
               majorName: majorSubjectToProgramMap.get(direct_admit)?.name ?? direct_admit,
@@ -235,10 +233,7 @@ async function importStudents(students, importWarningLogs) {
           subject: majorSubject,
           major: majorSubjectToProgramMap.get(majorSubject)?._id ?? null,
           degreeRequirements: {
-            version: {
-              semester: major_requirement_versions[i].semester.toLowerCase(),
-              year: major_requirement_versions[i].year,
-            },
+            version: major_requirement_versions[i],
           },
         })),
         minors: minors.map((minorSubject, i) => ({
@@ -246,15 +241,20 @@ async function importStudents(students, importWarningLogs) {
           subject: minorSubject,
           minor: minorSubjectToProgramMap.get(minorSubject)?._id ?? null,
           degreeRequirements: {
-            version: {
-              semester: minor_requirement_versions[i].semester.toLowerCase(),
-              year: minor_requirement_versions[i].year,
-            },
+            version: minor_requirement_versions[i],
           },
         })),
         actualGraduationTerm: graduation,
+        expectedGraduationTerm: {
+          semester: university_entry.semester,
+          year: university_entry.year + 4,
+        },
+        classStanding: "U1",
+        cumGpa: 3.21, // REPLACE LATER
+        cumCredits: 21, // REPLACE LATER
       });
     } catch (error) {
+      console.log(error);
       handleCreateError(error, importWarningLogs, { first_name, last_name, SBU_ID, email });
       errorFlag = 1;
       continue;
@@ -266,7 +266,7 @@ async function importStudents(students, importWarningLogs) {
       const { semester, year, department, course_num, credits } = plannedCourse;
 
       const key = `${semester} ${year}`;
-      if (key in termToPlannedCourseMap) {
+      if (!(key in termToPlannedCourseMap)) {
         termToPlannedCourseMap[key] = [];
       }
       termToPlannedCourseMap[key].push({
@@ -283,7 +283,7 @@ async function importStudents(students, importWarningLogs) {
 
       plannedTerms.push({
         term: {
-          semester: semester.toLowerCase(),
+          semester,
           year,
         },
         plannedCourses,
