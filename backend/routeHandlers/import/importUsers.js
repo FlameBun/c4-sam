@@ -184,48 +184,51 @@ async function importStudents(students, importWarningLogs) {
         cumGpa: calculateGpa(classes),
         cumCredits: calculateCreditsEarned(classes),
       });
+
+      /* NOTE: If each student is limited to possessing only one planned schedule, just embed the
+      PlannedSchedule in the User/Student document instead of having a separate collection for it. */
+
+      // Build an object map of Term => [PlannedCourses]
+      const termToPlannedCourseMap = {};
+      for (const plannedCourse of course_plan) {
+        const { semester, year, department, course_num, credits } = plannedCourse;
+
+        const key = `${semester} ${year}`;
+        if (!(key in termToPlannedCourseMap)) {
+          termToPlannedCourseMap[key] = [];
+        }
+        termToPlannedCourseMap[key].push({
+          subject: department,
+          courseNum: course_num,
+          workload: credits,
+        });
+      }
+
+      // Create list of PlannedTerms based on termToPlannedCourseMap
+      const plannedTerms = [];
+      for (const [term, plannedCourses] of Object.entries(termToPlannedCourseMap)) {
+        const [semester, year] = term.split(" ");
+
+        plannedTerms.push({
+          term: {
+            semester,
+            year,
+          },
+          plannedCourses,
+        });
+      }
+
+      // Create PlannedSchedule associated with this student
+      await PlannedSchedule.create({
+        student: studentDoc._id,
+        plannedTerms,
+      });
     } catch (error) {
       console.log(error);
       handleCreateError(error, importWarningLogs, { first_name, last_name, SBU_ID, email });
       errorFlag = 1;
       continue;
     }
-
-    // Build an object map of Term => [PlannedCourses]
-    const termToPlannedCourseMap = {};
-    for (const plannedCourse of course_plan) {
-      const { semester, year, department, course_num, credits } = plannedCourse;
-
-      const key = `${semester} ${year}`;
-      if (!(key in termToPlannedCourseMap)) {
-        termToPlannedCourseMap[key] = [];
-      }
-      termToPlannedCourseMap[key].push({
-        subject: department,
-        courseNum: course_num,
-        workload: credits,
-      });
-    }
-
-    // Create list of PlannedTerms based on termToPlannedCourseMap
-    const plannedTerms = [];
-    for (const [term, plannedCourses] of Object.entries(termToPlannedCourseMap)) {
-      const [semester, year] = term.split(" ");
-
-      plannedTerms.push({
-        term: {
-          semester,
-          year,
-        },
-        plannedCourses,
-      });
-    }
-
-    // Create PlannedSchedule associated with this student
-    await PlannedSchedule.create({
-      student: studentDoc._id,
-      plannedTerms,
-    });
   }
 
   return errorFlag;
