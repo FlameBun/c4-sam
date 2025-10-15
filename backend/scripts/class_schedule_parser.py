@@ -121,7 +121,7 @@ def parse_pdf(path):
     lines = normalize_lines(all_text)
 
     current = None
-    buffer_desc = []
+    # buffer_desc = []
     for ln in lines:
         ln_stripped = ln.strip()
         if not ln_stripped:
@@ -130,7 +130,7 @@ def parse_pdf(path):
         m = COURSE_HDR_RE.match(ln_stripped)
         if m:
             if current:
-                current['description'] = ' '.join(buffer_desc).strip()
+                # current['description'] = ' '.join(buffer_desc).strip()
                 courses.append(current)
             d = m.groupdict()
             current = {
@@ -143,13 +143,13 @@ def parse_pdf(path):
                 # "description": "",
                 "sections": []
             }
-            buffer_desc = []
+            # buffer_desc = []
             continue
 
         m = COURSE_HDR_RE_NO_FLAG.match(ln_stripped)
         if m:
             if current:
-                current['description'] = ' '.join(buffer_desc).strip()
+                # current['description'] = ' '.join(buffer_desc).strip()
                 courses.append(current)
             d = m.groupdict()
             current = {
@@ -162,7 +162,7 @@ def parse_pdf(path):
                 # "description": "",
                 "sections": []
             }
-            buffer_desc = []
+            # buffer_desc = []
             continue
 
         m = SECTION_RE.match(ln_stripped)
@@ -217,17 +217,17 @@ def parse_pdf(path):
             current['sections'].append(section)
             continue
 
-        if ln_stripped.startswith("Note") and current:
-            if current['sections']:
-                note = ln_stripped.replace("Note:", "").strip()
-                current['sections'][-1]['note'] = note
-            continue
+        # if ln_stripped.startswith("Note") and current:
+        #     if current['sections']:
+        #         note = ln_stripped.replace("Note:", "").strip()
+        #         current['sections'][-1]['note'] = note
+        #     continue
 
-        if current and not ln_stripped.startswith(("Undergraduate", "DEPT", "Cls")):
-            buffer_desc.append(ln_stripped)
+        # if current and not ln_stripped.startswith(("Undergraduate", "DEPT", "Cls")):
+        #     buffer_desc.append(ln_stripped)
 
     if current:
-        current['description'] = ' '.join(buffer_desc).strip()
+        # current['description'] = ' '.join(buffer_desc).strip()
         courses.append(current)
 
     return courses
