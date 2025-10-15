@@ -5,7 +5,6 @@ import Layout from "../components/layouts/Layout";
 import LoginPage from "../features/auth/pages/LoginPage";
 import DashboardPage from "../features/studentDashboard/pages/DashboardPage";
 import MyClassesPage from "../features/classRoster/pages/MyClassesPage";
-import UserSearchPage from "../features/userSearch/pages/UserSearchPage";
 import ImportPage from "../features/import/pages/ImportPage";
 import CourseCatalogPage from "../features/courseCatalog/pages/CourseCatalogPage";
 import ClassSearchPage from "../features/classSearch/pages/ClassSearchPage";

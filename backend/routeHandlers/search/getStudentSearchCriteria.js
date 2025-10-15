@@ -1,36 +1,15 @@
 import { StatusCodes } from "http-status-codes";
 import AreaOfInterest from "../../models/areaOfInterestModel.js";
-import { Student, User } from "../../models/userModel.js";
-import Program from "../../models/programModel.js";
+import { Student } from "../../models/userModel.js";
 
 export async function getStudentSearchCriteria(req, res) {
   try {
-    // Query for Programs and group by majors and minors
-    const programGroups = await Program.aggregate([
-      { $project: { _id: 1, name: 1, type: 1 } },
-      {
-        $group: {
-          _id: "$type",
-          programs: { $push: "$$ROOT" },
-        },
-      },
-    ]);
-
-    // Get majors and minors search criteria
-    let majors = [];
-    let minors = [];
-    for (const programGroup of programGroups) {
-      const { _id, programs } = programGroup;
-      if (_id === "major") {
-        majors = programs;
-      }
-      if (_id === "minor") {
-        minors = programs;
-      }
-    }
+    // Get major and minor search criteria
+    const majors = await Student.distinct("majors.majorName");
+    const minors = await Student.distinct("minors.minorName");
 
     // Get AOI search criteria (filter out null values)
-    let areaOfInterests = await AreaOfInterest.find().select("_id name");
+    let areaOfInterests = await AreaOfInterest.distinct("aoi");
     areaOfInterests = areaOfInterests.filter((aoi) => aoi !== null);
 
     // Get college search criteria (filter out null values)
@@ -38,7 +17,7 @@ export async function getStudentSearchCriteria(req, res) {
     collegeAcronyms = collegeAcronyms.filter((collegeAcronym) => collegeAcronym !== null);
 
     // Get expected graduation term search criteria
-    const expectedGraduationTerms = await User.aggregate([
+    const expectedGraduationTerms = await Student.aggregate([
       {
         $group: {
           _id: {
@@ -54,11 +33,11 @@ export async function getStudentSearchCriteria(req, res) {
 
     res.status(StatusCodes.OK).json({
       searchCriteria: {
-        majors,
-        minors,
-        areaOfInterests,
-        collegeAcronyms,
-        expectedGraduationTerms,
+        majors, // [String]
+        minors, // [String]
+        areaOfInterests, // [String]
+        collegeAcronyms, // [String]
+        expectedGraduationTerms, // [{ semester: String, year: Number }]
       },
     });
   } catch (error) {

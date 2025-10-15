@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getUserSearchCriteria } from "../api/getUserSearchCriteria";
 
 import Tab from "../../../components/Tab";
-import UserSearchPage from "./UserSearchPage";
+import UserSearchSection from "./UserSearchSection";
 
 export default function UsersPage() {
   const { role } = useParams();
@@ -29,7 +29,7 @@ export default function UsersPage() {
 
   const roleFilters = {
     students: [
-      { name: "sbuid", label: "SBUID", type: "input" },
+      { name: "sbuId", label: "SBU ID", type: "input" },
       { name: "first", label: "FIRST NAME", type: "input" },
       { name: "last", label: "LAST NAME", type: "input" },
       {
@@ -47,8 +47,8 @@ export default function UsersPage() {
         label: "AOI",
         type: "select",
         options: studentSearchCriteria?.areaOfInterests.map((aoi) => ({
-          value: aoi._id,
-          label: aoi.name,
+          value: aoi,
+          label: aoi,
         })),
         placeholder: "Select AOI...",
       },
@@ -57,8 +57,8 @@ export default function UsersPage() {
         label: "MAJOR",
         type: "select",
         options: studentSearchCriteria?.majors.map((major) => ({
-          value: major._id,
-          label: major.name,
+          value: major,
+          label: major,
         })),
         placeholder: "Select major...",
       },
@@ -67,8 +67,8 @@ export default function UsersPage() {
         label: "MINOR",
         type: "select",
         options: studentSearchCriteria?.minors.map((minor) => ({
-          value: minor._id,
-          label: minor.name,
+          value: minor,
+          label: minor,
         })),
         placeholder: "Select minor...",
       },
@@ -84,12 +84,12 @@ export default function UsersPage() {
       },
     ],
     instructors: [
-      { name: "sbuid", label: "SBUID", type: "input" },
+      { name: "sbuId", label: "SBU ID", type: "input" },
       { name: "first", label: "FIRST NAME", type: "input" },
       { name: "last", label: "LAST NAME", type: "input" },
     ],
     advisors: [
-      { name: "sbuid", label: "SBUID", type: "input" },
+      { name: "sbuId", label: "SBU ID", type: "input" },
       { name: "first", label: "FIRST NAME", type: "input" },
       { name: "last", label: "LAST NAME", type: "input" },
       {
@@ -124,7 +124,7 @@ export default function UsersPage() {
       },
     ],
     registrars: [
-      { name: "sbuid", label: "SBUID", type: "input" },
+      { name: "sbuId", label: "SBU ID", type: "input" },
       { name: "first", label: "FIRST NAME", type: "input" },
       { name: "last", label: "LAST NAME", type: "input" },
     ],
@@ -149,7 +149,7 @@ export default function UsersPage() {
         </Tab>
       </div>
 
-      <UserSearchPage
+      <UserSearchSection
         role={activeTabRoute}
         queryKey={activeTabRoute}
         roleFilters={currentFilters}

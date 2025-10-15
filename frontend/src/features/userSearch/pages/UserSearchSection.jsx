@@ -6,7 +6,7 @@ import SelectFilter from "../components/SelectFilter";
 import UserCard from "../components/UserCard";
 import api from "../../../api/axios";
 
-export default function UserSearchPage({ role, roleFilters, queryKey }) {
+export default function UserSearchSection({ role, roleFilters, queryKey }) {
   const [filters, setFilters] = useState(
     Object.fromEntries(roleFilters.map((filter) => [filter.name, ""])),
   );
