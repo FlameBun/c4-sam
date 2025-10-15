@@ -5,6 +5,8 @@ import cookieParser from "cookie-parser";
 import authRouter from "./routers/authRouter.js";
 import importRouter from "./routers/importRouter.js";
 import searchRouter from "./routers/searchRouter.js";
+import Result from "./models/result.js";
+import multer from "multer";
 
 export const app = express();
 
@@ -23,3 +25,19 @@ app.use(cookieParser());
 app.use("/api/auth", authRouter);
 app.use("/api/import", importRouter);
 app.use("/api/search", searchRouter);
+
+// Global error handling
+// Must be defined after all other app.use() and routes
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+
+    const code = err.status || 500;
+    const message = err.message || "Internal Server Error";
+
+    // Handle Multer-specific errors (e.g., file upload issues)
+    if (err instanceof multer.MulterError) {
+        return Result.failure(res, 400, message);
+    }
+    
+    return Result.failure(res, code, message);
+});
