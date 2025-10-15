@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import Result from '../../models/Result.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -31,7 +33,22 @@ function cleanInputFile() {
         fs.rmdirSync(tempDir, { recursive: true });
 }
 
+function requestIsValid(req) {
+    try {
+        const subjects = JSON.parse(req.body.subjects);
+        return { valid: req.file && 
+                    subjects && Array.isArray(subjects) && subjects.length > 0 &&
+                    req.buffer && req.buffer.length > 0,
+                subjects: subjects };
+    } catch (SyntaxError) {   // Invalid JSON in req.body.subjects
+        return { valid: false, subjects: [] };
+    }
+}
+
 export async function importClassSchedule(req, res) {
+    const { valid, subjects } = requestIsValid(req);
+    if (!valid) return Result.failure(res, 400, 'Invalid request');
+
     try {
         // PDF file info
         const file = req.file;
@@ -48,8 +65,6 @@ export async function importClassSchedule(req, res) {
         // The subjects to extract from the class schedule (e.g., ["CSE", "AMS", "PSY",...])
         // const subjects = JSON.parse(req.body.subjects);
 
-        
-        if (!file) return res.status(400).json({ error: 'No file uploaded' });
 
         // 1. Prepare a temporary directory for the PDF buffer
         createInputFile();
@@ -73,29 +88,16 @@ export async function importClassSchedule(req, res) {
 
         // 5. Handle process completion
         process.on('close', (code) => {
-            // Clean up the temporary file
-            cleanInputFile();
-
             if (code !== 0) {
                 console.error(`Executable exited with code ${code}: ${stderr}`);
-                return res.status(500).json({ error: 'Failed to parse PDF', details: stderr });
+                return Result.failure(res, 500, 'Failed to parse PDF', stderr);
             }
 
-            try {
-                const parsedData = JSON.parse(stdout);
-                console.log('done');
-                return res.status(200).json({ data: parsedData });
-            } catch (parseError) {
-                console.error('Failed to parse executable output:', parseError);
-                return res.status(500).json({ 
-                    error: 'Invalid JSON from executable', 
-                    rawOutput: stdout 
-                });
-            }
+            const parsedData = JSON.parse(stdout);
+            return Result.success(res, 200, 'PDF parsed successfully', parsedData);
         });
-    } catch (error) {
-        console.error('Error in importClassSchedule:', error);
+    } finally {
+        // Clean up the temporary file
         cleanInputFile();
-        return res.status(500).json({ error: 'Server error' });
     }
 };
