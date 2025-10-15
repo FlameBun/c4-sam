@@ -140,7 +140,7 @@ const classSchema = new Schema({
     required: true,
   },
   instructors: {
-    type: [String],
+    type: [userNameSchema],
     required: true,
     default: [],
   },
