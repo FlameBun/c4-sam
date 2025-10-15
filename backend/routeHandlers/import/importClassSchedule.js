@@ -3,7 +3,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { importClassScheduleDao } from '../../dao/importClassScheduleDao.js';
 import Result from '../../models/Result.js';
+import ShareMessage from '../../models/ShareMessage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,7 +25,7 @@ function createInputFile() {
     if (!fs.existsSync(tempDir)) 
         fs.mkdirSync(tempDir, { recursive: true });
     if (!fs.existsSync(tempDir)) 
-        throw new Error('System error occurred');
+        throw new Error(ShareMessage.SERVER_ERROR);
     inputPDFPath = path.join(tempDir, 'courses.pdf');
     fs.writeFileSync(inputPDFPath, ''); // Create empty file
 }
@@ -34,20 +36,16 @@ function cleanInputFile() {
 }
 
 function requestIsValid(req) {
-    try {
-        const subjects = JSON.parse(req.body.subjects);
-        return { valid: req.file && 
-                    subjects && Array.isArray(subjects) && subjects.length > 0 &&
-                    req.buffer && req.buffer.length > 0,
-                subjects: subjects };
-    } catch (SyntaxError) {   // Invalid JSON in req.body.subjects
-        return { valid: false, subjects: [] };
-    }
+    const subjects = req.body.subjects ? JSON.parse(req.body.subjects) : [];
+    return {
+        valid: req.file && req.file.mimetype === 'application/pdf' && req.term && Array.isArray(subjects) && req.buffer,
+        subjects: subjects
+    };
 }
 
 export async function importClassSchedule(req, res) {
     const { valid, subjects } = requestIsValid(req);
-    if (!valid) return Result.failure(res, 400, 'Invalid request');
+    if (!valid) return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
 
     try {
         // PDF file info
@@ -90,11 +88,14 @@ export async function importClassSchedule(req, res) {
         process.on('close', (code) => {
             if (code !== 0) {
                 console.error(`Executable exited with code ${code}: ${stderr}`);
-                return Result.failure(res, 500, 'Failed to parse PDF', stderr);
+                return Result.failure(res, 500, 'Failed to parse PDF');
             }
 
             const parsedData = JSON.parse(stdout);
-            return Result.success(res, 200, 'PDF parsed successfully', parsedData);
+            const insertResult = importClassScheduleDao(parsedData.courses, subjects, req.body.term);
+            if (!insertResult.success) 
+                return Result.failure(res, insertResult.code || 500, insertResult.message || 'Failed to import class schedule');
+            return Result.success(res);
         });
     } finally {
         // Clean up the temporary file
