@@ -1,4 +1,4 @@
-import ShareMessage from "../config/shareMessage.js";
+import ShareMessage from "./shareMessages.js";
 
 /**
  * A utility class for standardizing API responses.

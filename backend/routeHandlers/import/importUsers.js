@@ -5,6 +5,11 @@ import PlannedSchedule from "../../models/plannedScheduleModel.js";
 import { logger } from "../../config/logger.js";
 import { calculateGpa } from "../../services/calculateGPA.js";
 import { calculateCreditsEarned } from "../../services/calculateCreditsEarned.js";
+import { calculateClassStanding } from "../../services/calculateClassStanding.js";
+import ClassModel from "../../models/classModel.js";
+import mongoose from "mongoose";
+import { calculateExpectedGraduationTerm } from "./services/calculateExpectedGraduationTerm.js";
+import Result from "../../models/result.js";
 
 export async function importUsers(req, res) {
   try {
@@ -12,42 +17,50 @@ export async function importUsers(req, res) {
     const yamlString = req.file.buffer.toString();
     const { registrars, academic_advisors, instructors, students } = yaml.load(yamlString);
 
-    const importWarningLogs = [];
+    // Reports on users failed to be imported
+    const importUserWarningLogs = [];
+
+    // Reports on inconsistencies between imported students' class schedules and those in SAM
+    const classScheduleWarningLogs = [];
+
     let errorFlag = 0;
 
     if (registrars) {
-      errorFlag = await importRegistrars(registrars, importWarningLogs);
+      errorFlag = await importRegistrars(registrars, importUserWarningLogs);
     }
 
     if (instructors) {
-      errorFlag = await importInstructors(instructors, importWarningLogs);
+      errorFlag = await importInstructors(instructors, importUserWarningLogs);
     }
 
     if (academic_advisors) {
-      errorFlag = await importAcademicAdvisors(academic_advisors, importWarningLogs);
+      errorFlag = await importAcademicAdvisors(academic_advisors, importUserWarningLogs);
     }
 
     if (students) {
-      errorFlag = await importStudents(students, importWarningLogs);
+      errorFlag = await importStudents(students, importUserWarningLogs, classScheduleWarningLogs);
     }
 
-    console.log(importWarningLogs);
-
-    // Check if some unknown error occurred while importing
-    if (importWarningLogs.length === 0 && errorFlag === 1) {
-      throw new Error("Unknown import error. Aborting.");
+    // Check if some unknown error occurred while importing users
+    if (importUserWarningLogs.length === 0 && errorFlag === 1) {
+      throw new Error("Unknown import error.");
     }
 
-    res.status(StatusCodes.OK).json({ importWarningLogs });
+    Result.success(res, StatusCodes.OK, "Success", {
+      importUserWarningLogs,
+      classScheduleWarningLogs,
+    });
   } catch (error) {
     logger.error(error);
-    res
-      .status(StatusCodes.INTERNAL_SERVER_ERROR)
-      .json({ message: "Internal server error. Unexpected unknown failure in importing users." });
+    Result.failure(
+      res,
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Internal server error. Unexpected unknown failure in importing users."
+    );
   }
 }
 
-async function importRegistrars(registrars, importWarningLogs) {
+async function importRegistrars(registrars, importUserWarningLogs) {
   try {
     const registrarDocs = registrars.map((registrar) => {
       const { SBU_ID, first_name, last_name, email } = registrar;
@@ -64,12 +77,12 @@ async function importRegistrars(registrars, importWarningLogs) {
     await Registrar.insertMany(registrarDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importWarningLogs);
+    handleInsertManyError(error, importUserWarningLogs);
     return 1;
   }
 }
 
-async function importInstructors(instructors, importWarningLogs) {
+async function importInstructors(instructors, importUserWarningLogs) {
   try {
     const instructorDocs = instructors.map((instructor) => {
       const { SBU_ID, first_name, last_name, email } = instructor;
@@ -86,12 +99,12 @@ async function importInstructors(instructors, importWarningLogs) {
     await Instructor.insertMany(instructorDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importWarningLogs);
+    handleInsertManyError(error, importUserWarningLogs);
     return 1;
   }
 }
 
-async function importAcademicAdvisors(advisors, importWarningLogs) {
+async function importAcademicAdvisors(advisors, importUserWarningLogs) {
   try {
     const advisorDocs = advisors.map((advisor) => {
       const { SBU_ID, first_name, last_name, email, level, academic_unit } = advisor;
@@ -111,12 +124,12 @@ async function importAcademicAdvisors(advisors, importWarningLogs) {
     await AcademicAdvisor.insertMany(advisorDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importWarningLogs);
+    handleInsertManyError(error, importUserWarningLogs);
     return 1;
   }
 }
 
-async function importStudents(students, importWarningLogs) {
+async function importStudents(students, importUserWarningLogs, classScheduleWarningLogs) {
   // Attempt to import one student at a time
   let errorFlag = 0;
   for (const student of students) {
@@ -134,108 +147,235 @@ async function importStudents(students, importWarningLogs) {
       major_requirement_versions,
       minors,
       minor_requirement_versions,
+      planned_majors,
+      planned_major_requirement_versions,
+      planned_degrees,
+      planned_minors,
+      planned_minor_requirement_versions,
       graduation,
       transfer_courses,
       classes, // NEED TO ADD LATER
       course_plan,
     } = student;
 
-    let studentDoc;
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
     try {
-      studentDoc = await Student.create({
-        sbuId: SBU_ID,
-        name: {
-          first: first_name,
-          last: last_name,
-        },
-        email,
-        universityEntry: university_entry,
-        directAdmit: direct_admit
-          ? {
-              majorName: direct_admit,
-              degree: "BS", // PLACEHOLDER; currently, there is no degree associated with direct_admit major
-            }
-          : null,
-        aoi: AOI,
-        collegeAcronym: college,
-        majors: majors.map((majorName, i) => ({
-          majorName,
-          degree: degrees[i],
-          degreeRequirementsVersion: major_requirement_versions[i],
-        })),
-        minors: minors.map((minorName, i) => ({
-          minorName,
-          degreeRequirementsVersion: minor_requirement_versions[i],
-        })),
-        actualGraduationTerm: graduation,
-        transferCourses: transfer_courses.map((transferCourse) => ({
-          class: transferCourse.class,
-          university: transferCourse.university,
-          credits: transferCourse.credits,
-          subject: transferCourse.department,
-          courseNum: transferCourse.course_num,
-          grade: transferCourse.grade,
-        })),
-        expectedGraduationTerm: {
-          semester: university_entry.semester,
-          year: university_entry.year + 4,
-        },
-        classStanding: "U1",
-        cumGpa: calculateGpa(classes),
-        cumCredits: calculateCreditsEarned(classes),
-      });
-    } catch (error) {
-      console.log(error);
-      handleCreateError(error, importWarningLogs, { first_name, last_name, SBU_ID, email });
-      errorFlag = 1;
-      continue;
-    }
+      const unknownClasses = [];
 
-    // Build an object map of Term => [PlannedCourses]
-    const termToPlannedCourseMap = {};
-    for (const plannedCourse of course_plan) {
-      const { semester, year, department, course_num, credits } = plannedCourse;
+      const classQueryObjects = []; // Queries for imported student's classes
+      const studentClassMap = {}; // Map: `${class_id} ${semester} ${year}` => Imported student's class
+      const classDocMap = {}; // Map: `${class_id} ${semester} ${year}` => Mongoose Class document
 
-      const key = `${semester} ${year}`;
-      if (!(key in termToPlannedCourseMap)) {
-        termToPlannedCourseMap[key] = [];
+      const newClassScheduleWarningLogs = [];
+
+      for (const sbuClass of classes) {
+        const { class_id, department, course_num, section, semester, year } = sbuClass;
+
+        classQueryObjects.push({
+          classNum: class_id,
+          "term.year": year,
+          "term.semester": semester,
+          "course.subject": department,
+          "course.courseNum": course_num,
+          section,
+        });
+
+        // Add mapping to studentClassMap
+        const key = `${class_id} ${semester} ${year}`;
+        studentClassMap[key] = sbuClass;
       }
-      termToPlannedCourseMap[key].push({
-        subject: department,
-        courseNum: course_num,
-        workload: credits,
-      });
+
+      // Find the Classes in MongoDB associated with the imported student's classes
+      const classDocs = await ClassModel.find({ $or: classQueryObjects })
+        .select("_id classNum term.year term.semester")
+        .lean();
+
+      for (const classDoc of classDocs) {
+        const { classNum, term } = classDoc;
+
+        // Add mapping to classDocMap
+        const key = `${classNum} ${term.semester} ${term.year}`;
+        classDocMap[key] = classDoc;
+      }
+
+      // Collect which of the imported student's classes are inconsistent/not found
+      for (const sbuClass of classes) {
+        const { class_id, department, course_num, section, semester, year } = sbuClass;
+
+        const key = `${class_id} ${semester} ${year}`;
+        if (!(key in classDocMap)) {
+          unknownClasses.push(sbuClass);
+
+          // Log the class inconsistency
+          newClassScheduleWarningLogs.push(
+            `[${first_name} ${last_name} (${SBU_ID})]: { class_id:${class_id}, department:${department}, course_num:${course_num}, section:${section}, semester:${semester}, year:${year} }`
+          );
+        }
+      }
+
+      // Create appropriate Student document in MongoDB
+      const [studentDoc] = await Student.create(
+        [
+          {
+            sbuId: SBU_ID,
+            name: {
+              first: first_name,
+              last: last_name,
+            },
+            email,
+            universityEntry: university_entry,
+            directAdmit: direct_admit,
+            aoi: AOI,
+            collegeAcronym: college,
+            majors: majors.map((majorName, i) => ({
+              majorName,
+              degree: degrees[i],
+              degreeRequirementsVersion: major_requirement_versions[i],
+            })),
+            minors: minors.map((minorName, i) => ({
+              minorName,
+              degreeRequirementsVersion: minor_requirement_versions[i],
+            })),
+            plannedMajors: planned_majors.map((majorName, i) => ({
+              majorName,
+              degree: planned_degrees[i],
+              degreeRequirementsVersion: planned_major_requirement_versions[i],
+            })),
+            plannedMinors: planned_minors.map((minorName, i) => ({
+              minorName,
+              degreeRequirementsVersion: planned_minor_requirement_versions[i],
+            })),
+            actualGraduationTerm: graduation,
+            transferCourses: transfer_courses.map((transferCourse) => ({
+              class: transferCourse.class,
+              university: transferCourse.university,
+              credits: transferCourse.credits,
+              subject: transferCourse.department,
+              courseNum: transferCourse.course_num,
+              grade: transferCourse.grade,
+            })),
+            unknownClasses: unknownClasses.map((unknownClass) => ({
+              classNum: unknownClass.class_id,
+              subject: unknownClass.department,
+              courseNum: unknownClass.course_num,
+              section: unknownClass.section,
+              term: {
+                semester: unknownClass.semester,
+                year: unknownClass.year,
+              },
+              credits: unknownClass.credits,
+              gpnc: unknownClass.GPNC,
+              grade: unknownClass.grade,
+            })),
+            // May need to re-evaluate how to determine expected graduation term
+            expectedGraduationTerm: calculateExpectedGraduationTerm(university_entry),
+            classStanding: calculateClassStanding(classes),
+            cumGpa: calculateGpa(classes),
+            cumCredits: calculateCreditsEarned(classes),
+          },
+        ],
+        { session }
+      );
+
+      const updateQueryObjects = [];
+
+      /* NOTE: If each student is limited to possessing only one planned schedule, just embed the
+      PlannedSchedule in the User/Student document instead of having a separate collection for it. */
+
+      // Build an object map of Term => [PlannedCourses]
+      const termToPlannedCourseMap = {};
+      for (const plannedCourse of course_plan) {
+        const { semester, year, department, course_num, credits } = plannedCourse;
+
+        const key = `${semester} ${year}`;
+        if (!(key in termToPlannedCourseMap)) {
+          termToPlannedCourseMap[key] = [];
+        }
+        termToPlannedCourseMap[key].push({
+          subject: department,
+          courseNum: course_num,
+          workload: credits,
+        });
+      }
+
+      // Create list of PlannedTerms based on termToPlannedCourseMap
+      const plannedTerms = [];
+      for (const [term, plannedCourses] of Object.entries(termToPlannedCourseMap)) {
+        const [semester, year] = term.split(" ");
+
+        plannedTerms.push({
+          term: {
+            semester,
+            year,
+          },
+          plannedCourses,
+        });
+      }
+
+      // Create PlannedSchedule associated with this student
+      updateQueryObjects.push(
+        PlannedSchedule.create(
+          [
+            {
+              student: studentDoc._id,
+              plannedTerms,
+            },
+          ],
+          { session }
+        )
+      );
+
+      // Create update queries to add the imported student to the appropriate Class documents in MongoDB
+      for (const classDoc of classDocs) {
+        const { _id, classNum, term } = classDoc;
+
+        const key = `${classNum} ${term.semester} ${term.year}`;
+        const importStudentClass = studentClassMap[key];
+
+        updateQueryObjects.push(
+          ClassModel.updateOne(
+            { _id },
+            {
+              $push: {
+                enrolledStudents: {
+                  student: studentDoc._id,
+                  gpnc: importStudentClass.gpnc,
+                  grade: importStudentClass.grade,
+                  creditsRewarded: importStudentClass.credits,
+                },
+              },
+            },
+            { session }
+          )
+        );
+      }
+
+      // Wait until all updates are completely processed
+      await Promise.all(updateQueryObjects);
+
+      await session.commitTransaction();
+
+      // Confirm class schedule inconsistencies after successful Student import
+      classScheduleWarningLogs.push(...newClassScheduleWarningLogs);
+    } catch (error) {
+      await session.abortTransaction();
+      handleCreateError(error, importUserWarningLogs, { first_name, last_name, SBU_ID });
+      errorFlag = 1;
+    } finally {
+      session.endSession();
     }
-
-    // Create list of PlannedTerms based on termToPlannedCourseMap
-    const plannedTerms = [];
-    for (const [term, plannedCourses] of Object.entries(termToPlannedCourseMap)) {
-      const [semester, year] = term.split(" ");
-
-      plannedTerms.push({
-        term: {
-          semester,
-          year,
-        },
-        plannedCourses,
-      });
-    }
-
-    // Create PlannedSchedule associated with this student
-    await PlannedSchedule.create({
-      student: studentDoc._id,
-      plannedTerms,
-    });
   }
 
   return errorFlag;
 }
 
 /**
- * Evaluates the error for functions that call .insertMany() and adds to the importWarningLogs, if
- * applicable.
+ * Evaluates the error for functions that call .insertMany() and adds to the importUserWarningLogs,
+ * if applicable.
  */
-function handleInsertManyError(error, importWarningLogs) {
+function handleInsertManyError(error, importUserWarningLogs) {
   const logs = error.writeErrors?.map((writeError) => {
     // Evaluate if there was a unique key violation
     if (writeError.err?.code === 11000) {
@@ -243,8 +383,6 @@ function handleInsertManyError(error, importWarningLogs) {
         type: "duplicate",
         name: writeError.err?.op?.name ?? "UNKNOWN_NAME",
         sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
-        email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
-        reason: null,
       };
     }
 
@@ -252,47 +390,41 @@ function handleInsertManyError(error, importWarningLogs) {
       type: "unknown",
       name: writeError.err?.op?.name ?? "UNKNOWN_NAME",
       sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
-      email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
-      reason: writeError.errmsg || "Unknown error.",
     };
   });
 
   if (logs) {
-    importWarningLogs.push(...logs);
+    importUserWarningLogs.push(...logs);
   }
 }
 
 /**
- * Evaluates the error for functions that call .create() and adds to the importWarningLogs, if
+ * Evaluates the error for functions that call .create() and adds to the importUserWarningLogs, if
  * applicable.
  */
-function handleCreateError(error, importWarningLogs, user) {
-  const { first_name, last_name, SBU_ID, email } = user;
+function handleCreateError(error, importUserWarningLogs, user) {
+  const { first_name, last_name, SBU_ID } = user;
 
   if (error.code === 11000) {
     // Duplicate key error code
-    importWarningLogs.push({
+    importUserWarningLogs.push({
       type: "duplicate",
       name: {
         first: first_name,
         last: last_name,
       },
       sbuId: SBU_ID,
-      email,
-      reason: null,
     });
 
     return;
   }
 
-  importWarningLogs.push({
+  importUserWarningLogs.push({
     type: "unknown",
     name: {
       first: first_name,
       last: last_name,
     },
     sbuId: SBU_ID,
-    email,
-    reason: null,
   });
 }

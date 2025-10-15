@@ -6,7 +6,7 @@ import authRouter from "./routers/authRouter.js";
 import importRouter from "./routers/importRouter.js";
 import searchRouter from "./routers/searchRouter.js";
 import multer from "multer";
-import Result from "./models/Result.js";
+import Result from "./models/result.js";
 import ShareMessages from "./models/shareMessages.js";
 
 export const app = express();
@@ -37,7 +37,7 @@ app.use((err, req, res, next) => {
 
     // Handle Multer-specific errors (e.g., file upload issues)
     if (err instanceof multer.MulterError) {
-        return Result.failure(res, 400, message);
+        return Result.failure(res, 400, err.message);
     }
 
     return Result.failure(res, code, message);

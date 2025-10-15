@@ -18,22 +18,6 @@ const courseSubschema = new Schema(
   { _id: false }
 );
 
-const instructorSubschema = new Schema(
-  {
-    /* Consider whether to add Instructor reference */
-    sbuId: {
-      type: Number,
-      required: true,
-    },
-    // Instructors are uniquely identified by their name
-    name: {
-      type: userNameSchema,
-      required: true,
-    },
-  },
-  { _id: false }
-);
-
 const enrolledStudentSchema = new Schema(
   {
     student: {
@@ -41,26 +25,17 @@ const enrolledStudentSchema = new Schema(
       ref: "User",
       required: true,
     },
-    sbuId: {
-      type: Number,
+    gpnc: {
+      type: Boolean,
       required: true,
-    },
-    name: {
-      type: userNameSchema,
-      required: true,
-    },
-    /**
-     * majors is a String because it's just for display purposes when viewing class rosters.
-     */
-    majors: {
-      type: String,
-      required: true,
+      default: false,
     },
     grade: {
       type: String,
       enum: gradeEnum,
       default: null,
     },
+    // The number of credits the student is taking the class for
     creditsRewarded: {
       type: Number,
       default: null,
@@ -165,7 +140,7 @@ const classSchema = new Schema({
     required: true,
   },
   instructors: {
-    type: [instructorSubschema],
+    type: [userNameSchema],
     required: true,
     default: [],
   },
@@ -190,6 +165,7 @@ const classSchema = new Schema({
 });
 
 // Index for querying for classes in class search
+classSchema.index({ classNum: 1 });
 classSchema.index({ "course.subject": 1, "term.year": 1, "term.semester": 1 });
 
 // Indices for querying an instructor's and student's classes respectively

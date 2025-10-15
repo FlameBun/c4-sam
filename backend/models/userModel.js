@@ -29,18 +29,9 @@ const studentSchema = new Schema({
     type: termSchema,
     required: true,
   },
+  // Name of the major the student was directly admitted into (e.g., CSE, AMS)
   directAdmit: {
-    type: {
-      /* Consider whether to add Program reference */
-      majorName: {
-        type: String,
-        required: true,
-      },
-      degree: {
-        type: String,
-        required: true,
-      },
-    },
+    type: String,
     default: null,
   },
   collegeAcronym: {
@@ -132,6 +123,11 @@ const studentSchema = new Schema({
             type: String,
             required: true,
           },
+          /* Consider whether to add DegreeRequirements reference */
+          degreeRequirementsVersion: {
+            type: termSchema,
+            required: true,
+          },
         },
         { _id: false }
       ),
@@ -141,7 +137,23 @@ const studentSchema = new Schema({
   },
   /* Consider whether to add Program references for each plannedMinor */
   plannedMinors: {
-    type: [String],
+    type: [
+      new Schema(
+        {
+          /* Consider whether to add Program reference */
+          minorName: {
+            type: String,
+            required: true,
+          },
+          /* Consider whether to add DegreeRequirements reference */
+          degreeRequirementsVersion: {
+            type: termSchema,
+            required: true,
+          },
+        },
+        { _id: false }
+      ),
+    ],
     required: true,
     default: [],
   },
@@ -163,7 +175,7 @@ const studentSchema = new Schema({
             required: true,
           },
           section: {
-            type: Number,
+            type: String,
             required: true,
           },
           term: {
@@ -214,7 +226,8 @@ const studentSchema = new Schema({
           default: null,
         },
         grade: {
-          type: gradeEnum,
+          type: String,
+          enum: gradeEnum,
           default: null,
         },
       }),
