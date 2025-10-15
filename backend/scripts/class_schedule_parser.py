@@ -136,11 +136,11 @@ def parse_pdf(path):
             current = {
                 "dept": d['dept'],
                 "number": d['num'],
-                "dc_flag": d['dc_flag'] or "",
-                "title": d['title'],
-                "credits": d['credit'],
-                "sbc": d['sbc'] or "",
-                "description": "",
+                # "dc_flag": d['dc_flag'] or "",
+                # "title": d['title'],
+                # "credits": d['credit'],
+                # "sbc": d['sbc'] or "",
+                # "description": "",
                 "sections": []
             }
             buffer_desc = []
@@ -155,11 +155,11 @@ def parse_pdf(path):
             current = {
                 "dept": d['dept'],
                 "number": d['num'],
-                "dc_flag": "",
-                "title": d['title'],
-                "credits": d['credit'],
-                "sbc": d['sbc'] or "",
-                "description": "",
+                # "dc_flag": "",
+                # "title": d['title'],
+                # "credits": d['credit'],
+                # "sbc": d['sbc'] or "",
+                # "description": "",
                 "sections": []
             }
             buffer_desc = []
