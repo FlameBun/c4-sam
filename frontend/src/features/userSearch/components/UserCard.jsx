@@ -1,0 +1,56 @@
+export default function UserCard({ user, role }) {
+  return (
+    <div>
+      <div className="mt-2 rounded-lg border p-4">
+        <div className="mb-3 flex justify-between">
+          <div className="flex items-center">
+            <div className="flex h-[50px] w-[50px] items-center justify-center rounded-full bg-[#6b000d] text-white">
+              {`${user.name.first[0]}${user.name.last[0]}`}
+            </div>
+            <div className="ml-4 text-[14px] leading-4.5">
+              <p className="text-[16px] font-semibold">{`${name.first} ${name.last}`}</p>
+              <p>{user.email}</p>
+              <p>{user.sbuid}</p>
+            </div>
+          </div>
+
+          <button className="ml-5 h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
+            View Profile
+          </button>
+        </div>
+
+        {role === "student" && (
+          <div className="ml-[66px] flex gap-x-12">
+            {user.college && (
+              <div>
+                <p className="text-[12px] text-[#4b4b4b]">COLLEGE</p>
+                <p className="text-[16px]">{user.college}</p>
+              </div>
+            )}
+
+            <div>
+              <p className="text-[12px] text-[#4b4b4b]">AOI</p>
+              <p className="text-[16px]">{user.aoi}</p>
+            </div>
+            <div>
+              <p className="text-[12px] text-[#4b4b4b]">MAJOR</p>
+              <p className="text-[16px]">{user.major}</p>
+            </div>
+            <div>
+              <p className="text-[12px] text-[#4b4b4b]">MINOR</p>
+              <p className="text-[16px]">{user.minor}</p>
+            </div>
+            <div>
+              <p className="text-[12px] text-[#4b4b4b]">EXPECTED GRADUATION TERM</p>
+              <p className="text-[16px]">{user.gradTerm}</p>
+            </div>
+            <div>
+              <p className="text-[12px] text-[#4b4b4b]">STANDING</p>
+              <p className="text-[16px]">{user.standing}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

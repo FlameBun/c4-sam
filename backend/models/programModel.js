@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 const programSchema = new Schema({
+  // name/subject
   name: {
     type: String,
     required: true,
@@ -14,6 +15,10 @@ const programSchema = new Schema({
     type: Boolean,
     required: true,
   },
+  degree: {
+    type: String,
+    default: null, // Not applicable to minors
+  },
   collegeAcronym: {
     type: String,
     required: true,
@@ -24,8 +29,7 @@ const programSchema = new Schema({
   },
 });
 
-// Subjects seem to have a 1-1 correspondence with majors/minors, based on users1.yaml
-programSchema.index({ subject: 1, type: 1, name: 1 }, { unique: true });
+programSchema.index({ name: 1, degree: 1, type: 1 }, { unique: true });
 programSchema.index({ type: 1 });
 
 const Program = mongoose.model("Program", programSchema);

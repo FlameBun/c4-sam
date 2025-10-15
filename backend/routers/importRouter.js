@@ -11,7 +11,7 @@ const importRouter = express.Router();
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
-importRouter.post("/users", upload.single("file"), importUsers);
+importRouter.post("/user-data", upload.single("file"), importUsers);
 importRouter.post("/course-catalog", scrapeCourseCatalog);
 importRouter.post("/class-schedule", upload.single("file"), importClassSchedule);
 importRouter.post("/degree-requirements", upload.single("file"), importDegreeRequirements);

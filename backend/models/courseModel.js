@@ -53,7 +53,7 @@ const courseRequirementSchema = new Schema(
   { _id: false }
 );
 
-const sbcRequirement = new Schema({
+const sbcRequirementSchema = new Schema({
   sbc: {
     type: String,
     enum: sbcEnum,
@@ -175,7 +175,7 @@ const courseSchema = new Schema({
    * An array of all the SBCs satisfied by the specified Course.
    */
   sbcsSatisfied: {
-    type: [String],
+    type: [sbcRequirementSchema],
     enum: sbcEnum,
     required: true,
     default: [],

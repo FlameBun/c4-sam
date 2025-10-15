@@ -5,7 +5,14 @@ import AppRoutes from "./routes/AppRoutes";
 import AuthContextProvider from "./contexts/AuthContextProvider";
 
 // Query client shared by ALL components; all components have access to the same cached data
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 function App() {
   return (
