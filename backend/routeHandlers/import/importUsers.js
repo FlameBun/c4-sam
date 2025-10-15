@@ -9,6 +9,7 @@ import { calculateClassStanding } from "../../services/calculateClassStanding.js
 import ClassModel from "../../models/classModel.js";
 import mongoose from "mongoose";
 import { calculateExpectedGraduationTerm } from "./services/calculateExpectedGraduationTerm.js";
+import Result from "../../models/result.js";
 
 export async function importUsers(req, res) {
   try {
@@ -45,12 +46,17 @@ export async function importUsers(req, res) {
       throw new Error("Unknown import error.");
     }
 
-    res.status(StatusCodes.OK).json({ importUserWarningLogs, classScheduleWarningLogs });
+    Result.success(res, StatusCodes.OK, "Success", {
+      importUserWarningLogs,
+      classScheduleWarningLogs,
+    });
   } catch (error) {
     logger.error(error);
-    res
-      .status(StatusCodes.INTERNAL_SERVER_ERROR)
-      .json({ message: "Internal server error. Unexpected unknown failure in importing users." });
+    Result.failure(
+      res,
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Internal server error. Unexpected unknown failure in importing users."
+    );
   }
 }
 
