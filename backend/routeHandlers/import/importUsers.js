@@ -150,12 +150,7 @@ async function importStudents(students, importWarningLogs) {
         },
         email,
         universityEntry: university_entry,
-        directAdmit: direct_admit
-          ? {
-              majorName: direct_admit,
-              degree: "BS", // PLACEHOLDER; currently, there is no degree associated with direct_admit major
-            }
-          : null,
+        directAdmit: direct_admit,
         aoi: AOI,
         collegeAcronym: college,
         majors: majors.map((majorName, i) => ({
@@ -180,7 +175,7 @@ async function importStudents(students, importWarningLogs) {
           semester: university_entry.semester,
           year: university_entry.year + 4,
         },
-        classStanding: "U1",
+        classStanding: "U1", // DETERMINE LATER
         cumGpa: calculateGpa(classes),
         cumCredits: calculateCreditsEarned(classes),
       });

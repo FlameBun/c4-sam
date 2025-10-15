@@ -29,18 +29,9 @@ const studentSchema = new Schema({
     type: termSchema,
     required: true,
   },
+  // Name of the major the student was directly admitted into (e.g., CSE, AMS)
   directAdmit: {
-    type: {
-      /* Consider whether to add Program reference */
-      majorName: {
-        type: String,
-        required: true,
-      },
-      degree: {
-        type: String,
-        required: true,
-      },
-    },
+    type: String,
     default: null,
   },
   collegeAcronym: {
