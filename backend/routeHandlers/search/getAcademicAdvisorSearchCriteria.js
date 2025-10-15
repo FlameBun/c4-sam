@@ -1,5 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 import { AcademicAdvisor } from "../../models/userModel.js";
+import Result from "../../models/result.js";
 
 export async function getAcademicAdvisorSearchCriteria(req, res) {
   try {
