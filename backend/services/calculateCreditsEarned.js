@@ -15,7 +15,7 @@ export function calculateCreditsEarned(classes) {
 
     // Earned credit for class if grade is higher than D
     if (gradeToPointValueMap[grade] >= gradeToPointValueMap["D"]) {
-      totalCredits += credits;
+      totalCreditsEarned += credits;
     }
   }
 
