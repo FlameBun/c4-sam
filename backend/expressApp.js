@@ -5,8 +5,9 @@ import cookieParser from "cookie-parser";
 import authRouter from "./routers/authRouter.js";
 import importRouter from "./routers/importRouter.js";
 import searchRouter from "./routers/searchRouter.js";
-import Result from "./models/result.js";
 import multer from "multer";
+import Result from "./models/result.js";
+import ShareMessages from "./models/shareMessages.js";
 
 export const app = express();
 
@@ -32,12 +33,12 @@ app.use((err, req, res, next) => {
     console.error(err.stack);
 
     const code = err.status || 500;
-    const message = err.message || "Internal Server Error";
+    const message = err.message || ShareMessages.SERVER_ERROR;
 
     // Handle Multer-specific errors (e.g., file upload issues)
     if (err instanceof multer.MulterError) {
-        return Result.failure(res, 400, message);
+        return Result.failure(res, 400, err.message);
     }
-    
+
     return Result.failure(res, code, message);
 });
