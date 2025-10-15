@@ -7,8 +7,10 @@ export async function getStudentSearchCriteria(req, res) {
     // Create queries for search criteria
     const majorsQuery = Student.distinct("majors.majorName");
     const minorsQuery = Student.distinct("minors.minorName");
-    const areaOfInterestsQuery = Student.distinct("aoi");
-    let collegeAcronymsQuery = Student.distinct("collegeAcronym");
+    const areaOfInterestsQuery = Student.distinct("aoi", { aoi: { $ne: null } });
+    let collegeAcronymsQuery = Student.distinct("collegeAcronym", {
+      collegeAcronym: { $ne: null },
+    });
     const expectedGraduationTermsQuery = Student.aggregate([
       {
         $group: {
@@ -32,10 +34,6 @@ export async function getStudentSearchCriteria(req, res) {
         collegeAcronymsQuery,
         expectedGraduationTermsQuery,
       ]);
-
-    // Filter out null values
-    areaOfInterests = areaOfInterests.filter((aoi) => aoi !== null);
-    collegeAcronyms = collegeAcronyms.filter((collegeAcronym) => collegeAcronym !== null);
 
     Result.success(res, StatusCodes.OK, "Success", {
       searchCriteria: {
