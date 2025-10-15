@@ -5,6 +5,7 @@ import PlannedSchedule from "../../models/plannedScheduleModel.js";
 import { logger } from "../../config/logger.js";
 import { calculateGpa } from "../../services/calculateGPA.js";
 import { calculateCreditsEarned } from "../../services/calculateCreditsEarned.js";
+import { calculateClassStanding } from "../../services/calculateClassStanding.js";
 
 export async function importUsers(req, res) {
   try {
@@ -175,7 +176,7 @@ async function importStudents(students, importWarningLogs) {
           semester: university_entry.semester,
           year: university_entry.year + 4,
         },
-        classStanding: "U1", // DETERMINE LATER
+        classStanding: calculateClassStanding(classes),
         cumGpa: calculateGpa(classes),
         cumCredits: calculateCreditsEarned(classes),
       });
