@@ -1,23 +1,15 @@
 import { StatusCodes } from "http-status-codes";
-import AreaOfInterest from "../../models/areaOfInterestModel.js";
 import { Student } from "../../models/userModel.js";
+import Result from "../../models/result.js";
 
 export async function getStudentSearchCriteria(req, res) {
   try {
-    // Get major and minor search criteria
-    const majors = await Student.distinct("majors.majorName");
-    const minors = await Student.distinct("minors.minorName");
-
-    // Get AOI search criteria (filter out null values)
-    let areaOfInterests = await AreaOfInterest.distinct("aoi");
-    areaOfInterests = areaOfInterests.filter((aoi) => aoi !== null);
-
-    // Get college search criteria (filter out null values)
-    let collegeAcronyms = await Student.distinct("collegeAcronym");
-    collegeAcronyms = collegeAcronyms.filter((collegeAcronym) => collegeAcronym !== null);
-
-    // Get expected graduation term search criteria
-    const expectedGraduationTerms = await Student.aggregate([
+    // Create queries for search criteria
+    const majorsQuery = Student.distinct("majors.majorName");
+    const minorsQuery = Student.distinct("minors.minorName");
+    const areaOfInterestsQuery = Student.distinct("aoi");
+    let collegeAcronymsQuery = Student.distinct("collegeAcronym");
+    const expectedGraduationTermsQuery = Student.aggregate([
       {
         $group: {
           _id: {
@@ -31,7 +23,21 @@ export async function getStudentSearchCriteria(req, res) {
       { $sort: { year: 1, semesterOrder: 1 } },
     ]);
 
-    res.status(StatusCodes.OK).json({
+    // Execute queries for search criteria
+    let [majors, minors, areaOfInterests, collegeAcronyms, expectedGraduationTerms] =
+      await Promise.all([
+        majorsQuery,
+        minorsQuery,
+        areaOfInterestsQuery,
+        collegeAcronymsQuery,
+        expectedGraduationTermsQuery,
+      ]);
+
+    // Filter out null values
+    areaOfInterests = areaOfInterests.filter((aoi) => aoi !== null);
+    collegeAcronyms = collegeAcronyms.filter((collegeAcronym) => collegeAcronym !== null);
+
+    Result.success(res, StatusCodes.OK, "Success", {
       searchCriteria: {
         majors, // [String]
         minors, // [String]
@@ -41,8 +47,10 @@ export async function getStudentSearchCriteria(req, res) {
       },
     });
   } catch (error) {
-    res
-      .status(StatusCodes.INTERNAL_SERVER_ERROR)
-      .json({ message: "Internal server error. Could not fetch search criteria." });
+    Result.failure(
+      res,
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Internal server error. Could not fetch search criteria."
+    );
   }
 }
