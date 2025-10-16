@@ -1,7 +1,10 @@
 import { gradeToPointValueMap } from "./gradeToPointValueMap.js";
 
 /**
- * Calculates GPA based on the list of classes provided.
+ * Calculates cumulative GPA based on the list of classes and transfer courses provided.
+ *
+ * EDGE CASE: For now, this does not account for classes that are allowed to be repeated more than
+ * once for applicable credit.
  *
  * @param classes Type: [{
  *    subject: String,
@@ -26,7 +29,7 @@ export function calculateCumGpa(classes, transferCourses) {
   for (const sbuClass of classes) {
     const { subject, courseNum, grade: gradeA, credits: creditsA } = sbuClass;
 
-    // Ensure grade is non-null and valid
+    // Ensure grade is non-null and applicable to GPA
     if (!(gradeA in gradeToPointValueMap)) {
       continue;
     }
@@ -52,7 +55,7 @@ export function calculateCumGpa(classes, transferCourses) {
       credits: creditsA,
     } = transferCourse;
 
-    // Ensure grade is non-null and valid; transfer courses may not have associated grades
+    // Ensure grade is non-null and applicable to GPA; transfer courses may not have associated grades
     if (!(gradeA in gradeToPointValueMap)) {
       continue;
     }
@@ -80,11 +83,6 @@ export function calculateCumGpa(classes, transferCourses) {
   let totalCredits = 0;
   let totalQualityPoints = 0;
   for (const { grade, credits } of gradeCreditObjects) {
-    // Ensure grade is valid
-    if (!(grade in gradeToPointValueMap)) {
-      continue;
-    }
-
     totalCredits += credits;
     totalQualityPoints += credits * gradeToPointValueMap[grade];
   }
