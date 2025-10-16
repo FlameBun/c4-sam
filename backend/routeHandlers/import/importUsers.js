@@ -300,7 +300,22 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
             // May need to re-evaluate how to determine expected graduation term
             expectedGraduationTerm: calculateExpectedGraduationTerm(university_entry),
             classStanding: calculateClassStanding(classes),
-            cumGpa: calculateGpa(classes),
+            cumGpa: calculateGpa(
+              classes.map((sbuClass) => ({
+                subject: sbuClass.department,
+                courseNum: sbuClass.course_num,
+                grade: sbuClass.grade,
+                credits: sbuClass.credits,
+              })),
+              transfer_courses.map((transferCourse) => ({
+                class: transferCourse.class,
+                university: transferCourse.university,
+                subject: transferCourse.department,
+                courseNum: transferCourse.course_num,
+                grade: transferCourse.grade,
+                credits: transferCourse.credits,
+              }))
+            ),
             cumCredits: calculateCreditsEarned(classes),
             plannedSchedule: {
               plannedGraduationTerm: null,
@@ -326,7 +341,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
               $push: {
                 enrolledStudents: {
                   student: studentDoc._id,
-                  gpnc: importStudentClass.gpnc,
+                  gpnc: importStudentClass.GPNC,
                   grade: importStudentClass.grade,
                   creditsRewarded: importStudentClass.credits,
                 },
