@@ -81,7 +81,9 @@ export default function AppRoutes() {
           path="/class-search"
           element={
             <Layout>
-              <ClassSearchPage />
+              <div className="flex grow overflow-x-auto">
+                <ClassSearchPage />
+              </div>
             </Layout>
           }
         />
