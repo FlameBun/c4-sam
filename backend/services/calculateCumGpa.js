@@ -29,7 +29,7 @@ export function calculateCumGpa(classes, transferCourses) {
   for (const sbuClass of classes) {
     const { subject, courseNum, grade: gradeA, credits: creditsA } = sbuClass;
 
-    // Ensure grade is non-null and applicable to GPA
+    // Ensure grade is applicable to GPA
     if (!(gradeA in gradeToPointValueMap)) {
       continue;
     }
@@ -55,7 +55,7 @@ export function calculateCumGpa(classes, transferCourses) {
       credits: creditsA,
     } = transferCourse;
 
-    // Ensure grade is non-null and applicable to GPA; transfer courses may not have associated grades
+    // Ensure grade is applicable to GPA; transfer courses may not have associated grades
     if (!(gradeA in gradeToPointValueMap)) {
       continue;
     }
