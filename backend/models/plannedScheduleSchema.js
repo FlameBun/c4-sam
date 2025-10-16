@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
 
 const plannedCourseSchema = new Schema({
@@ -34,11 +34,10 @@ const plannedTermSchema = new Schema({
   },
 });
 
-const plannedScheduleSchema = new Schema({
-  student: {
-    type: Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
+export const plannedScheduleSchema = new Schema({
+  plannedGraduationTerm: {
+    type: termSchema,
+    default: null,
   },
   plannedTerms: {
     type: [plannedTermSchema],
@@ -46,7 +45,3 @@ const plannedScheduleSchema = new Schema({
     default: [],
   },
 });
-
-const PlannedSchedule = mongoose.model("PlannedSchedule", plannedScheduleSchema);
-
-export default PlannedSchedule;

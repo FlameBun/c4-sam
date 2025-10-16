@@ -100,6 +100,14 @@ const classSchema = new Schema({
     type: Number,
     default: null, // Some classes on the class schedule PDF do not have a written class number
   },
+  /**
+   * If this class is a lab/recitation associated with a lecture component, parentClassNum holds
+   * the classNum of the associated lecture.
+   */
+  parentClassNum: {
+    type: Number,
+    default: null,
+  },
   component: {
     type: String,
     required: true,
@@ -140,7 +148,7 @@ const classSchema = new Schema({
     required: true,
   },
   instructors: {
-    type: [userNameSchema],
+    type: [String],
     required: true,
     default: [],
   },
@@ -152,6 +160,7 @@ const classSchema = new Schema({
   enrolledCapacity: {
     type: Number,
     required: true,
+    default: 0,
   },
   waitlist: {
     type: [waitlistedStudentSchema],
@@ -161,15 +170,17 @@ const classSchema = new Schema({
   waitlistCapacity: {
     type: Number,
     required: true,
+    default: 0,
   },
 });
 
 // Index for querying for classes in class search
-classSchema.index({ classNum: 1 });
+classSchema.index({ classNum: 1, "term.year": 1, "term.semester": 1 });
+classSchema.index({ parentClassNum: 1, "term.year": 1, "term.semester": 1 });
 classSchema.index({ "course.subject": 1, "term.year": 1, "term.semester": 1 });
 
 // Indices for querying an instructor's and student's classes respectively
-classSchema.index({ "instructors.instructor": 1 });
+classSchema.index({ instructors: 1 });
 classSchema.index({ "enrolledStudents.student": 1 });
 classSchema.index({ "waitlist.student": 1 });
 

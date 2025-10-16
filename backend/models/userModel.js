@@ -3,6 +3,7 @@ import { termSchema } from "./shared/termSchema.js";
 import { classStandingEnum } from "./shared/classStandingEnum.js";
 import { userNameSchema } from "./shared/userNameSchema.js";
 import { gradeEnum } from "./shared/gradeEnum.js";
+import { plannedScheduleSchema } from "./plannedScheduleSchema.js";
 
 const userSchema = new Schema(
   {
@@ -289,6 +290,10 @@ const studentSchema = new Schema({
     ],
     required: true,
     default: [],
+  },
+  plannedSchedule: {
+    type: plannedScheduleSchema,
+    required: true,
   },
 });
 
