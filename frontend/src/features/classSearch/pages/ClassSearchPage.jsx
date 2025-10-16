@@ -7,10 +7,6 @@ import { days } from "./utils/days";
 import { getClasses } from "./api/getClasses";
 
 export default function ClassSearchPage() {
-  const columnClassNameConfig = {
-    numCol: "Buh",
-  };
-
   const filterConfigs = [
     { name: "classNum", label: "CLASS NUMBER", type: "input" },
     { name: "subject", label: "SUBJECT", type: "input" },
@@ -52,7 +48,7 @@ export default function ClassSearchPage() {
     refetch,
   } = useQuery({
     queryKey: ["classSearch", filters, page],
-    queryFn: () => getClasses(filters, { semester: "Fall", year: 2026 }),
+    queryFn: () => getClasses(filters, { semester: "Fall", year: 2026 }, page),
     initialData: [],
     enabled: false,
   });
