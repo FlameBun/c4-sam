@@ -9,6 +9,6 @@ export async function getClasses(req, res) {
     days = [], // ["mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"]
     keyword, // Search for classes that have the keyword in their course description
     instructor,
-    page = 1, // Keep it 20 results per page
+    page = 1, // Keep it 10 results per page for now
   } = req.query;
 }
