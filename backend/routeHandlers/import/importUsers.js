@@ -3,7 +3,7 @@ import { StatusCodes } from "http-status-codes";
 import { AcademicAdvisor, Instructor, Registrar, Student } from "../../models/userModel.js";
 import { logger } from "../../config/logger.js";
 import { calculateCumGpa } from "../../services/calculateCumGpa.js";
-import { calculateCumCredits } from "../../services/calculateCreditsEarned.js";
+import { calculateCumCredits } from "../../services/calculateCumCredits.js";
 import { calculateClassStanding } from "../../services/calculateClassStanding.js";
 import ClassModel from "../../models/classModel.js";
 import mongoose from "mongoose";

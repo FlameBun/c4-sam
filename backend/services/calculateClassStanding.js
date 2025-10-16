@@ -1,4 +1,4 @@
-import { calculateCumCredits } from "./calculateCreditsEarned.js";
+import { calculateCumCredits } from "./calculateCumCredits.js";
 
 /**
  * Calculates class standing based on the SBU classes and transfer courses provided.
