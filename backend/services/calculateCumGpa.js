@@ -22,7 +22,7 @@ import { gradeToPointValueMap } from "./gradeToPointValueMap.js";
  * }]
  */
 export function calculateCumGpa(classes, transferCourses) {
-  const classToGradeCreditMap = {}; // Map: String => { grade: gradeEnum, credits: Number }
+  const courseToGradeCreditMap = {}; // Map: String => { grade: gradeEnum, credits: Number }
 
   // For both SBU classes and transfer courses, make sure to take the highest grade of each course
   // (in case there are retaken courses).
@@ -35,13 +35,13 @@ export function calculateCumGpa(classes, transferCourses) {
     }
 
     const key = `${subject} ${courseNum}`;
-    if (key in classToGradeCreditMap) {
-      const { grade: gradeB } = classToGradeCreditMap[key];
+    if (key in courseToGradeCreditMap) {
+      const { grade: gradeB } = courseToGradeCreditMap[key];
       if (gradeToPointValueMap[gradeA] > gradeToPointValueMap[gradeB]) {
-        classToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
+        courseToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
       }
     } else {
-      classToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
+      courseToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
     }
   }
 
@@ -66,18 +66,18 @@ export function calculateCumGpa(classes, transferCourses) {
         ? `${university} ${transferClass}`
         : `${subject} ${courseNum}`;
 
-    if (key in classToGradeCreditMap) {
-      const { grade: gradeB } = classToGradeCreditMap[key];
+    if (key in courseToGradeCreditMap) {
+      const { grade: gradeB } = courseToGradeCreditMap[key];
       if (gradeToPointValueMap[gradeA] > gradeToPointValueMap[gradeB]) {
-        classToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
+        courseToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
       }
     } else {
-      classToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
+      courseToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
     }
   }
 
-  // Extract all gradeCreditObjects from classToGradeCreditMap
-  const gradeCreditObjects = Object.values(classToGradeCreditMap);
+  // Extract all gradeCreditObjects from courseToGradeCreditMap
+  const gradeCreditObjects = Object.values(courseToGradeCreditMap);
 
   // Calculate GPA
   let totalCredits = 0;
