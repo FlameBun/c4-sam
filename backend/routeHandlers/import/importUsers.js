@@ -1,7 +1,6 @@
 import yaml from "js-yaml";
 import { StatusCodes } from "http-status-codes";
 import { AcademicAdvisor, Instructor, Registrar, Student } from "../../models/userModel.js";
-import PlannedSchedule from "../../models/plannedScheduleModel.js";
 import { logger } from "../../config/logger.js";
 import { calculateGpa } from "../../services/calculateGPA.js";
 import { calculateCreditsEarned } from "../../services/calculateCreditsEarned.js";
@@ -162,14 +161,14 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
     session.startTransaction();
 
     try {
-      const unknownClasses = [];
+      const unknownClasses = []; // The imported student's classes that are not found in the database
+      const newClassScheduleWarningLogs = [];
 
       const classQueryObjects = []; // Queries for imported student's classes
       const studentClassMap = {}; // Map: `${class_id} ${semester} ${year}` => Imported student's class
       const classDocMap = {}; // Map: `${class_id} ${semester} ${year}` => Mongoose Class document
 
-      const newClassScheduleWarningLogs = [];
-
+      // Build Class queries and studentClassMap
       for (const sbuClass of classes) {
         const { class_id, department, course_num, section, semester, year } = sbuClass;
 
@@ -182,7 +181,6 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
           section,
         });
 
-        // Add mapping to studentClassMap
         const key = `${class_id} ${semester} ${year}`;
         studentClassMap[key] = sbuClass;
       }
@@ -192,15 +190,15 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
         .select("_id classNum term.year term.semester")
         .lean();
 
+      // Build classDocMap
       for (const classDoc of classDocs) {
         const { classNum, term } = classDoc;
 
-        // Add mapping to classDocMap
         const key = `${classNum} ${term.semester} ${term.year}`;
         classDocMap[key] = classDoc;
       }
 
-      // Collect which of the imported student's classes are inconsistent/not found
+      // Collect the imported student's classes that are unknown
       for (const sbuClass of classes) {
         const { class_id, department, course_num, section, semester, year } = sbuClass;
 
@@ -213,6 +211,36 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
             `[${first_name} ${last_name} (${SBU_ID})]: { class_id:${class_id}, department:${department}, course_num:${course_num}, section:${section}, semester:${semester}, year:${year} }`
           );
         }
+      }
+
+      // Build an object map of Term => [PlannedCourses]
+      const termToPlannedCoursesMap = {};
+      for (const plannedCourse of course_plan) {
+        const { semester, year, department, course_num, credits } = plannedCourse;
+
+        const key = `${semester} ${year}`;
+        if (!(key in termToPlannedCoursesMap)) {
+          termToPlannedCoursesMap[key] = [];
+        }
+        termToPlannedCoursesMap[key].push({
+          subject: department,
+          courseNum: course_num,
+          workload: credits,
+        });
+      }
+
+      // Create list of PlannedTerms based on termToPlannedCoursesMap
+      const plannedTerms = [];
+      for (const [term, plannedCourses] of Object.entries(termToPlannedCoursesMap)) {
+        const [semester, year] = term.split(" ");
+
+        plannedTerms.push({
+          term: {
+            semester,
+            year,
+          },
+          plannedCourses,
+        });
       }
 
       // Create appropriate Student document in MongoDB
@@ -274,60 +302,17 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
             classStanding: calculateClassStanding(classes),
             cumGpa: calculateGpa(classes),
             cumCredits: calculateCreditsEarned(classes),
+            plannedSchedule: {
+              plannedGraduationTerm: null,
+              plannedTerms,
+            },
           },
         ],
         { session }
       );
 
-      const updateQueryObjects = [];
-
-      /* NOTE: If each student is limited to possessing only one planned schedule, just embed the
-      PlannedSchedule in the User/Student document instead of having a separate collection for it. */
-
-      // Build an object map of Term => [PlannedCourses]
-      const termToPlannedCourseMap = {};
-      for (const plannedCourse of course_plan) {
-        const { semester, year, department, course_num, credits } = plannedCourse;
-
-        const key = `${semester} ${year}`;
-        if (!(key in termToPlannedCourseMap)) {
-          termToPlannedCourseMap[key] = [];
-        }
-        termToPlannedCourseMap[key].push({
-          subject: department,
-          courseNum: course_num,
-          workload: credits,
-        });
-      }
-
-      // Create list of PlannedTerms based on termToPlannedCourseMap
-      const plannedTerms = [];
-      for (const [term, plannedCourses] of Object.entries(termToPlannedCourseMap)) {
-        const [semester, year] = term.split(" ");
-
-        plannedTerms.push({
-          term: {
-            semester,
-            year,
-          },
-          plannedCourses,
-        });
-      }
-
-      // Create PlannedSchedule associated with this student
-      updateQueryObjects.push(
-        PlannedSchedule.create(
-          [
-            {
-              student: studentDoc._id,
-              plannedTerms,
-            },
-          ],
-          { session }
-        )
-      );
-
       // Create update queries to add the imported student to the appropriate Class documents in MongoDB
+      const updateQueryObjects = [];
       for (const classDoc of classDocs) {
         const { _id, classNum, term } = classDoc;
 
