@@ -106,8 +106,7 @@ const classSchema = new Schema({
    */
   parentClassNum: {
     type: Number,
-    required: true,
-    default: [],
+    default: null,
   },
   component: {
     type: String,
@@ -174,7 +173,8 @@ const classSchema = new Schema({
 });
 
 // Index for querying for classes in class search
-classSchema.index({ classNum: 1 });
+classSchema.index({ classNum: 1, "term.year": 1, "term.semester": 1 });
+classSchema.index({ parentClassNum: 1, "term.year": 1, "term.semester": 1 });
 classSchema.index({ "course.subject": 1, "term.year": 1, "term.semester": 1 });
 
 // Indices for querying an instructor's and student's classes respectively
