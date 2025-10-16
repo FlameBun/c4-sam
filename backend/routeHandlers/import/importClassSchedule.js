@@ -3,9 +3,10 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-import { importClassScheduleDao } from '../../dao/importClassScheduleDao.js';
-import Result from '../../models/Result.js';
-import ShareMessage from '../../models/ShareMessage.js';
+import { ClassDao } from '../../dao/classDao.js';
+import Result from '../../models/result.js';
+import ShareMessage from '../../models/shareMessages.js';
+import { termCmp, getCurrentTerm } from '../../services/termUtils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,15 +39,47 @@ function cleanInputFile() {
 function requestIsValid(req) {
     const subjects = req.body.subjects ? JSON.parse(req.body.subjects) : [];
     return {
-        valid: req.file && req.file.mimetype === 'application/pdf' && req.term && Array.isArray(subjects) && req.buffer,
+        valid: req.file && req.file.mimetype === 'application/pdf' && 
+           // req.term && termCmp(getCurrentTerm(), req.term) < 0 &&   // cannot import for current or past terms
+            Array.isArray(subjects) && req.file.buffer,
         subjects: subjects
     };
+}
+
+async function executeParser() {
+    return new Promise((resolve, reject) => {
+        // 1. Spawn the parser process
+        const process = spawn(scriptPath, [inputPDFPath]);
+
+        let stdout = '';
+        let stderr = '';
+
+        // 2. Capture output and errors
+        process.stdout.on('data', (data) => {
+            stdout += data.toString();
+        });
+        process.stderr.on('data', (data) => {
+            stderr += data.toString();
+        });
+
+        // 3. Handle process completion
+        process.on('close', (code) => {
+            if (code !== 0) {
+                console.error(`Executable exited with code ${code}: ${stderr}`);
+                return reject(new Error('Failed to parse PDF'));
+            }
+
+            // 4. Parse the JSON output to get the classes to import
+            const parsedData = JSON.parse(stdout);
+            resolve(parsedData);
+        });
+    });
 }
 
 export async function importClassSchedule(req, res) {
     const { valid, subjects } = requestIsValid(req);
     if (!valid) return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
-
+    
     try {
         // PDF file info
         const file = req.file;
@@ -60,45 +93,187 @@ export async function importClassSchedule(req, res) {
         //   size: 48293
         // };
 
-        // The subjects to extract from the class schedule (e.g., ["CSE", "AMS", "PSY",...])
-        // const subjects = JSON.parse(req.body.subjects);
-
-
         // 1. Prepare a temporary directory for the PDF buffer
         createInputFile();
 
         // 2. Insert the PDF buffer into the file
         fs.writeFileSync(inputPDFPath, file.buffer);
 
-        // 3. Spawn a child process to run the executable
-        const process = spawn(scriptPath, [inputPDFPath]);
+        // 3. Execute the parser and get the parsed classes
+        const parsedData = await executeParser();
+        if (!Array.isArray(parsedData) || parsedData.length === 0)
+            return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
+        
+        // 4. Transform input classes to match ClassModel schema
+        // const transformedClasses = transformedImportClasses(parsedData, req.term, subjects);
+        const transformedClasses = transformedImportClasses(parsedData, null, subjects);
 
-        let stdout = '';
-        let stderr = '';
-
-        // 4. Capture output and errors
-        process.stdout.on('data', (data) => {
-            stdout += data.toString();
-        });
-        process.stderr.on('data', (data) => {
-            stderr += data.toString();
-        });
-
-        // 5. Handle process completion
-        process.on('close', (code) => {
-            if (code !== 0) {
-                console.error(`Executable exited with code ${code}: ${stderr}`);
-                return Result.failure(res, 500, 'Failed to parse PDF');
-            }
-
-            const parsedData = JSON.parse(stdout);
-            const insertResult = importClassScheduleDao(parsedData.courses, subjects, req.body.term);
-            if (!insertResult.success) 
-                return Result.failure(res, insertResult.code || 500, insertResult.message || 'Failed to import class schedule');
-            return Result.success(res);
-        });
+        // 5. Insert the transformed classes into the database
+        const insertResult = await ClassDao.importClassSchedule(transformedClasses);
+        if (!insertResult.success)
+            return Result.failure(res, insertResult.code || 500, insertResult.message || 'Failed to import class schedule');
+        return Result.success(res);
     } finally {
         // Clean up the temporary file
         cleanInputFile();
     }
-};
+}
+
+
+/* --- Helper Functions */
+
+
+/**
+ * Convert the input classes to match the ClassModel schema.
+ * @param {Array<Object>} classes Classes to transform
+ * @param {any} term Term to import classes for
+ * @param {Array<string>} subjects Array of subjects to import (e.g., ["CSE", "AMS", "PSY",...])
+ * @returns {Array<Object>} Transformed classes
+ */
+function transformedImportClasses(classes, term, subjects) { 
+    /**
+        Sample input classes array:
+        [
+            {
+                "dept": "AAS",
+                "number": "110",
+                "sections": [
+                    {
+                        "class_number": "85429",
+                        "component": "LEC",
+                        "section": "01",
+                        "days_time": "TR 12:30-01:50PM",
+                        "start_date": "25-AUG-2025",
+                        "end_date": "18-DEC-2025",
+                        "building": "FREY HALL",
+                        "room": "205",
+                        "instructor": "Aruna Sharma"
+                    }
+                ]
+            },
+            {
+                "dept": "AAS",
+                "number": "459",
+                "sections": [
+                    {
+                        "class_number": "92126",
+                        "component": "TUT",
+                        "section": "T02",
+                        "days_time": "APPT TBA",
+                        "start_date": "25-AUG-2025",
+                        "end_date": "18-DEC-2025",
+                        "building": "TBA",
+                        "room": "TBA",
+                        "instructor": "Agnes He"
+                    },
+                    {
+                        "class_number": "87259",
+                        "component": "TUT",
+                        "section": "T03",
+                        "days_time": "APPT TBA",
+                        "start_date": "25-AUG-2025",
+                        "end_date": "18-DEC-2025",
+                        "building": "TBA",
+                        "room": "TBA",
+                        "instructor": "Hongkyung Kim"
+                    },
+                    {
+                        "class_number": "86716",
+                        "component": "TUT",
+                        "section": "T04",
+                        "days_time": "APPT TBA",
+                        "start_date": "25-AUG-2025",
+                        "end_date": "18-DEC-2025",
+                        "building": "TBA",
+                        "room": "TBA",
+                        "instructor": "S.N. Sridhar"
+                    }
+                ]
+            }
+        ]
+    */
+    const subjectsSet = new Set(subjects);
+    const transformedClasses = [];
+    for (const cls of classes) {
+        if (0 === subjectsSet.size || subjectsSet.has(cls.dept)) { // If subjects is empty, import all classes
+            const transformedClass = {
+                course: {
+                    subject: cls.dept,
+                    courseNum: Number.parseInt(cls.number, 10),
+                },
+                sections: []
+            };
+            for (const section of cls.sections) {
+                const { days, startTime, endTime } = parseImportClassDayTime(section.days_time);
+                const startDate = parseImportClassDate(section.start_date);
+                const endDate = parseImportClassDate(section.end_date);
+                transformedClass.sections.push({
+                    // TODO: Verify term structure
+                    term: {
+                        semester: 'Fall',
+                        semesterOrder: 5,
+                        year: 2025
+                    },
+                    classNum: Number.parseInt(section.class_number, 10) || null,
+                    component: section.component,
+                    section: section.section,
+                    days: days,
+                    startTime: startTime,
+                    endTime: endTime,
+                    startDate: startDate,
+                    endDate: endDate,
+                    location: {
+                        room: section.room,
+                        building: section.building
+                    },
+                    instructors: [section.instructor]
+                });
+            }
+            transformedClasses.push(transformedClass);
+        }
+    }
+    return transformedClasses;
+}
+
+/**
+ * Convert the "days_time" field from the imported class schedule into days, startTime, and endTime.
+ * @param {string} daysTime The "days_time" field from the imported class schedule
+ * @returns {Object} { days: string, startTime: string, endTime: string }
+ */
+function parseImportClassDayTime(daysTime) {
+    // Example input: "TR 12:30-01:50PM" or "MWF 10:00-10:50AM" or "APPT TBA"
+
+    if (daysTime.includes('TBA')) {
+        return {
+            days: 'TBA',
+            startTime: 'TBA',
+            endTime: 'TBA'
+        };
+    }
+
+    const [daysPart, timePart] = daysTime.split(' ');
+    const days = daysPart; // e.g., "TR" or "MWF"
+    const [startTime, endTime] = timePart.split('-'); // e.g., ["12:30", "01:50PM"]
+    return {
+        days,
+        startTime,
+        endTime
+    };
+}
+
+/**
+ * Convert the "days_time" field from the imported class schedule into days, startTime, and endTime.
+ * @param {string} daysTime The "days_time" field from the imported class schedule
+ * @returns {Object} { days: string, startTime: string, endTime: string }
+ */
+function parseImportClassDate(dateStr) {
+    // Example input: "25-AUG-2025"
+    const [day, monthStr, year] = dateStr.split('-');
+    const monthMap = {
+        'JAN': 1, 'FEB': 2, 'MAR': 3, 'APR': 4,
+        'MAY': 5, 'JUN': 6, 'JUL': 7, 'AUG': 8,
+        'SEP': 9, 'OCT': 10, 'NOV': 11, 'DEC': 12
+    };
+    const month = monthMap[monthStr.toUpperCase()];
+    return new Date(year, month - 1, day);
+}
