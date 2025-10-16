@@ -1,5 +1,6 @@
 export async function getClasses(req, res) {
   const {
+    term, // { semester: "Fall" | "Spring" | "Winter" | "SummerI" | "SummerII", year: Number }
     classNum,
     subject,
     courseNum,
