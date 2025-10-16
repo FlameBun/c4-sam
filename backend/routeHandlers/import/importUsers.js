@@ -208,7 +208,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
 
           // Log the class inconsistency
           newClassScheduleWarningLogs.push(
-            `[${first_name} ${last_name} (${SBU_ID})]: { class_id:${class_id}, department:${department}, course_num:${course_num}, section:${section}, semester:${semester}, year:${year} }`
+            `[${first_name} ${last_name} (ID: ${SBU_ID}) (${email})]: { class_id:${class_id}, department:${department}, course_num:${course_num}, section:${section}, semester:${semester}, year:${year} }`
           );
         }
       }
@@ -346,7 +346,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
       classScheduleWarningLogs.push(...newClassScheduleWarningLogs);
     } catch (error) {
       await session.abortTransaction();
-      handleCreateError(error, importUserWarningLogs, { first_name, last_name, SBU_ID });
+      handleCreateError(error, importUserWarningLogs, { first_name, last_name, SBU_ID, email });
       errorFlag = 1;
     } finally {
       session.endSession();
@@ -368,6 +368,7 @@ function handleInsertManyError(error, importUserWarningLogs) {
         type: "duplicate",
         name: writeError.err?.op?.name ?? "UNKNOWN_NAME",
         sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
+        email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
       };
     }
 
@@ -375,6 +376,7 @@ function handleInsertManyError(error, importUserWarningLogs) {
       type: "unknown",
       name: writeError.err?.op?.name ?? "UNKNOWN_NAME",
       sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
+      email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
     };
   });
 
@@ -388,7 +390,7 @@ function handleInsertManyError(error, importUserWarningLogs) {
  * applicable.
  */
 function handleCreateError(error, importUserWarningLogs, user) {
-  const { first_name, last_name, SBU_ID } = user;
+  const { first_name, last_name, SBU_ID, email } = user;
 
   if (error.code === 11000) {
     // Duplicate key error code
@@ -399,6 +401,7 @@ function handleCreateError(error, importUserWarningLogs, user) {
         last: last_name,
       },
       sbuId: SBU_ID,
+      email,
     });
 
     return;
@@ -411,5 +414,6 @@ function handleCreateError(error, importUserWarningLogs, user) {
       last: last_name,
     },
     sbuId: SBU_ID,
+    email,
   });
 }
