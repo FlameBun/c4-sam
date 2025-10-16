@@ -1,23 +1,76 @@
 import { gradeToPointValueMap } from "./gradeToPointValueMap.js";
 
 /**
- * Calculates number of credits earned based on the list of classes provided.
+ * Calculates cumulative credits based on the list of classes and transfer courses provided.
  *
- * @param classes Type: [{ grade: gradeEnum, credits: Number }]
+ * EDGE CASE: For now, this does not account for classes that are allowed to be repeated more than
+ * once for applicable credit.
+ *
+ * @param classes Type: [{
+ *    subject: String,
+ *    courseNum: Number,
+ *    grade: gradeEnum | null,
+ *    credits: Number
+ * }]
+ * @param transferCourses Type: [{
+ *    grade: gradeEnum | null,
+ *    credits: Number
+ * }]
  */
-export function calculateCreditsEarned(classes) {
-  let totalCreditsEarned = 0;
+export function calculateCumCredits(classes, transferCourses) {
+  let cumCredits = 0;
 
-  for (const { grade, credits } of classes) {
-    if (!(grade in gradeToPointValueMap)) {
+  // Map to track credit earned for a class
+  const courseToCreditEarnedMap = {}; // Map: String => Number
+
+  // Determine credits that count toward cumulative credits for each course; do not count credits
+  // for retaken courses more than once. Between passed repeated courses, choose the one with the
+  // most credit.
+  for (const sbuClass of classes) {
+    const { subject, courseNum, grade, credits: creditsA } = sbuClass;
+    const key = `${subject} ${courseNum}`;
+
+    // Ensure grade is "P" or applicable to GPA
+    if (grade !== "P" && !(grade in gradeToPointValueMap)) {
       continue;
     }
 
-    // Earned credit for class if grade is higher than D
-    if (gradeToPointValueMap[grade] >= gradeToPointValueMap["D"]) {
-      totalCreditsEarned += credits;
+    // Credit is earned if grade is "P" or at least a "D"
+    if (grade === "P" || gradeToPointValueMap[grade] >= gradeToPointValueMap["D"]) {
+      if (key in courseToCreditEarnedMap) {
+        const creditsB = courseToCreditEarnedMap[key];
+        courseToCreditEarnedMap[key] = creditsA > creditsB ? creditsA : creditsB;
+      } else {
+        courseToCreditEarnedMap[key] = creditsA;
+      }
     }
   }
 
-  return totalCreditsEarned;
+  // Calculate cumulative credits among SBU courses
+  const classCreditsArr = Object.values(courseToCreditEarnedMap);
+  for (const credits of classCreditsArr) {
+    cumCredits += credits;
+  }
+
+  // Calculate cumulative credits among transfer courses, regardless of repeats.
+  for (const transferCourse of transferCourses) {
+    const { grade, credits } = transferCourse;
+
+    // If a grade is null, simply count the credit.
+    if (grade === null) {
+      cumCredits += credits;
+    }
+
+    // Ensure grade is "P" or applicable to GPA
+    if (grade !== "P" && !(grade in gradeToPointValueMap)) {
+      continue;
+    }
+
+    // Credit is earned if grade is "P" or at least a "D"
+    if (grade === "P" || gradeToPointValueMap[grade] >= gradeToPointValueMap["D"]) {
+      cumCredits += credits;
+    }
+  }
+
+  return cumCredits;
 }

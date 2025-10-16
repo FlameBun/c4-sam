@@ -3,7 +3,7 @@ import { StatusCodes } from "http-status-codes";
 import { AcademicAdvisor, Instructor, Registrar, Student } from "../../models/userModel.js";
 import { logger } from "../../config/logger.js";
 import { calculateCumGpa } from "../../services/calculateCumGpa.js";
-import { calculateCreditsEarned } from "../../services/calculateCreditsEarned.js";
+import { calculateCumCredits } from "../../services/calculateCreditsEarned.js";
 import { calculateClassStanding } from "../../services/calculateClassStanding.js";
 import ClassModel from "../../models/classModel.js";
 import mongoose from "mongoose";
@@ -299,7 +299,18 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
             })),
             // May need to re-evaluate how to determine expected graduation term
             expectedGraduationTerm: calculateExpectedGraduationTerm(university_entry),
-            classStanding: calculateClassStanding(classes),
+            classStanding: calculateClassStanding(
+              classes.map((sbuClass) => ({
+                subject: sbuClass.department,
+                courseNum: sbuClass.course_num,
+                grade: sbuClass.grade,
+                credits: sbuClass.credits,
+              })),
+              transfer_courses.map((transferCourse) => ({
+                grade: transferCourse.grade,
+                credits: transferCourse.credits,
+              }))
+            ),
             cumGpa: calculateCumGpa(
               classes.map((sbuClass) => ({
                 subject: sbuClass.department,
@@ -316,7 +327,18 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
                 credits: transferCourse.credits,
               }))
             ),
-            cumCredits: calculateCreditsEarned(classes),
+            cumCredits: calculateCumCredits(
+              classes.map((sbuClass) => ({
+                subject: sbuClass.department,
+                courseNum: sbuClass.course_num,
+                grade: sbuClass.grade,
+                credits: sbuClass.credits,
+              })),
+              transfer_courses.map((transferCourse) => ({
+                grade: transferCourse.grade,
+                credits: transferCourse.credits,
+              }))
+            ),
             plannedSchedule: {
               plannedGraduationTerm: null,
               plannedTerms,
@@ -360,6 +382,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
       // Confirm class schedule inconsistencies after successful Student import
       classScheduleWarningLogs.push(...newClassScheduleWarningLogs);
     } catch (error) {
+      logger.error(error);
       await session.abortTransaction();
       handleCreateError(error, importUserWarningLogs, { first_name, last_name, SBU_ID, email });
       errorFlag = 1;

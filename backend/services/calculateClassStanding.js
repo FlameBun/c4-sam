@@ -1,18 +1,27 @@
-import { calculateCreditsEarned } from "./calculateCreditsEarned.js";
+import { calculateCumCredits } from "./calculateCreditsEarned.js";
 
 /**
- * Calculates class standing based on the list of classes provided.
+ * Calculates class standing based on the SBU classes and transfer courses provided.
  *
- * @param classes Type: [{ grade: gradeEnum, credits: Number }]
+ * @param classes Type: [{
+ *    subject: String,
+ *    courseNum: Number,
+ *    grade: gradeEnum | null,
+ *    credits: Number
+ * }]
+ * @param transferCourses Type: [{
+ *    grade: gradeEnum | null,
+ *    credits: Number
+ * }]
  */
-export function calculateClassStanding(classes) {
-  const totalCreditsEarned = calculateCreditsEarned(classes);
+export function calculateClassStanding(classes, transferCourses) {
+  const cumCredits = calculateCumCredits(classes, transferCourses);
 
-  if (totalCreditsEarned <= 23) {
+  if (cumCredits <= 23) {
     return "U1";
-  } else if (totalCreditsEarned <= 56) {
+  } else if (cumCredits <= 56) {
     return "U2";
-  } else if (totalCreditsEarned <= 84) {
+  } else if (cumCredits <= 84) {
     return "U3";
   } else {
     return "U4";
