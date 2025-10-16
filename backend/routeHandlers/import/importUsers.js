@@ -2,7 +2,7 @@ import yaml from "js-yaml";
 import { StatusCodes } from "http-status-codes";
 import { AcademicAdvisor, Instructor, Registrar, Student } from "../../models/userModel.js";
 import { logger } from "../../config/logger.js";
-import { calculateGpa } from "../../services/calculateGPA.js";
+import { calculateCumGpa } from "../../services/calculateCumGpa.js";
 import { calculateCreditsEarned } from "../../services/calculateCreditsEarned.js";
 import { calculateClassStanding } from "../../services/calculateClassStanding.js";
 import ClassModel from "../../models/classModel.js";
@@ -300,7 +300,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
             // May need to re-evaluate how to determine expected graduation term
             expectedGraduationTerm: calculateExpectedGraduationTerm(university_entry),
             classStanding: calculateClassStanding(classes),
-            cumGpa: calculateGpa(
+            cumGpa: calculateCumGpa(
               classes.map((sbuClass) => ({
                 subject: sbuClass.department,
                 courseNum: sbuClass.course_num,
