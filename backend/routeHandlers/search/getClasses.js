@@ -13,4 +13,5 @@ export async function getClasses(req, res) {
   } = req.query;
 
   console.log(req.query);
+  return res.status(200).json({ message: "Success", data: [] });
 }
