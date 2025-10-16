@@ -180,7 +180,7 @@ classSchema.index({ parentClassNum: 1, "term.year": 1, "term.semester": 1 });
 classSchema.index({ "course.subject": 1, "term.year": 1, "term.semester": 1 });
 
 // Indices for querying an instructor's and student's classes respectively
-classSchema.index({ "instructors.instructor": 1 });
+classSchema.index({ instructors: 1 });
 classSchema.index({ "enrolledStudents.student": 1 });
 classSchema.index({ "waitlist.student": 1 });
 
