@@ -139,10 +139,6 @@ const classSchema = new Schema({
     type: Date,
     required: true,
   },
-  building: {
-    type: String,
-    required: true,
-  },
   location: {
     type: locationSchema,
     required: true,
