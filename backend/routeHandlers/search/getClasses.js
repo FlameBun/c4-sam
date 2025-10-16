@@ -11,4 +11,6 @@ export async function getClasses(req, res) {
     instructor,
     page = 1, // Keep it 10 results per page for now
   } = req.query;
+
+  console.log(req.query);
 }
