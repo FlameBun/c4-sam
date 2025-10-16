@@ -120,6 +120,12 @@ def parse_pdf(path):
         all_text = '\n'.join(p.extract_text() or '' for p in pdf.pages)
     lines = normalize_lines(all_text)
 
+    # The second line should contain the term info
+    if len(lines) < 2 or not lines[1].startswith('Schedule of Classes for'):
+        raise ValueError('PDF format is not as expected.')
+
+    term = ' '.join(lines[1].replace('Schedule of Classes for', '').strip().split(' ')[0:2])
+
     current = None
     # buffer_desc = []
     for ln in lines:
@@ -230,7 +236,7 @@ def parse_pdf(path):
         # current['description'] = ' '.join(buffer_desc).strip()
         courses.append(current)
 
-    return courses
+    return [term, courses]
 
 
 if __name__ == "__main__":
@@ -242,7 +248,7 @@ if __name__ == "__main__":
         print("Invalid PDF file", file=sys.stderr)
         sys.exit(1)
     try:
-        input_path = sys.argv[1]
+        input_path = sys.argv[1] if len(sys.argv) > 1 else "courses.pdf"
         parsed = parse_pdf(input_path)
         print(json.dumps(parsed, indent=2, ensure_ascii=True), flush=True, file=sys.stdout)
     except Exception as e:

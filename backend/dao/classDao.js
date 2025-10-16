@@ -18,111 +18,53 @@ export class ClassDao {
             };
         }
 
-        // Insert classes into the database
+        // Insert or update classes into the database using upsert for efficiency
         const session = await mongoose.startSession();
         try {
-            session.startTransaction();
+            await session.withTransaction(async () => {
+                const buffer = [];
+                const MAX_BATCH_SIZE = 500;
 
-            // Build bulk operations (update pipelines)
-            const bulkOps = [];
-
-            for (const cls of classes) {
-                const subject = cls.course.subject;
-                const courseNum = cls.course.courseNum;
-
-                for (const newSection of cls.sections) {
+                for (const cls of classes) {
                     const filter = {
-                        'course.subject': subject,
-                        'course.courseNum': courseNum
+                        'course.subject': cls.course.subject,
+                        'course.courseNum': cls.course.courseNum,
+                        'term.semester': cls.term.semester,
+                        'term.semesterOrder': cls.term.semesterOrder,
+                        'term.year': cls.term.year,
+                        classNum: cls.classNum,
+                        component: cls.component,
+                        section: cls.section
                     };
 
-                    // Update pipeline:
-                    // 1) $setOnInsert ensures a class doc exists
-                    // 2) $set constructs the new sections array:
-                    //    - if a matching section exists (same term, classNum, component, section),
-                    //      map sections and replace that element with newSection
-                    //    - otherwise, concat newSection into sections array
-                    const updatePipeline = [
-                        {
-                            $setOnInsert: {
-                                course: { subject, courseNum },
-                                sections: []
-                            }
-                        },
-                        {
-                            $set: {
-                                sections: {
-                                    $let: {
-                                        vars: {
-                                            matched: {
-                                                $filter: {
-                                                input: '$sections',
-                                                as: 's',
-                                                cond: {
-                                                    $and: [
-                                                    { $eq: ['$$s.classNum', newSection.classNum] },
-                                                    { $eq: ['$$s.term', newSection.term] },
-                                                    { $eq: ['$$s.component', newSection.component] },
-                                                    { $eq: ['$$s.section', newSection.section] }
-                                                    ]
-                                                }
-                                                }
-                                            }
-                                        },
-                                        in: {
-                                            $cond: {
-                                                if: { $gt: [{ $size: '$$matched' }, 0] },
-                                                then: {
-                                                    // Replace the matched element(s) with newSection, keep others as-is
-                                                    $map: {
-                                                        input: '$sections',
-                                                        as: 's',
-                                                        in: {
-                                                            $cond: {
-                                                                if: {
-                                                                    $and: [
-                                                                        { $eq: ['$$s.classNum', newSection.classNum] },
-                                                                        { $eq: ['$$s.term', newSection.term] },
-                                                                        { $eq: ['$$s.component', newSection.component] },
-                                                                        { $eq: ['$$s.section', newSection.section] }
-                                                                    ]
-                                                                },
-                                                                then: newSection,
-                                                                else: '$$s'
-                                                            }
-                                                        }
-                                                    }
-                                                },
-                                                else: {
-                                                    // No match -> append (push) the new section
-                                                    $concatArrays: ['$sections', [newSection]]
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    ];
-
-                    bulkOps.push({
+                    buffer.push({
                         updateOne: {
                             filter,
-                            update: updatePipeline,
+                            update: { $set: cls },
                             upsert: true
                         }
                     });
+
+                    // Execute bulk write operations in batches
+                    if (buffer.length >= MAX_BATCH_SIZE) {
+                        const batch = buffer.splice(0, MAX_BATCH_SIZE);
+                        await ClassModel.bulkWrite(batch, { session });
+                    }
                 }
-            }
 
-            if (bulkOps.length > 0) {
-                // Execute bulkWrite with unordered ops for speed. Attach session so it participates in tx.
-                await ClassModel.bulkWrite(bulkOps, { ordered: false, session });
-            }
+                // Execute remaining bulk write operations
+                while (buffer.length > 0) {
+                    const batch = buffer.splice(0, MAX_BATCH_SIZE);
+                    await ClassModel.bulkWrite(batch, { session });
+                }
+            });
 
-            await session.commitTransaction();
+            return {
+                success: true,
+                code: 200,
+                message: ShareMessages.SUCCESS
+            };
         } catch (error) {
-            await session.abortTransaction();
             console.error('Error importing class schedule:', error);
             return {
                 success: false,
@@ -132,11 +74,5 @@ export class ClassDao {
         } finally {
             session.endSession();
         }
-
-        return {
-            success: true,
-            code: 200,
-            message: ShareMessages.SUCCESS
-        };
     }
 }

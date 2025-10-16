@@ -6,7 +6,8 @@ import { fileURLToPath } from 'url';
 import { ClassDao } from '../../dao/classDao.js';
 import Result from '../../models/result.js';
 import ShareMessage from '../../models/shareMessages.js';
-import { termCmp, getCurrentTerm } from '../../services/termUtils.js';
+import { termCmp, getCurrentTerm, str2term } from '../../services/termUtils.js';
+import { rooms } from '../../memoryStore/rooms.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,9 +40,7 @@ function cleanInputFile() {
 function requestIsValid(req) {
     const subjects = req.body.subjects ? JSON.parse(req.body.subjects) : [];
     return {
-        valid: req.file && req.file.mimetype === 'application/pdf' && 
-           // req.term && termCmp(getCurrentTerm(), req.term) < 0 &&   // cannot import for current or past terms
-            Array.isArray(subjects) && req.file.buffer,
+        valid: req.file && req.file.mimetype === 'application/pdf' && Array.isArray(subjects) && req.file.buffer,
         subjects: subjects
     };
 }
@@ -103,12 +102,16 @@ export async function importClassSchedule(req, res) {
         const parsedData = await executeParser();
         if (!Array.isArray(parsedData) || parsedData.length === 0)
             return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
-        
-        // 4. Transform input classes to match ClassModel schema
-        // const transformedClasses = transformedImportClasses(parsedData, req.term, subjects);
-        const transformedClasses = transformedImportClasses(parsedData, null, subjects);
 
-        // 5. Insert the transformed classes into the database
+        // 4. Validate the term and transform input classes to match ClassModel schema
+        const term = str2term(parsedData[0]);
+        if (termCmp(getCurrentTerm(), term) >= 0) 
+            return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
+
+        // 5. Transform the input classes to match ClassModel schema
+        const transformedClasses = transformedImportClasses(parsedData[1], term, subjects);
+
+        // 6. Insert or update the classes into the database
         const insertResult = await ClassDao.importClassSchedule(transformedClasses);
         if (!insertResult.success)
             return Result.failure(res, insertResult.code || 500, insertResult.message || 'Failed to import class schedule');
@@ -126,7 +129,7 @@ export async function importClassSchedule(req, res) {
 /**
  * Convert the input classes to match the ClassModel schema.
  * @param {Array<Object>} classes Classes to transform
- * @param {any} term Term to import classes for
+ * @param {Object} term Term object { semester: string, semesterOrder: number, year: number }
  * @param {Array<string>} subjects Array of subjects to import (e.g., ["CSE", "AMS", "PSY",...])
  * @returns {Array<Object>} Transformed classes
  */
@@ -192,44 +195,43 @@ function transformedImportClasses(classes, term, subjects) {
             }
         ]
     */
+    const DEFAULT_ROOM_CAPACITY = 25;
     const subjectsSet = new Set(subjects);
     const transformedClasses = [];
     for (const cls of classes) {
         if (0 === subjectsSet.size || subjectsSet.has(cls.dept)) { // If subjects is empty, import all classes
-            const transformedClass = {
-                course: {
-                    subject: cls.dept,
-                    courseNum: Number.parseInt(cls.number, 10),
-                },
-                sections: []
-            };
             for (const section of cls.sections) {
-                const { days, startTime, endTime } = parseImportClassDayTime(section.days_time);
-                const startDate = parseImportClassDate(section.start_date);
-                const endDate = parseImportClassDate(section.end_date);
-                transformedClass.sections.push({
-                    // TODO: Verify term structure
+                let capacity = DEFAULT_ROOM_CAPACITY;
+                const roomInfo = rooms.find(r => r.building === section.building && r.room === section.room);
+                if (roomInfo) 
+                    capacity = roomInfo.capacity;
+                const transformedClass = {
+                    course: {
+                        subject: cls.dept,
+                        courseNum: Number.parseInt(cls.number, 10),
+                    },
                     term: {
-                        semester: 'Fall',
-                        semesterOrder: 5,
-                        year: 2025
+                        semester: term.semester,
+                        semesterOrder: term.semesterOrder,
+                        year: term.year
                     },
                     classNum: Number.parseInt(section.class_number, 10) || null,
                     component: section.component,
                     section: section.section,
-                    days: days,
-                    startTime: startTime,
-                    endTime: endTime,
-                    startDate: startDate,
-                    endDate: endDate,
+                    ...parseImportClassDayTime(section.days_time),
+                    startDate: parseImportClassDate(section.start_date),
+                    endDate: parseImportClassDate(section.end_date),
+                    building: section.building,
                     location: {
                         room: section.room,
                         building: section.building
                     },
-                    instructors: [section.instructor]
-                });
+                    instructors: [section.instructor],
+                    enrolledCapacity: capacity,
+                    waitlistCapacity: Math.floor(capacity / 5),   // 20% of enrolled capacity
+                };
+                transformedClasses.push(transformedClass);
             }
-            transformedClasses.push(transformedClass);
         }
     }
     return transformedClasses;
