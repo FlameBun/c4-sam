@@ -7,7 +7,8 @@ import qs from "qs";
  * @param {"students" | "instructors" | "academic-advisors" | "registrars"} role
  * @param {Record<String, String | null>} filters
  * @param {Number} page
- * @returns {Promise<[*]>} A Promise that resolves to a list of users of the specified role.
+ * @returns {Promise} A Promise that resolves to an object containing a list of users of the
+ * specified role, page, and filters applied. The total number of entries and pages are included.
  */
 export async function getUsers(role, filters, page) {
   const res = await api.get(`/api/search/${role}`, {
@@ -15,14 +16,5 @@ export async function getUsers(role, filters, page) {
     paramsSerializer: (params) => qs.stringify(params, { arrayFormat: "repeat" }),
   });
 
-  switch (role) {
-    case "students":
-      return res.data.data.students;
-    case "instructors":
-      return res.data.data.instructors;
-    case "academic-advisors":
-      return res.data.data.academicAdvisors;
-    default:
-      return res.data.data.registrars;
-  }
+  return res.data.data;
 }

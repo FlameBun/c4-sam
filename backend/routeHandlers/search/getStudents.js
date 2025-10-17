@@ -54,21 +54,28 @@ export async function getStudents(req, res) {
       filters["actualGraduationTerm.year"] = actualGraduationTerm.year;
     }
 
+    // Query for both students and their count for pagination
     const limit = 20; // Max students entries to send back in response
     const skip = (page - 1) * limit;
+    const [students, totalEntries] = await Promise.all([
+      Student.find(filters)
+        .select(
+          `
+            _id sbuId email name.first name.last collegeAcronym aoi majors.majorName majors.degree
+            minors.minorName actualGraduationTerm classStanding
+          `
+        )
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Student.countDocuments(filters),
+    ]);
 
-    const students = await Student.find(filters)
-      .select(
-        `
-          _id sbuId email name.first name.last collegeAcronym aoi majors.majorName majors.degree
-          minors.minorName actualGraduationTerm classStanding
-        `
-      )
-      .skip(skip)
-      .limit(limit)
-      .lean();
-
-    Result.success(res, StatusCodes.OK, "Success", { students });
+    Result.success(res, StatusCodes.OK, "Success", {
+      students,
+      totalEntries,
+      totalPages: Math.ceil(totalEntries / limit),
+    });
   } catch (error) {
     logger.error(error);
     Result.failure(

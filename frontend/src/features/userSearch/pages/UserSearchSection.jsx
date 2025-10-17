@@ -25,7 +25,7 @@ export default function UserSearchSection({
   console.log(!!activeTabFilters);
   console.log(["userSearch", role, JSON.stringify(activeTabFilters), page]);
 
-  const { data: users, isFetching } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: ["userSearch", role, JSON.stringify(activeTabFilters), page],
     queryFn: () => {
       console.log("Here");
@@ -43,6 +43,23 @@ export default function UserSearchSection({
     },
     enabled: !!activeTabFilters, // activeTabFilters is initially null until the first search
   });
+
+  let users;
+  switch (role) {
+    case "students":
+      users = data?.students;
+      break;
+    case "instructors":
+      users = data?.instructors;
+      break;
+    case "academic-advisors":
+      users = data?.academicAdvisors;
+      break;
+    default:
+      users = data?.registrars;
+  }
+  const totalEntries = data?.totalEntries;
+  const totalPages = data?.totalPages;
 
   const handleSearch = () => {
     handleActiveTabFiltersChange();
@@ -81,7 +98,7 @@ export default function UserSearchSection({
       </div>
 
       <h2 className="mb-1 w-full text-[12px] font-light text-[#4b4b4b] italic">
-        Showing <span className="font-bold">{users?.length ?? 0}</span> {role}
+        Showing <span className="font-bold">{totalEntries ?? 0}</span> {role}
       </h2>
 
       {isFetching ? (
