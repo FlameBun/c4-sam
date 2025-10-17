@@ -21,10 +21,6 @@ export default function UserSearchSection({
     });
   };
 
-  console.log(activeTabFilters);
-  console.log(!!activeTabFilters);
-  console.log(["userSearch", role, JSON.stringify(activeTabFilters), page]);
-
   const { data, isFetching } = useQuery({
     queryKey: ["userSearch", role, JSON.stringify(activeTabFilters), page],
     queryFn: () => {
