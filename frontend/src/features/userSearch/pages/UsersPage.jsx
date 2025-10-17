@@ -12,32 +12,40 @@ export default function UsersPage() {
   const activeTabRoute = role || "students";
   const activeTab = activeTabRoute.toUpperCase();
 
+  // Page number state per tab
+  const [tabPages, setTabPages] = useState({
+    students: 1,
+    instructors: 1,
+    "academic-advisors": 1,
+    registrars: 1,
+  });
+
   // filter state per tab
-  const [tabData, setTabData] = useState({
+  const [tabFilters, setTabFilters] = useState({
     students: {
       sbuId: "",
-      first: "",
-      last: "",
+      firstName: "",
+      lastName: "",
       college: null,
       aoi: null,
       major: null,
       minor: null,
       actualGraduationTerm: null,
     },
-    instructors: { sbuId: "", first: "", last: "" },
+    instructors: { sbuId: "", firstName: "", lastName: "" },
     "academic-advisors": {
       sbuId: "",
-      first: "",
-      last: "",
+      firstName: "",
+      lastName: "",
       level: null,
       college: null,
       dept: null,
     },
-    registrars: { sbuId: "", first: "", last: "" },
+    registrars: { sbuId: "", firstName: "", lastName: "" },
   });
 
-  const handleTabDataChange = (newData) => {
-    setTabData((prevData) => ({
+  const handleTabFiltersChange = (newData) => {
+    setTabFilters((prevData) => ({
       ...prevData,
       [activeTabRoute]: { ...prevData[activeTabRoute], ...newData },
     }));
@@ -59,11 +67,11 @@ export default function UsersPage() {
     return <div>Loading...</div>;
   }
 
-  const roleFilters = {
+  const roleFilterConfigs = {
     students: [
       { name: "sbuId", label: "SBU ID", type: "input" },
-      { name: "first", label: "FIRST NAME", type: "input" },
-      { name: "last", label: "LAST NAME", type: "input" },
+      { name: "firstName", label: "FIRST NAME", type: "input" },
+      { name: "lastName", label: "LAST NAME", type: "input" },
       {
         name: "college",
         label: "COLLEGE",
@@ -117,19 +125,19 @@ export default function UsersPage() {
     ],
     instructors: [
       { name: "sbuId", label: "SBU ID", type: "input" },
-      { name: "first", label: "FIRST NAME", type: "input" },
-      { name: "last", label: "LAST NAME", type: "input" },
+      { name: "firstName", label: "FIRST NAME", type: "input" },
+      { name: "lastName", label: "LAST NAME", type: "input" },
     ],
     advisors: [
       { name: "sbuId", label: "SBU ID", type: "input" },
-      { name: "first", label: "FIRST NAME", type: "input" },
-      { name: "last", label: "LAST NAME", type: "input" },
+      { name: "firstName", label: "FIRST NAME", type: "input" },
+      { name: "lastName", label: "LAST NAME", type: "input" },
       {
         name: "level",
         label: "LEVEL",
         type: "select",
         options: ["University", "Department", "College"].map((level) => ({
-          value: level,
+          value: level.toLowerCase(),
           label: level,
         })),
         placeholder: "Select level...",
@@ -157,12 +165,12 @@ export default function UsersPage() {
     ],
     registrars: [
       { name: "sbuId", label: "SBU ID", type: "input" },
-      { name: "first", label: "FIRST NAME", type: "input" },
-      { name: "last", label: "LAST NAME", type: "input" },
+      { name: "firstName", label: "FIRST NAME", type: "input" },
+      { name: "lastName", label: "LAST NAME", type: "input" },
     ],
   };
 
-  const currentFilters = roleFilters[activeTabRoute] || roleFilters.students;
+  const currentFilters = roleFilterConfigs[activeTabRoute] || roleFilterConfigs.students;
 
   return (
     <div className="mr-8 ml-15 w-full">
@@ -184,9 +192,10 @@ export default function UsersPage() {
       <UserSearchSection
         role={activeTabRoute}
         queryKey={activeTabRoute}
-        roleFilters={currentFilters}
-        filters={tabData[activeTabRoute]}
-        onFilterChange={handleTabDataChange}
+        roleFilterConfigs={currentFilters}
+        filters={tabFilters[activeTabRoute]}
+        page={tabPages[activeTabRoute]}
+        onFilterChange={handleTabFiltersChange}
       />
     </div>
   );

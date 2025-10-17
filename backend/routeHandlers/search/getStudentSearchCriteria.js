@@ -36,8 +36,6 @@ export async function getStudentSearchCriteria(req, res) {
         actualGraduationTermsQuery,
       ]);
 
-    console.log(majors, minors, areaOfInterests, collegeAcronyms, actualGraduationTerms);
-
     Result.success(res, StatusCodes.OK, "Success", {
       searchCriteria: {
         majors, // [String]

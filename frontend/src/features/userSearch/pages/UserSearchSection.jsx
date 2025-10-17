@@ -3,13 +3,14 @@ import { CiSearch } from "react-icons/ci";
 import SearchInput from "../components/SearchInput";
 import SelectFilter from "../components/SelectFilter";
 import UserCard from "../components/UserCard";
-import api from "../../../api/axios";
+import { getUsers } from "../api/getUsers";
 
 export default function UserSearchSection({
   role,
-  roleFilters,
+  roleFilterConfigs,
   queryKey,
   filters,
+  page,
   onFilterChange,
 }) {
   const handleFilterChange = (name, newValue) => {
@@ -19,13 +20,14 @@ export default function UserSearchSection({
     });
   };
 
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: [queryKey, filters],
-    queryFn: async () => {
-      const params = new URLSearchParams(filters);
-      const { data } = await api.get(`/api/search/users?${params.toString()}`);
-      return data;
-    },
+  const {
+    data: users,
+    isFetching,
+    refetch,
+  } = useQuery({
+    queryKey: [queryKey, JSON.stringify(filters), page],
+    queryFn: async () => getUsers(role, filters, page),
+    initialData: [],
     enabled: false,
   });
 
@@ -35,7 +37,7 @@ export default function UserSearchSection({
     <div>
       <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
       <div className="mb-5 flex space-x-3">
-        {roleFilters.map((filter) =>
+        {roleFilterConfigs.map((filter) =>
           filter.type === "select" ? (
             <SelectFilter
               key={filter.name}
@@ -64,14 +66,14 @@ export default function UserSearchSection({
       </div>
 
       <h2 className="mb-1 w-full text-[12px] font-light text-[#4b4b4b] italic">
-        Showing <span className="font-bold">{data?.length || "0"}</span> {role}
+        Showing <span className="font-bold">{users.length}</span> {role}
       </h2>
 
-      {isLoading ? (
+      {isFetching ? (
         <p>Loading...</p>
       ) : (
         <div>
-          {data?.map((user) => (
+          {users.map((user) => (
             <UserCard key={user.id} user={user} role={role} />
           ))}
         </div>
