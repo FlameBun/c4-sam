@@ -27,7 +27,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRouter);
 app.use("/api/import", importRouter);
 app.use("/api/search", searchRouter);
-app.use("/api/edit", editRouter); // Uncomment when editRouter is implemented
+app.use("/api/edit", editRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes
