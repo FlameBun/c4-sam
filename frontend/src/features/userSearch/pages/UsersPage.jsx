@@ -73,10 +73,10 @@ export default function UsersPage() {
         placeholder: "Select minor...",
       },
       {
-        name: "gradTerm",
+        name: "actualGraduationTerm",
         label: "GRAD TERM",
         type: "select",
-        options: studentSearchCriteria?.expectedGraduationTerms.map((gradTerm) => ({
+        options: studentSearchCriteria?.actualGraduationTerms.map((gradTerm) => ({
           value: gradTerm,
           label: `${gradTerm.semester} ${gradTerm.year}`,
         })),
