@@ -24,8 +24,6 @@ export default function UserSearchSection({
   const { data, isFetching } = useQuery({
     queryKey: ["userSearch", role, JSON.stringify(activeTabFilters), page],
     queryFn: () => {
-      console.log("Here");
-
       // Select-type filters have the shape: { label: String, value: String } | null
       // Make sure to take in only the value of select-type filters
       const transformedFilters = { ...activeTabFilters[role] };
