@@ -1,7 +1,7 @@
 import yaml from 'js-yaml';
 import { logger } from '../../config/logger.js';
 import { semesterToOrderMap } from '../../models/shared/termSchema.js';
-import AcademicCalendarDao from '../../dao/academicCalenderDao.js';
+import AcademicCalendarDao from '../../dao/academicCalendarDao.js';
 import ShareMessages from '../../models/shareMessages.js';
 import Result from '../../models/result.js';
 

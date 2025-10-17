@@ -5,7 +5,7 @@ import { importUsers } from "../routeHandlers/import/importUsers.js";
 import { importDegreeRequirements } from "../routeHandlers/import/importDegreeRequirements.js";
 import { importClassSchedule } from "../routeHandlers/import/importClassSchedule.js";
 import { importAdmissionRequirements } from "../routeHandlers/import/importAdmissionRequirements.js";
-import { importAcademicCalendar } from "../routeHandlers/import/importAcademicCalender.js";
+import { importAcademicCalendar } from "../routeHandlers/import/importAcademicCalendar.js";
 
 const importRouter = express.Router();
 
