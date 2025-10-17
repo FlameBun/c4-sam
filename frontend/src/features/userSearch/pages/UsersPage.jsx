@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getUserSearchCriteria } from "../api/getUserSearchCriteria";
@@ -10,6 +11,37 @@ export default function UsersPage() {
 
   const activeTabRoute = role || "students";
   const activeTab = activeTabRoute.toUpperCase();
+
+  // filter state per tab
+  const [tabData, setTabData] = useState({
+    students: {
+      sbuId: "",
+      first: "",
+      last: "",
+      college: null,
+      aoi: null,
+      major: null,
+      minor: null,
+      actualGraduationTerm: null,
+    },
+    instructors: { sbuId: "", first: "", last: "" },
+    "academic-advisors": {
+      sbuId: "",
+      first: "",
+      last: "",
+      level: null,
+      college: null,
+      dept: null,
+    },
+    registrars: { sbuId: "", first: "", last: "" },
+  });
+
+  const handleTabDataChange = (newData) => {
+    setTabData((prevData) => ({
+      ...prevData,
+      [activeTabRoute]: { ...prevData[activeTabRoute], ...newData },
+    }));
+  };
 
   const { data: studentSearchCriteria, isLoading: loadingStudentSearchCriteria } = useQuery({
     queryKey: ["userSearch", role],
@@ -153,6 +185,8 @@ export default function UsersPage() {
         role={activeTabRoute}
         queryKey={activeTabRoute}
         roleFilters={currentFilters}
+        filters={tabData[activeTabRoute]}
+        onFilterChange={handleTabDataChange}
       />
     </div>
   );

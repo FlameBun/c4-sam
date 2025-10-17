@@ -11,7 +11,7 @@ export default function RegistrarSection() {
   return (
     <>
       <div
-        className={`mb-2.5 w-[205px] ${location.pathname.startsWith("/search/users") && "border bg-white text-[#6b000d]"}`}
+        className={`mb-2.5 w-[205px] ${location.pathname.startsWith("/search/users") && "bg-white text-[#6b000d] outline"}`}
       >
         <div
           className="flex h-[53px] w-[130px] cursor-pointer items-center space-x-4 pl-6"
@@ -23,7 +23,7 @@ export default function RegistrarSection() {
       </div>
 
       <div
-        className={`mb-2.5 w-[205px] ${location.pathname.startsWith("/course-catalog") && "border bg-white text-[#6b000d]"}`}
+        className={`mb-2.5 w-[205px] ${location.pathname.startsWith("/course-catalog") && "bg-white text-[#6b000d] outline"}`}
       >
         <div
           className="flex h-[53px] w-[130px] cursor-pointer items-center space-x-4 pl-6"
@@ -35,7 +35,7 @@ export default function RegistrarSection() {
       </div>
 
       <div
-        className={`mb-2.5 w-[205px] ${location.pathname.startsWith("/class-search") && "border bg-white text-[#6b000d]"}`}
+        className={`mb-2.5 w-[205px] ${location.pathname.startsWith("/class-search") && "bg-white text-[#6b000d] outline"}`}
       >
         <div
           className="flex h-[53px] cursor-pointer items-center space-x-4 pl-6"
@@ -50,7 +50,7 @@ export default function RegistrarSection() {
       </div>
 
       <div
-        className={`mb-2.5 w-[205px] ${location.pathname.startsWith("/import") && "border bg-white text-[#6b000d]"}`}
+        className={`mb-2.5 w-[205px] ${location.pathname.startsWith("/import") && "bg-white text-[#6b000d] outline"}`}
       >
         <div
           className="flex h-[53px] cursor-pointer items-center space-x-3 pl-6"

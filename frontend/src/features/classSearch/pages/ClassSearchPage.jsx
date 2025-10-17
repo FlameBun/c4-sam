@@ -27,8 +27,8 @@ export default function ClassSearchPage() {
       options: days.map((day) => ({ value: day.toLowerCase(), label: day })),
       placeholder: "Select days...",
     },
-    { name: "keyword", label: "KEYWORD", type: "input" },
     { name: "instructor", label: "INSTRUCTOR", type: "input" },
+    { name: "keyword", label: "KEYWORD", type: "input" },
   ];
 
   // Map of filter name to filter value
@@ -62,24 +62,52 @@ export default function ClassSearchPage() {
   return (
     <div className="mr-8 ml-15 w-full">
       <div className="mt-10 mb-3 flex border-b text-xs">
-        <div className="text-[20px]">CLASS SEARCH</div>
+        <div className="text-[15px]">CLASS SEARCH</div>
       </div>
       <div>
-        <p className="mb-1 text-[9px] text-[#4b4b4b]">FILTERS</p>
-        <div className="mb-7 flex flex-wrap items-center space-x-4 gap-y-2.5">
+        <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
+        <div className="mb-8 flex items-center space-x-3 gap-y-2.5">
           {filterConfigs.map((filterConfig) =>
             filterConfig.type === "select" ? (
               <div>
                 <p className="text-xs">{filterConfig.label}:</p>
                 <Select
                   key={filterConfig.name}
-                  className={"w-64 text-xs"}
+                  className={"w-60 text-xs"}
                   label={filterConfig.label}
                   placeholder={filterConfig.placeholder}
                   options={filterConfig.options}
                   value={filters[filterConfig.name]}
                   isMulti={filterConfig.isMulti}
                   onChange={(value) => handleFilterValueChange(filterConfig.name, value)}
+                  styles={{
+                    control: (base) => ({
+                      ...base,
+                      minHeight: "28px", // sets a consistent height
+                      height: "28px", // fixes height
+                      overflow: "hidden", // hides vertical overflow
+                    }),
+                    valueContainer: (base) => ({
+                      ...base,
+                      height: "28px",
+                      padding: "0 6px",
+                      display: "flex",
+                      flexWrap: "nowrap",
+                      overflowX: "auto",
+                      scrollbarWidth: "none",
+                    }),
+                    multiValue: (base) => ({
+                      ...base,
+                      height: "20px",
+                      flex: "0 0 auto",
+                      alignItems: "center",
+                      margin: "2px 2px",
+                    }),
+                    indicatorsContainer: (base) => ({
+                      ...base,
+                      height: "28px",
+                    }),
+                  }}
                 />
               </div>
             ) : (
@@ -87,7 +115,7 @@ export default function ClassSearchPage() {
                 <p className="text-xs">{filterConfig.label}:</p>
                 <input
                   type="text"
-                  className="h-[30px] w-31 rounded-md border p-1 text-[12px]"
+                  className="h-[28px] w-[120px] rounded-md border p-1 text-[12px]"
                   value={filters[filterConfig.name]}
                   onChange={(e) => handleFilterValueChange(filterConfig.name, e.target.value)}
                 />
@@ -114,7 +142,7 @@ export default function ClassSearchPage() {
         <div className="grow-1 pl-7 text-center">CREDITS</div>
         <div className="grow-1 pr-40 pl-7 text-center">STATUS</div>
       </div> */}
-      <div className="mt-10 grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] gap-0 border-b text-xs">
+      <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] gap-0 border-b text-xs">
         <div className="text-center"></div>
         <div className="text-center">NUM.</div>
         <div className="text-center">SEC.</div>

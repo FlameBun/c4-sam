@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CiSearch } from "react-icons/ci";
 import SearchInput from "../components/SearchInput";
@@ -6,13 +5,18 @@ import SelectFilter from "../components/SelectFilter";
 import UserCard from "../components/UserCard";
 import api from "../../../api/axios";
 
-export default function UserSearchSection({ role, roleFilters, queryKey }) {
-  const [filters, setFilters] = useState(
-    Object.fromEntries(roleFilters.map((filter) => [filter.name, ""])),
-  );
-
-  const handleFilterChange = (name, value) => {
-    setFilters((filter) => ({ ...filter, [name]: value }));
+export default function UserSearchSection({
+  role,
+  roleFilters,
+  queryKey,
+  filters,
+  onFilterChange,
+}) {
+  const handleFilterChange = (name, newValue) => {
+    onFilterChange({
+      ...filters,
+      [name]: newValue,
+    });
   };
 
   const { data, isLoading, refetch } = useQuery({
@@ -22,14 +26,15 @@ export default function UserSearchSection({ role, roleFilters, queryKey }) {
       const { data } = await api.get(`/api/search/users?${params.toString()}`);
       return data;
     },
+    enabled: false,
   });
 
   const handleSearch = () => refetch();
 
   return (
     <div>
-      <p className="mb-1 text-[9px] text-[#4b4b4b]">FILTERS</p>
-      <div className="mb-7 flex flex-wrap space-x-4">
+      <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
+      <div className="mb-5 flex space-x-3">
         {roleFilters.map((filter) =>
           filter.type === "select" ? (
             <SelectFilter
@@ -51,7 +56,7 @@ export default function UserSearchSection({ role, roleFilters, queryKey }) {
         )}
 
         <button
-          className="ml-4 flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full border"
+          className="ml-1 flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full border"
           onClick={handleSearch}
         >
           <CiSearch />
@@ -59,7 +64,7 @@ export default function UserSearchSection({ role, roleFilters, queryKey }) {
       </div>
 
       <h2 className="mb-1 w-full text-[12px] font-light text-[#4b4b4b] italic">
-        Showing <span className="font-bold">{data?.length}</span> {role}s
+        Showing <span className="font-bold">{data?.length || "0"}</span> {role}
       </h2>
 
       {isLoading ? (
