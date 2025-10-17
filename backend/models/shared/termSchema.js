@@ -13,7 +13,7 @@ export const termSchema = new Schema(
   {
     semester: {
       type: String,
-      enum: ["Winter", "Spring", "SummerI", "SummerII", "Fall"],
+      enum: ["Spring", "SummerI", "SummerII", "Fall"],
       required: true,
     },
     semesterOrder: {
