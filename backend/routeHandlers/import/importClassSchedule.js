@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import { ClassDao } from '../../dao/classDao.js';
+import AcademicCalendarDao from '../../dao/academicCalendarDao.js';
 import Result from '../../models/result.js';
 import ShareMessage from '../../models/shareMessages.js';
 import { termCmp, getCurrentTerm, str2term } from '../../services/termUtils.js';
@@ -103,11 +104,10 @@ export async function importClassSchedule(req, res) {
         if (!Array.isArray(parsedData) || parsedData.length === 0)
             return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
 
-        // 4. Validate the term and transform input classes to match ClassModel schema
-        // TODO: Instead of checking the term, try to check if registration has opened for that term
+        // 4. Check if registration is open for the term
         const term = str2term(parsedData[0]);
-        if (termCmp(getCurrentTerm(), term) >= 0) 
-            return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
+        if (await isRegistrationOpen(term)) 
+            return Result.failure(res, 400, 'Registration is already open for the term');
 
         // 5. Transform the input classes to match ClassModel schema
         const transformedClasses = transformedImportClasses(parsedData[1], term, subjects);
@@ -272,6 +272,34 @@ function classWrapper(section, term, subject, courseNum, capacity) {
         enrolledCapacity: capacity,
         waitlistCapacity: Math.floor(capacity / 5),   // 20% of enrolled capacity
     };
+}
+
+/**
+ * Check if registration is open for the given term.
+ * @param {Object} term Term object { semester: string, semesterOrder: number, year: number } 
+ * @returns {Promise<boolean>} - Whether registration is open
+ */
+async function isRegistrationOpen(term) {
+    let lastTerm = { ...term };
+    if (term.semester === 'Spring') {
+        lastTerm.semester = 'Fall';
+        lastTerm.year -= 1;
+    } else if (term.semester.startsWith('Summer')) {
+        lastTerm.semester = 'Spring';
+    } else if (term.semester === 'Fall') {
+        lastTerm.semester = 'Summer';
+    }
+
+    // 1. Get academic calendar for last term
+    const lastAcademicCalendarResult = await AcademicCalendarDao.getAcademicCalendar(lastTerm);
+
+    // 2. If current date is after last term's advanced_registration_begins, registration is open
+    if (lastAcademicCalendarResult.success) {
+        const lastDates = lastAcademicCalendarResult.data.calendar;
+        const currentDate = new Date();
+        return currentDate >= lastDates.advanced_registration_begins;
+    }
+    return true; // If no last term academic calendar found, assume registration is open
 }
 
 /**
