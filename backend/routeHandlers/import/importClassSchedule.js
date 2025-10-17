@@ -7,7 +7,7 @@ import { ClassDao } from '../../dao/classDao.js';
 import AcademicCalendarDao from '../../dao/academicCalendarDao.js';
 import Result from '../../models/result.js';
 import ShareMessage from '../../models/shareMessages.js';
-import { termCmp, getCurrentTerm, str2term } from '../../services/termUtils.js';
+import { str2term } from '../../services/termUtils.js';
 import { rooms } from '../../memoryStore/rooms.js';
 
 const __filename = fileURLToPath(import.meta.url);

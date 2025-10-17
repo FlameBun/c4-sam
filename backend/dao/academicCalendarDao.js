@@ -104,4 +104,26 @@ export default class AcademicCalendarDao {
             };
         }
     }
+
+    /**
+     * Retrieves all academic calendars sorted by semester end date.
+     * @returns {Promise<Object>} - Retrieval result object.
+     */
+    static async getSortedAcademicCalendars() {
+        try {
+            const calendars = await AcademicCalendar.find().sort({ 'calendar.semester_end': 1 }).exec();
+            return {
+                success: true,
+                code: 200,
+                data: calendars
+            };
+        } catch (error) {
+            logger.error(`Failed to get sorted academic calendars: ${error.message}`);
+            return {
+                success: false,
+                code: 500,
+                message: ShareMessages.DATABASE_ERROR
+            };
+        }
+    }
 }
