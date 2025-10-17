@@ -101,12 +101,17 @@ const classSchema = new Schema({
     default: null, // Some classes on the class schedule PDF do not have a written class number
   },
   /**
-   * If this class is a lab/recitation associated with a lecture component, parentClassNum holds
-   * the classNum of the associated lecture.
+   * If this class is a lab/recitation associated with a lecture component, parentClassSection holds
+   * the section of the associated lecture.
    */
-  parentClassNum: {
-    type: Number,
+  parentClassSection: {
+    type: String,
     default: null,
+  },
+  hasLab: {
+    type: Boolean,
+    required: true,
+    default: false,
   },
   component: {
     type: String,

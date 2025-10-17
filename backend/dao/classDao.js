@@ -18,41 +18,34 @@ export class ClassDao {
             };
         }
 
-        // Insert or update classes into the database using upsert for efficiency
+        // 1. Delete existing classes for the term before importing new schedule
+        const deletedResult = await this.deleteClassSchedule(classes[0].term);
+        if (!deletedResult.success) 
+            return deletedResult;
+
+        // 2. Insert or update classes into the database using upsert for efficiency
         const session = await mongoose.startSession();
         try {
             await session.withTransaction(async () => {
                 const buffer = [];
                 const MAX_BATCH_SIZE = 500;
 
+                // 3. Prepare bulk write operations
                 for (const cls of classes) {
-                    const filter = {
-                        'course.subject': cls.course.subject,
-                        'course.courseNum': cls.course.courseNum,
-                        'term.semester': cls.term.semester,
-                        'term.semesterOrder': cls.term.semesterOrder,
-                        'term.year': cls.term.year,
-                        classNum: cls.classNum,
-                        component: cls.component,
-                        section: cls.section
-                    };
-
                     buffer.push({
-                        updateOne: {
-                            filter,
-                            update: { $set: cls },
-                            upsert: true
+                        insertOne: {
+                            document: cls
                         }
                     });
 
-                    // Execute bulk write operations in batches
+                    // 4. Execute bulk write operations in batches
                     if (buffer.length >= MAX_BATCH_SIZE) {
                         const batch = buffer.splice(0, MAX_BATCH_SIZE);
                         await ClassModel.bulkWrite(batch, { session });
                     }
                 }
 
-                // Execute remaining bulk write operations
+                // 5. Execute remaining bulk write operations
                 while (buffer.length > 0) {
                     const batch = buffer.splice(0, MAX_BATCH_SIZE);
                     await ClassModel.bulkWrite(batch, { session });
@@ -66,6 +59,39 @@ export class ClassDao {
             };
         } catch (error) {
             console.error('Error importing class schedule:', error);
+            return {
+                success: false,
+                code: 500,
+                message: ShareMessages.DATABASE_ERROR
+            };
+        } finally {
+            session.endSession();
+        }
+    }
+
+    /**
+     * Deletes the class schedule for a specific term.
+     * @param {Object} term The term object containing semester, semesterOrder, and year
+     * @returns {Promise<Object>} Result of the delete operation
+     */
+    static async deleteClassSchedule(term) {
+        const session = await mongoose.startSession();
+        try {
+            await session.withTransaction(async () => {
+                await ClassModel.deleteMany({
+                    'term.semester': term.semester,
+                    'term.semesterOrder': term.semesterOrder,
+                    'term.year': term.year
+                }).exec();
+            });
+            return {
+                success: true,
+                code: 200,
+                message: ShareMessages.SUCCESS
+            };
+        }
+        catch (error) {
+            console.error('Error deleting class schedule:', error);
             return {
                 success: false,
                 code: 500,
