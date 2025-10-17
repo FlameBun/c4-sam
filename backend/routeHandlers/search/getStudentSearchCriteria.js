@@ -12,6 +12,7 @@ export async function getStudentSearchCriteria(req, res) {
       collegeAcronym: { $ne: null },
     });
     const actualGraduationTermsQuery = Student.aggregate([
+      { $match: { actualGraduationTerm: { $ne: null } } },
       {
         $group: {
           _id: {
@@ -34,6 +35,8 @@ export async function getStudentSearchCriteria(req, res) {
         collegeAcronymsQuery,
         actualGraduationTermsQuery,
       ]);
+
+    console.log(majors, minors, areaOfInterests, collegeAcronyms, actualGraduationTerms);
 
     Result.success(res, StatusCodes.OK, "Success", {
       searchCriteria: {
