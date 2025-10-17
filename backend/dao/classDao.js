@@ -95,4 +95,67 @@ export class ClassDao {
         ]);
         return [classes, total];
     }
+
+    /**
+     * Edits the capacity of a class.
+     * @param {string} classId Class ID 
+     * @param {number} newCapacity New capacity for enrolled students
+     * @returns {Promise<Object>} Result of the edit operation
+     */
+    static async editClassCapacity(classId, newCapacity) {
+        if (!mongoose.Types.ObjectId.isValid(classId)) {
+            return {
+                success: false,
+                code: 400,
+                message: 'Invalid class ID'
+            };
+        }
+
+        // if newCapacity is not a valid number, return an error
+        if (typeof newCapacity !== 'number' || newCapacity <= 0) {
+            return {
+                success: false,
+                code: 400,
+                message: 'Invalid class capacity'
+            };
+        }
+
+        const session = await mongoose.startSession();
+        try {
+            await session.withTransaction(async () => {
+                const result = await ClassModel.findByIdAndUpdate(
+                    classId,
+                    {
+                        enrolledCapacity: newCapacity,
+                        waitlistCapacity: Math.floor(newCapacity / 5)
+                    },
+                    { new: false }
+                ).lean().exec();
+
+                if (!result) {
+                    return {
+                        success: false,
+                        code: 404,
+                        message: 'Class not found'
+                    };
+                }
+
+                return {
+                    success: true,
+                    code: 200,
+                    message: 'Success',
+                    data: result
+                };
+            });
+        } catch (error) {
+            console.error('Error editing class capacity:', error);
+            return {
+                success: false,
+                code: 500,
+                message: ShareMessages.DATABASE_ERROR
+            };
+        } finally {
+            session.endSession();
+        }
+    }
 }

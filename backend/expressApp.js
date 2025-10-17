@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import authRouter from "./routers/authRouter.js";
 import importRouter from "./routers/importRouter.js";
 import searchRouter from "./routers/searchRouter.js";
+import editRouter from "./routers/editRouter.js";
 import multer from "multer";
 import Result from "./models/result.js";
 import ShareMessages from "./models/shareMessages.js";
@@ -26,6 +27,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRouter);
 app.use("/api/import", importRouter);
 app.use("/api/search", searchRouter);
+app.use("/api/edit", editRouter); // Uncomment when editRouter is implemented
 
 // Global error handling
 // Must be defined after all other app.use() and routes
