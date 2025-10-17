@@ -110,16 +110,137 @@ export class ClassDao {
      * @returns {Promise<Object>} The search results, including the classes and total count.
      */
     static async searchClasses(filters, page = 1, pageSize = 10) {
-        const [classes, total] = await Promise.all([
-            ClassModel.find(filters)
-              .sort({ "course.subject": 1, "course.courseNum": 1 })
-              .skip((page - 1) * pageSize)
-              .limit(pageSize)
-              .lean()
-              .exec(),
-            ClassModel.countDocuments(filters),
+        const skip = (page - 1) * pageSize;
+
+        // Pipeline to produce paged grouped course objects with nested labs under each lecture section
+        const groupsPipeline = [
+            { $match: filters },
+
+            // Keep a stable order before grouping so sections array is reasonably ordered.
+            // Adjust term sort direction if you want newest-first etc.
+            {
+                $sort: {
+                    "course.subject": 1,
+                    "course.courseNum": 1,
+                    "term.year": -1,
+                    "term.semesterOrder": -1,
+                    "component": 1,
+                    "section": 1
+                }
+            },
+
+            // Group by course subject + courseNum, accumulate all class documents for that course
+            {
+                $group: {
+                    _id: { subject: "$course.subject", courseNum: "$course.courseNum" },
+                    sectionsAll: { $push: "$$ROOT" }
+                }
+            },
+
+            // Order the groups (courses)
+            {
+                $sort: { "_id.subject": 1, "_id.courseNum": 1 }
+            },
+
+            // Pagination at group (course) level
+            { $skip: skip },
+            { $limit: pageSize },
+
+            // Build lectures and labs arrays from the collected sections
+            {
+                $project: {
+                    _id: 0,
+                    subject: "$_id.subject",
+                    courseNum: "$_id.courseNum",
+                    sectionsAll: 1,
+                    lectures: {
+                        $filter: {
+                            input: "$sectionsAll",
+                            as: "s",
+                            cond: {
+                                $or: [
+                                    { $eq: ["$$s.parentClassSection", null] },
+                                    { $eq: ["$$s.parentClassSection", ""] }
+                                ]
+                            }
+                        }
+                    },
+                    labs: {
+                        $filter: {
+                            input: "$sectionsAll",
+                            as: "s",
+                            cond: {
+                                $and: [
+                                    { $ne: ["$$s.parentClassSection", null] },
+                                    { $ne: ["$$s.parentClassSection", ""] }
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+
+            // Map each lecture to the final shape and attach matching labs
+            {
+                $project: {
+                    subject: 1,
+                    courseNum: 1,
+                    sections: {
+                        $map: {
+                            input: "$lectures",
+                            as: "lec",
+                            in: {
+                                term: "$$lec.term",
+                                classNum: "$$lec.classNum",
+                                component: "$$lec.component",
+                                section: "$$lec.section",
+                                parentClassSection: "$$lec.parentClassSection",
+                                hasLab: "$$lec.hasLab",
+                                days: "$$lec.days",
+                                startTime: "$$lec.startTime",
+                                endTime: "$$lec.endTime",
+                                startDate: "$$lec.startDate",
+                                endDate: "$$lec.endDate",
+                                location: "$$lec.location",
+                                instructors: "$$lec.instructors",
+                                enrolledStudents: "$$lec.enrolledStudents",
+                                enrolledCapacity: "$$lec.enrolledCapacity",
+                                waitlist: "$$lec.waitlist",
+                                waitlistCapacity: "$$lec.waitlistCapacity",
+                                // nested labs matching this lecture's section
+                                labs: {
+                                    $filter: {
+                                        input: "$labs",
+                                        as: "lab",
+                                        cond: { $eq: ["$$lab.parentClassSection", "$$lec.section"] }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        ];
+
+        // Pipeline to count distinct course groups (subject + courseNum)
+        const countPipeline = [
+            { $match: filters },
+            {
+                $group: {
+                    _id: { subject: "$course.subject", courseNum: "$course.courseNum" }
+                }
+            },
+            { $count: "total" }
+        ];
+
+        const [classesGrouped, countResult] = await Promise.all([
+            ClassModel.aggregate(groupsPipeline).exec(),
+            ClassModel.aggregate(countPipeline).exec()
         ]);
-        return [classes, total];
+
+        const total = (countResult && countResult.length > 0) ? countResult[0].total : 0;
+
+        return [classesGrouped, total];
     }
 
     /**
