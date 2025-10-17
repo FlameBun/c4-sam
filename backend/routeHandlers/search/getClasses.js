@@ -1,5 +1,7 @@
 import { ClassDao } from "../../dao/classDao.js";
+import { semesterToOrderMap } from "../../models/shared/termSchema.js";
 import Result from "../../models/result.js";
+import ShareMessages from "../../models/shareMessages.js";
 
 const semester = new Set(["Fall", "Spring", "SummerI", "SummerII"]);
 const daysMap = {
@@ -14,16 +16,61 @@ const daysMap = {
 const PAGE_SIZE = 10;
 
 export async function getClasses(req, res) {
+  if (!validArgs(req.query)) return Result.failure(res, 400, ShareMessages.INVALID_REQUEST);
   const filters = transformInput(req.query);
   const page =
     req.query.page && !isNaN(Number.parseInt(req.query.page)) && Number.parseInt(req.query.page) > 0
       ? Number.parseInt(req.query.page)
       : 1;
-  const [classes, total] = await ClassDao.searchClasses(filters, page, PAGE_SIZE);
-  return Result.success(res, 200, "Success", { classes, total, page, pageSize: PAGE_SIZE });
+
+  // If classNum is provided, return the specific class
+  if (req.query.classNum && !isNaN(Number.parseInt(req.query.classNum))) {
+    const classNum = Number.parseInt(req.query.classNum);
+    const searchResult = await ClassDao.getClassByClassNum(
+      {
+        semester: req.query.semester,
+        semesterOrder: semesterToOrderMap[req.query.semester],
+        year: Number.parseInt(req.query.year),
+      },
+      classNum
+    );
+    if (searchResult.success)
+      return Result.success(res, 200, "Success", {
+        classes: [searchResult.data],
+        page: 1,
+        pageSize: 1,
+      });
+    return Result.failure(res, searchResult.code, searchResult.message);
+  }
+
+  const searchResult = await ClassDao.searchClasses(filters, page, PAGE_SIZE);
+  if (searchResult.success)
+    return Result.success(res, 200, "Success", {
+      classes: searchResult.data,
+      page,
+      pageSize: PAGE_SIZE,
+    });
+  return Result.failure(res, searchResult.code, searchResult.message);
 }
 
 /*  --- Helper Functions ---  */
+
+/**
+ * Validates the query parameters for the search request.
+ * Semester and year are required parameters.
+ * @param {Object} query - The query parameters from the request.
+ * @returns {boolean} True if the query parameters are valid, false otherwise.
+ */
+function validArgs(query) {
+  if (
+    !query.semester ||
+    !semester.has(query.semester) ||
+    !query.year ||
+    isNaN(Number.parseInt(query.year))
+  )
+    return false;
+  return true;
+}
 
 /**
  * Transforms the query parameters from the request into a format suitable for database filtering.
@@ -46,10 +93,8 @@ function transformInput(query) {
 
   const filter = [];
 
-  if (query.semester && semester.has(query.semester))
-    filter.push({ "term.semester": query.semester });
-  if (query.year && !isNaN(Number.parseInt(query.year)))
-    filter.push({ "term.year": Number.parseInt(query.year) });
+  filter.push({ "term.semester": query.semester });
+  filter.push({ "term.year": Number.parseInt(query.year) });
   if (query.classNum && !isNaN(Number.parseInt(query.classNum)))
     filter.push({ classNum: Number.parseInt(query.classNum) });
   if (query.subject) filter.push({ "course.subject": query.subject.toUpperCase() });

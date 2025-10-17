@@ -14,7 +14,7 @@ export default function ClassSearchPage() {
     {
       name: "sbcs",
       label: "SBCS",
-      type: "select",
+      type: "multiSelect",
       isMulti: true,
       options: sbcs.map((sbc) => ({ value: sbc, label: sbc })),
       placeholder: "Select SBCs...",
@@ -22,7 +22,7 @@ export default function ClassSearchPage() {
     {
       name: "days",
       label: "DAYS",
-      type: "select",
+      type: "multiSelect",
       isMulti: true,
       options: days.map((day) => ({ value: day.toLowerCase(), label: day })),
       placeholder: "Select days...",
@@ -33,7 +33,11 @@ export default function ClassSearchPage() {
 
   // Map of filter name to filter value
   const [filters, setFilters] = useState(
-    Object.fromEntries(filterConfigs.map((filterConfig) => [filterConfig.name, ""])),
+    Object.fromEntries(
+      filterConfigs.map((filterConfig) =>
+        filterConfig.type === "multiSelect" ? [filterConfig.name, []] : [filterConfig.name, ""],
+      ),
+    ),
   );
 
   const handleFilterValueChange = (name, value) => {
@@ -47,9 +51,8 @@ export default function ClassSearchPage() {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ["classSearch", filters, page],
-    // queryFn: () => getClasses(filters, { semester: "Fall", year: 2026 }, page),
-    queryFn: () => getClasses(filters, { semester: "Fall", year: 2025 }, page),
+    queryKey: ["classSearch", JSON.stringify(filters), page],
+    queryFn: async () => getClasses(filters, { semester: "Fall", year: 2025 }, page),
     initialData: [],
     enabled: false,
   });
@@ -68,8 +71,8 @@ export default function ClassSearchPage() {
         <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
         <div className="mb-8 flex items-center space-x-3 gap-y-2.5">
           {filterConfigs.map((filterConfig) =>
-            filterConfig.type === "select" ? (
-              <div>
+            filterConfig.type === "multiSelect" ? (
+              <div key={filterConfig.name}>
                 <p className="text-xs">{filterConfig.label}:</p>
                 <Select
                   key={filterConfig.name}
@@ -111,7 +114,7 @@ export default function ClassSearchPage() {
                 />
               </div>
             ) : (
-              <div>
+              <div key={filterConfig.name}>
                 <p className="text-xs">{filterConfig.label}:</p>
                 <input
                   type="text"
@@ -160,7 +163,7 @@ export default function ClassSearchPage() {
         {isFetching ? (
           <div>Loading...</div>
         ) : (
-          classes.map((sbuClass) => <ClassCard sbuClass={sbuClass} />)
+          classes?.map((sbuClass) => <ClassCard sbuClass={sbuClass} />)
         )}
       </div>
       {/* Example of a ClassCards in display */}

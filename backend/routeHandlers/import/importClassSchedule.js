@@ -104,6 +104,7 @@ export async function importClassSchedule(req, res) {
             return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
 
         // 4. Validate the term and transform input classes to match ClassModel schema
+        // TODO: Instead of checking the term, try to check if registration has opened for that term
         const term = str2term(parsedData[0]);
         if (termCmp(getCurrentTerm(), term) >= 0) 
             return Result.failure(res, 400, ShareMessage.INVALID_REQUEST);
@@ -111,7 +112,7 @@ export async function importClassSchedule(req, res) {
         // 5. Transform the input classes to match ClassModel schema
         const transformedClasses = transformedImportClasses(parsedData[1], term, subjects);
 
-        // 6. Insert or update the classes into the database
+        // // 6. Insert or update the classes into the database
         const insertResult = await ClassDao.importClassSchedule(transformedClasses);
         if (!insertResult.success)
             return Result.failure(res, insertResult.code || 500, insertResult.message || 'Failed to import class schedule');
@@ -200,41 +201,77 @@ function transformedImportClasses(classes, term, subjects) {
     const transformedClasses = [];
     for (const cls of classes) {
         if (0 === subjectsSet.size || subjectsSet.has(cls.dept)) { // If subjects is empty, import all classes
-            for (const section of cls.sections) {
+            for (let i = 0; i < cls.sections.length; i++) {
+                const section = cls.sections[i];
                 let capacity = DEFAULT_ROOM_CAPACITY;
                 const roomInfo = rooms.find(r => r.building === section.building && r.room === section.room);
                 if (roomInfo) 
                     capacity = roomInfo.capacity;
-                const transformedClass = {
-                    course: {
-                        subject: cls.dept,
-                        courseNum: Number.parseInt(cls.number, 10),
-                    },
-                    term: {
-                        semester: term.semester,
-                        semesterOrder: term.semesterOrder,
-                        year: term.year
-                    },
-                    classNum: Number.parseInt(section.class_number, 10) || null,
-                    component: section.component,
-                    section: section.section,
-                    ...parseImportClassDayTime(section.days_time),
-                    startDate: parseImportClassDate(section.start_date),
-                    endDate: parseImportClassDate(section.end_date),
-                    building: section.building,
-                    location: {
-                        room: section.room,
-                        building: section.building
-                    },
-                    instructors: [section.instructor],
-                    enrolledCapacity: capacity,
-                    waitlistCapacity: Math.floor(capacity / 5),   // 20% of enrolled capacity
-                };
-                transformedClasses.push(transformedClass);
+
+                const transformedClass = classWrapper(section, term, cls.dept, Number.parseInt(cls.number, 10), capacity);
+            
+                if (section.component === 'LEC') {
+                    // Extract lab/rec if it is lecture
+                    const [labs, nextIndex] = extractAssociatedLabs(cls.sections, term, transformedClass.course.subject, transformedClass.course.courseNum, transformedClass.section, capacity, i);
+                    if (labs.length > 0) {
+                        transformedClass.hasLab = true;
+                        transformedClasses.push(transformedClass, ...labs);
+                        i = nextIndex;
+                    } else {
+                        transformedClasses.push(transformedClass);
+                    }
+                } else {
+                    transformedClasses.push(transformedClass);
+                }
             }
         }
     }
     return transformedClasses;
+}
+
+function extractAssociatedLabs(sections, term, subject, courseNum, lectureSection, capacity, startIndex) {
+    const labs = [];
+    let i = startIndex + 1;
+    while (i < sections.length) {
+        const section = sections[i];
+        if (section.component === 'LAB' || section.component === 'REC') {
+            const lab = classWrapper(section, term, subject, courseNum, capacity);
+            lab.parentClassSection = lectureSection;
+            labs.push(lab);
+        } else {
+            break;
+        }
+        i++;
+    }
+    return [labs, i-1];
+}
+
+function classWrapper(section, term, subject, courseNum, capacity) {
+    return {
+        course: {
+            subject: subject,
+            courseNum: courseNum,
+        },
+        term: {
+            semester: term.semester,
+            semesterOrder: term.semesterOrder,
+            year: term.year
+        },
+        classNum: Number.parseInt(section.class_number, 10) || null,
+        component: section.component,
+        section: section.section,
+        ...parseImportClassDayTime(section.days_time),
+        startDate: parseImportClassDate(section.start_date),
+        endDate: parseImportClassDate(section.end_date),
+        building: section.building,
+        location: {
+            room: section.room,
+            building: section.building
+        },
+        instructors: [section.instructor],
+        enrolledCapacity: capacity,
+        waitlistCapacity: Math.floor(capacity / 5),   // 20% of enrolled capacity
+    };
 }
 
 /**
