@@ -208,7 +208,7 @@ export class ClassDao {
                                 waitlist: "$$lec.waitlist",
                                 waitlistCapacity: "$$lec.waitlistCapacity",
                                 // nested labs matching this lecture's section
-                                labs: {
+                                associatedSections: {
                                     $filter: {
                                         input: "$labs",
                                         as: "lab",
@@ -222,25 +222,102 @@ export class ClassDao {
             }
         ];
 
-        // Pipeline to count distinct course groups (subject + courseNum)
-        const countPipeline = [
-            { $match: filters },
-            {
-                $group: {
-                    _id: { subject: "$course.subject", courseNum: "$course.courseNum" }
+        // // Pipeline to count distinct course groups (subject + courseNum)
+        // const countPipeline = [
+        //     { $match: filters },
+        //     {
+        //         $group: {
+        //             _id: { subject: "$course.subject", courseNum: "$course.courseNum" }
+        //         }
+        //     },
+        //     { $count: "total" }
+        // ];
+
+        // const [classesGrouped, countResult] = await Promise.all([
+        //     ClassModel.aggregate(groupsPipeline).exec(),
+        //     ClassModel.aggregate(countPipeline).exec()
+        // ]);
+
+        // const total = (countResult && countResult.length > 0) ? countResult[0].total : 0;
+
+        // return [classesGrouped, total];
+
+        try {
+            const classesGrouped = await ClassModel.aggregate(groupsPipeline).exec();
+            return {
+                success: true,
+                code: 200,
+                message: ShareMessages.SUCCESS,
+                data: classesGrouped
+            }
+        } catch (error) {
+            console.error('Error getting classes grouped:', error);
+            return {
+                success: false,
+                code: 500,
+                message: ShareMessages.DATABASE_ERROR
+            };
+        }
+    }
+
+    /**
+     * Gets a class by its class number for a specific term.
+     * @param {Object} term The term object containing semester, semesterOrder, and year 
+     * @param {number} classNum Class number
+     * @returns A Promise resolving to the class data
+     */
+    static async getClassByClassNum(term, classNum) {
+        try {
+            const classData = await ClassModel.findOne({ 
+                classNum: classNum, 
+                'term.semester': term.semester,
+                'term.semesterOrder': term.semesterOrder,
+                'term.year': term.year
+            }).lean().exec();
+
+            if (!classData) {
+                return {
+                    success: false,
+                    code: 404,
+                    message: 'Class not found'
+                };
+            }
+
+            // If the class has a parentClassSection, fetch the parent class details
+            if (classData.parentClassSection) {
+                const parentClass = await ClassModel.findOne({ 
+                    'course.subject': classData.course.subject,
+                    'course.courseNum': classData.course.courseNum,
+                    'term.semester': term.semester,
+                    'term.semesterOrder': term.semesterOrder,
+                    'term.year': term.year,
+                    section: classData.parentClassSection 
+                }).lean().exec();
+                if (parentClass) {
+                    parentClass.associatedSections = [classData];
+                    return {
+                        success: true,
+                        code: 200,
+                        message: 'Success',
+                        data: [parentClass]
+                    };
                 }
-            },
-            { $count: "total" }
-        ];
+            }
 
-        const [classesGrouped, countResult] = await Promise.all([
-            ClassModel.aggregate(groupsPipeline).exec(),
-            ClassModel.aggregate(countPipeline).exec()
-        ]);
-
-        const total = (countResult && countResult.length > 0) ? countResult[0].total : 0;
-
-        return [classesGrouped, total];
+            return {
+                success: true,
+                code: 200,
+                message: 'Success',
+                data: [classData]
+            };
+        } catch (error) {
+            console.error('Error getting class by classNum:', error);
+            return {
+                success: false,
+                code: 500,
+                message: ShareMessages.DATABASE_ERROR
+            };
+        }
     }
 
     /**
