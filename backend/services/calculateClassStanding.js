@@ -3,16 +3,17 @@ import { calculateCumCredits } from "./calculateCumCredits.js";
 /**
  * Calculates class standing based on the SBU classes and transfer courses provided.
  *
- * @param classes Type: [{
+ * @param {[{
  *    subject: String,
  *    courseNum: Number,
- *    grade: gradeEnum | null,
+ *    grade: String | null,
  *    credits: Number
- * }]
- * @param transferCourses Type: [{
- *    grade: gradeEnum | null,
+ * }]} classes
+ * @param {[{
+ *    grade: String | null,
  *    credits: Number
- * }]
+ * }]} transferCourses
+ * @returns {"U1" | "U2" | "U3" | "U4"}
  */
 export function calculateClassStanding(classes, transferCourses) {
   const cumCredits = calculateCumCredits(classes, transferCourses);

@@ -52,10 +52,6 @@ const studentSchema = new Schema({
     type: Number,
     required: true,
   },
-  expectedGraduationTerm: {
-    type: termSchema,
-    required: true,
-  },
   actualGraduationTerm: {
     type: termSchema,
     default: null,
@@ -337,7 +333,7 @@ userSchema.index({ role: 1 });
 
 // Indices for querying students
 userSchema.index({ classStanding: 1 });
-userSchema.index({ "expectedGraduationTerm.year": 1, "expectedGraduationTerm.semester": 1 });
+userSchema.index({ "actualGraduationTerm.year": 1, "actualGraduationTerm.semester": 1 });
 userSchema.index({ "majors.majorName": 1 });
 userSchema.index({ "minors.minorName": 1 });
 userSchema.index({ collegeAcronym: 1, role: 1 });

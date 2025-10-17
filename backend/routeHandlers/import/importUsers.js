@@ -7,7 +7,6 @@ import { calculateCumCredits } from "../../services/calculateCumCredits.js";
 import { calculateClassStanding } from "../../services/calculateClassStanding.js";
 import ClassModel from "../../models/classModel.js";
 import mongoose from "mongoose";
-import { calculateExpectedGraduationTerm } from "./services/calculateExpectedGraduationTerm.js";
 import Result from "../../models/result.js";
 
 export async function importUsers(req, res) {
@@ -297,8 +296,6 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
               gpnc: unknownClass.GPNC,
               grade: unknownClass.grade,
             })),
-            // May need to re-evaluate how to determine expected graduation term
-            expectedGraduationTerm: calculateExpectedGraduationTerm(university_entry),
             classStanding: calculateClassStanding(
               classes.map((sbuClass) => ({
                 subject: sbuClass.department,
