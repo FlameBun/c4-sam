@@ -111,15 +111,6 @@ export class ClassDao {
             };
         }
 
-        // if newCapacity is not a valid number, return an error
-        if (typeof newCapacity !== 'number' || newCapacity <= 0) {
-            return {
-                success: false,
-                code: 400,
-                message: 'Invalid class capacity'
-            };
-        }
-
         const session = await mongoose.startSession();
         try {
             await session.withTransaction(async () => {
