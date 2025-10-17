@@ -51,14 +51,20 @@ export default function UsersPage() {
     }));
   };
 
+  // Tracks the filters set on the last search attempt; used for queryKey in useQuery
+  const [activeTabFilters, setActiveTabFilters] = useState(null);
+
+  // Syncs activeTabFilters with tabFilters
+  const handleActiveTabFiltersChange = () => setActiveTabFilters({ ...tabFilters });
+
   const { data: studentSearchCriteria, isLoading: loadingStudentSearchCriteria } = useQuery({
-    queryKey: ["userSearch", role],
+    queryKey: ["userSearchCriteria", role],
     queryFn: () => getUserSearchCriteria(role),
     enabled: role === "students",
   });
 
   const { data: advisorSearchCriteria, isLoading: loadingAdvisorSearchCriteria } = useQuery({
-    queryKey: ["userSearch", role],
+    queryKey: ["userSearchCriteria", role],
     queryFn: () => getUserSearchCriteria(role),
     enabled: role === "academic-advisors",
   });
@@ -191,11 +197,12 @@ export default function UsersPage() {
 
       <UserSearchSection
         role={activeTabRoute}
-        queryKey={activeTabRoute}
         roleFilterConfigs={currentFilters}
         filters={tabFilters[activeTabRoute]}
-        page={tabPages[activeTabRoute]}
         onFilterChange={handleTabFiltersChange}
+        activeTabFilters={activeTabFilters}
+        handleActiveTabFiltersChange={handleActiveTabFiltersChange}
+        page={tabPages[activeTabRoute]}
       />
     </div>
   );

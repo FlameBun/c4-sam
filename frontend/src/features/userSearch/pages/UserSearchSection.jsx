@@ -8,10 +8,11 @@ import { getUsers } from "../api/getUsers";
 export default function UserSearchSection({
   role,
   roleFilterConfigs,
-  queryKey,
   filters,
-  page,
   onFilterChange,
+  activeTabFilters,
+  handleActiveTabFiltersChange,
+  page,
 }) {
   const handleFilterChange = (name, newValue) => {
     onFilterChange({
@@ -20,39 +21,53 @@ export default function UserSearchSection({
     });
   };
 
-  const {
-    data: users,
-    isFetching,
-    refetch,
-  } = useQuery({
-    queryKey: [queryKey, JSON.stringify(filters), page],
-    queryFn: async () => getUsers(role, filters, page),
-    initialData: [],
-    enabled: false,
+  console.log(activeTabFilters);
+  console.log(!!activeTabFilters);
+  console.log(["userSearch", role, JSON.stringify(activeTabFilters), page]);
+
+  const { data: users, isFetching } = useQuery({
+    queryKey: ["userSearch", role, JSON.stringify(activeTabFilters), page],
+    queryFn: () => {
+      console.log("Here");
+
+      // Select-type filters have the shape: { label: String, value: String } | null
+      // Make sure to take in only the value of select-type filters
+      const transformedFilters = { ...activeTabFilters[role] };
+      for (const filterConfig of roleFilterConfigs) {
+        if (filterConfig.type === "select" && transformedFilters[filterConfig.name] !== null) {
+          transformedFilters[filterConfig.name] = transformedFilters[filterConfig.name].value;
+        }
+      }
+
+      return getUsers(role, transformedFilters, page);
+    },
+    enabled: !!activeTabFilters, // activeTabFilters is initially null until the first search
   });
 
-  const handleSearch = () => refetch();
+  const handleSearch = () => {
+    handleActiveTabFiltersChange();
+  };
 
   return (
     <div>
       <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
       <div className="mb-5 flex space-x-3">
-        {roleFilterConfigs.map((filter) =>
-          filter.type === "select" ? (
+        {roleFilterConfigs.map((filterConfig) =>
+          filterConfig.type === "select" ? (
             <SelectFilter
-              key={filter.name}
-              label={filter.label}
-              options={filter.options}
-              placeholder={filter.placeholder}
-              value={filters[filter.name]}
-              onChange={(value) => handleFilterChange(filter.name, value)}
+              key={filterConfig.name}
+              label={filterConfig.label}
+              options={filterConfig.options}
+              placeholder={filterConfig.placeholder}
+              value={filters[filterConfig.name]}
+              onChange={(value) => handleFilterChange(filterConfig.name, value)}
             />
           ) : (
             <SearchInput
-              key={filter.name}
-              label={filter.label}
-              value={filters[filter.name]}
-              onChange={(value) => handleFilterChange(filter.name, value)}
+              key={filterConfig.name}
+              label={filterConfig.label}
+              value={filters[filterConfig.name]}
+              onChange={(value) => handleFilterChange(filterConfig.name, value)}
             />
           ),
         )}
@@ -66,15 +81,15 @@ export default function UserSearchSection({
       </div>
 
       <h2 className="mb-1 w-full text-[12px] font-light text-[#4b4b4b] italic">
-        Showing <span className="font-bold">{users.length}</span> {role}
+        Showing <span className="font-bold">{users?.length ?? 0}</span> {role}
       </h2>
 
       {isFetching ? (
         <p>Loading...</p>
       ) : (
         <div>
-          {users.map((user) => (
-            <UserCard key={user.id} user={user} role={role} />
+          {users?.map((user) => (
+            <UserCard key={user._id} user={user} role={role} />
           ))}
         </div>
       )}
