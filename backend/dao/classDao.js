@@ -75,4 +75,24 @@ export class ClassDao {
             session.endSession();
         }
     }
+
+    /**
+     * Searches for classes based on the provided filters and pagination options.
+     * @param {Object} filters - The filters to apply to the search.
+     * @param {number} page - The page number to retrieve (default is 1).
+     * @param {number} pageSize - The number of results per page (default is 10).
+     * @returns {Promise<Object>} The search results, including the classes and total count.
+     */
+    static async searchClasses(filters, page = 1, pageSize = 10) {
+        const [classes, total] = await Promise.all([
+            ClassModel.find(filters)
+              .sort({ "course.subject": 1, "course.courseNum": 1 })
+              .skip((page - 1) * pageSize)
+              .limit(pageSize)
+              .lean()
+              .exec(),
+            ClassModel.countDocuments(filters),
+        ]);
+        return [classes, total];
+    }
 }

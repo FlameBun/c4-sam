@@ -48,7 +48,8 @@ export default function ClassSearchPage() {
     refetch,
   } = useQuery({
     queryKey: ["classSearch", filters, page],
-    queryFn: () => getClasses(filters, { semester: "Fall", year: 2026 }, page),
+    // queryFn: () => getClasses(filters, { semester: "Fall", year: 2026 }, page),
+    queryFn: () => getClasses(filters, { semester: "Fall", year: 2025 }, page),
     initialData: [],
     enabled: false,
   });
