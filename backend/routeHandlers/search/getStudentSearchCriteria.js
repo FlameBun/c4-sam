@@ -24,6 +24,7 @@ export async function getStudentSearchCriteria(req, res) {
       },
       { $replaceRoot: { newRoot: "$_id" } }, // Make grouped fields top-level fields
       { $sort: { year: 1, semesterOrder: 1 } },
+      { $project: { year: 1, semester: 1 } },
     ]);
 
     // Execute queries for search criteria
