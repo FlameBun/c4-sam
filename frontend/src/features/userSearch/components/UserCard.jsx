@@ -8,9 +8,9 @@ export default function UserCard({ user, role }) {
               {`${user.name.first[0]}${user.name.last[0]}`}
             </div>
             <div className="ml-4 text-[14px] leading-4.5">
-              <p className="text-[16px] font-semibold">{`${name.first} ${name.last}`}</p>
+              <p className="text-[16px] font-semibold">{`${user.name.first} ${user.name.last}`}</p>
               <p>{user.email}</p>
-              <p>{user.sbuid}</p>
+              <p>{user.sbuId}</p>
             </div>
           </div>
 
@@ -19,34 +19,47 @@ export default function UserCard({ user, role }) {
           </button>
         </div>
 
-        {role === "student" && (
+        {role === "students" && (
           <div className="ml-[66px] flex gap-x-12">
-            {user.college && (
+            {user.collegeAcronym && (
               <div>
                 <p className="text-[12px] text-[#4b4b4b]">COLLEGE</p>
-                <p className="text-[16px]">{user.college}</p>
+                <p className="text-[16px]">{user.collegeAcronym}</p>
               </div>
             )}
-
-            <div>
-              <p className="text-[12px] text-[#4b4b4b]">AOI</p>
-              <p className="text-[16px]">{user.aoi}</p>
-            </div>
-            <div>
-              <p className="text-[12px] text-[#4b4b4b]">MAJOR</p>
-              <p className="text-[16px]">{user.major}</p>
-            </div>
-            <div>
-              <p className="text-[12px] text-[#4b4b4b]">MINOR</p>
-              <p className="text-[16px]">{user.minor}</p>
-            </div>
-            <div>
-              <p className="text-[12px] text-[#4b4b4b]">EXPECTED GRADUATION TERM</p>
-              <p className="text-[16px]">{user.gradTerm}</p>
-            </div>
+            {user.aoi && (
+              <div>
+                <p className="text-[12px] text-[#4b4b4b]">AOI</p>
+                <p className="text-[16px]">{user.aoi}</p>
+              </div>
+            )}
+            {user.majors.length > 0 && (
+              <div>
+                <p className="text-[12px] text-[#4b4b4b]">MAJOR</p>
+                <p className="text-[16px]">
+                  {user.majors.map((major) => `${major.majorName} (${major.degree})`).join(", ")}
+                </p>
+              </div>
+            )}
+            {user.minors.length > 0 && (
+              <div>
+                <p className="text-[12px] text-[#4b4b4b]">MINOR</p>
+                <p className="text-[16px]">
+                  {user.minors.map((minor) => `${minor.minorName}`).join(", ")}
+                </p>
+              </div>
+            )}
+            {user.actualGraduationTerm && (
+              <div>
+                <p className="text-[12px] text-[#4b4b4b]">GRADUATION TERM</p>
+                <p className="text-[16px]">
+                  {user.actualGraduationTerm.semester} {user.actualGraduationTerm.year}
+                </p>
+              </div>
+            )}
             <div>
               <p className="text-[12px] text-[#4b4b4b]">STANDING</p>
-              <p className="text-[16px]">{user.standing}</p>
+              <p className="text-[16px]">{user.classStanding}</p>
             </div>
           </div>
         )}

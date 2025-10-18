@@ -7,7 +7,6 @@ import { calculateCumCredits } from "../../services/calculateCumCredits.js";
 import { calculateClassStanding } from "../../services/calculateClassStanding.js";
 import ClassModel from "../../models/classModel.js";
 import mongoose from "mongoose";
-import { calculateExpectedGraduationTerm } from "./services/calculateExpectedGraduationTerm.js";
 import Result from "../../models/result.js";
 
 export async function importUsers(req, res) {
@@ -22,26 +21,31 @@ export async function importUsers(req, res) {
     // Reports on inconsistencies between imported students' class schedules and those in SAM
     const classScheduleWarningLogs = [];
 
-    let errorFlag = 0;
+    const insertionPromises = [];
 
     if (registrars) {
-      errorFlag = await importRegistrars(registrars, importUserWarningLogs);
+      insertionPromises.push(importRegistrars(registrars, importUserWarningLogs));
     }
 
     if (instructors) {
-      errorFlag = await importInstructors(instructors, importUserWarningLogs);
+      insertionPromises.push(importInstructors(instructors, importUserWarningLogs));
     }
 
     if (academic_advisors) {
-      errorFlag = await importAcademicAdvisors(academic_advisors, importUserWarningLogs);
+      insertionPromises.push(importAcademicAdvisors(academic_advisors, importUserWarningLogs));
     }
 
     if (students) {
-      errorFlag = await importStudents(students, importUserWarningLogs, classScheduleWarningLogs);
+      insertionPromises.push(
+        importStudents(students, importUserWarningLogs, classScheduleWarningLogs)
+      );
     }
 
+    // Wait for all insertions to finish (errorFlag of 0 indicates success, 1 indicates some failure)
+    const errorFlags = await Promise.allSettled(insertionPromises);
+
     // Check if some unknown error occurred while importing users
-    if (importUserWarningLogs.length === 0 && errorFlag === 1) {
+    if (importUserWarningLogs.length === 0 && errorFlags.includes(1)) {
       throw new Error("Unknown import error.");
     }
 
@@ -297,8 +301,6 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
               gpnc: unknownClass.GPNC,
               grade: unknownClass.grade,
             })),
-            // May need to re-evaluate how to determine expected graduation term
-            expectedGraduationTerm: calculateExpectedGraduationTerm(university_entry),
             classStanding: calculateClassStanding(
               classes.map((sbuClass) => ({
                 subject: sbuClass.department,

@@ -1,57 +1,109 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CiSearch } from "react-icons/ci";
 import SearchInput from "../components/SearchInput";
 import SelectFilter from "../components/SelectFilter";
 import UserCard from "../components/UserCard";
-import api from "../../../api/axios";
+import { getUsers } from "../api/getUsers";
 
-export default function UserSearchSection({ role, roleFilters, queryKey }) {
-  const [filters, setFilters] = useState(
-    Object.fromEntries(roleFilters.map((filter) => [filter.name, ""])),
-  );
+import Pagination from "@mui/material/Pagination";
 
-  const handleFilterChange = (name, value) => {
-    setFilters((filter) => ({ ...filter, [name]: value }));
+export default function UserSearchSection({
+  role,
+  filterConfigs,
+  filters,
+  onFilterChange,
+  activeFilters,
+  onActiveFiltersChange,
+  page,
+  onPageChange,
+  searchStatus,
+  onSearchStatusChange,
+}) {
+  const handleFilterChange = (name, newValue) => {
+    onFilterChange({
+      ...filters,
+      [name]: newValue,
+    });
   };
 
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: [queryKey, filters],
-    queryFn: async () => {
-      const params = new URLSearchParams(filters);
-      const { data } = await api.get(`/api/search/users?${params.toString()}`);
-      return data;
+  const handlePageChange = (event, value) => {
+    onPageChange(value);
+  };
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["userSearch", role, JSON.stringify(activeFilters), page],
+    queryFn: () => {
+      // Select-type filters have the shape: { label: String, value: String } | null
+      // Make sure to take in only the value of select-type filters
+      const transformedFilters = { ...activeFilters };
+      for (const filterConfig of filterConfigs) {
+        if (filterConfig.type === "select" && transformedFilters[filterConfig.name] !== null) {
+          transformedFilters[filterConfig.name] = transformedFilters[filterConfig.name].value;
+        }
+      }
+
+      return getUsers(role, transformedFilters, page);
     },
+    enabled: searchStatus, // searchStatus is initially false until the first search attempt
   });
 
-  const handleSearch = () => refetch();
+  let users;
+  switch (role) {
+    case "students":
+      users = data?.students;
+      break;
+    case "instructors":
+      users = data?.instructors;
+      break;
+    case "academic-advisors":
+      users = data?.academicAdvisors;
+      break;
+    default:
+      users = data?.registrars;
+  }
+  const totalEntries = data?.totalEntries;
+  const totalPages = data?.totalPages;
+
+  const handleSearch = () => {
+    // Reset page back to page 1 for this tab
+    onPageChange(1);
+
+    // Set search status to true for this tab
+    onSearchStatusChange();
+
+    // Replace active filters for this tab (deep copy)
+    const newActiveFilters = JSON.parse(JSON.stringify(filters));
+    onActiveFiltersChange(newActiveFilters);
+  };
+
+  const roleDisplayLabel = role === "academic-advisors" ? "academic advisors" : role;
 
   return (
-    <div>
-      <p className="mb-1 text-[9px] text-[#4b4b4b]">FILTERS</p>
-      <div className="mb-7 flex flex-wrap space-x-4">
-        {roleFilters.map((filter) =>
-          filter.type === "select" ? (
+    <>
+      <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
+      <div className="mb-5 flex space-x-3">
+        {filterConfigs.map((filterConfig) =>
+          filterConfig.type === "select" ? (
             <SelectFilter
-              key={filter.name}
-              label={filter.label}
-              options={filter.options}
-              placeholder={filter.placeholder}
-              value={filters[filter.name]}
-              onChange={(value) => handleFilterChange(filter.name, value)}
+              key={filterConfig.name}
+              label={filterConfig.label}
+              options={filterConfig.options}
+              placeholder={filterConfig.placeholder}
+              value={filters[filterConfig.name]}
+              onChange={(value) => handleFilterChange(filterConfig.name, value)}
             />
           ) : (
             <SearchInput
-              key={filter.name}
-              label={filter.label}
-              value={filters[filter.name]}
-              onChange={(value) => handleFilterChange(filter.name, value)}
+              key={filterConfig.name}
+              label={filterConfig.label}
+              value={filters[filterConfig.name]}
+              onChange={(value) => handleFilterChange(filterConfig.name, value)}
             />
           ),
         )}
 
         <button
-          className="ml-4 flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full border"
+          className="ml-1 flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full border"
           onClick={handleSearch}
         >
           <CiSearch />
@@ -59,18 +111,41 @@ export default function UserSearchSection({ role, roleFilters, queryKey }) {
       </div>
 
       <h2 className="mb-1 w-full text-[12px] font-light text-[#4b4b4b] italic">
-        Showing <span className="font-bold">{data?.length}</span> {role}s
+        {data && totalPages > 1 ? (
+          <>
+            Showing <span className="font-bold">{users.length}</span> of{" "}
+            <span className="font-bold">{totalEntries}</span> {roleDisplayLabel}{" "}
+            {`(Page ${page} of ${totalPages})`}
+          </>
+        ) : data && totalPages === 1 ? (
+          <>
+            Showing <span className="font-bold">{users.length}</span> {roleDisplayLabel}
+          </>
+        ) : (
+          <>
+            Showing <span className="font-bold">0</span> {roleDisplayLabel}
+          </>
+        )}
       </h2>
 
-      {isLoading ? (
+      {isFetching ? (
         <p>Loading...</p>
       ) : (
-        <div>
-          {data?.map((user) => (
-            <UserCard key={user.id} user={user} role={role} />
+        <div className="overflow-y-auto pr-3">
+          {users?.map((user) => (
+            <UserCard key={user._id} user={user} role={role} />
           ))}
+          {/* pagination */}
+          {totalPages > 1 && (
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={handlePageChange}
+              className="mt-5 flex justify-center"
+            />
+          )}
         </div>
       )}
-    </div>
+    </>
   );
 }

@@ -9,6 +9,7 @@ import ImportPage from "../features/import/pages/ImportPage";
 import CourseCatalogPage from "../features/courseCatalog/pages/CourseCatalogPage";
 import ClassSearchPage from "../features/classSearch/pages/ClassSearchPage";
 import UsersPage from "../features/userSearch/pages/UsersPage";
+import EnrollmentPage from "../features/enrollment/pages/EnrollmentPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -30,14 +31,20 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        {/*
-        <Route path="/enrollment" element={<EnrollmentPage />} />
-        <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
+
+        <Route
+          path="/enrollment"
+          element={
+            <Layout>
+              <EnrollmentPage />
+            </Layout>
+          }
+        />
+        {/* <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
         <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
         <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
         <Route path="/declare-program" element={<DeclareProgramPage />} />
-        <Route path="/academic-history" element={<AcademicHistoryPage />} />
-        */}
+        <Route path="/academic-history" element={<AcademicHistoryPage />} /> */}
       </Route>
 
       {/* Instructor-specific routes */}

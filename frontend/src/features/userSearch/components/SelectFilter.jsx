@@ -14,17 +14,17 @@ export default function SelectFilter({ label, options, value, onChange, placehol
         styles={{
           control: (base) => ({
             ...base,
-            height: 30,
-            minHeight: 30,
+            height: 28,
+            minHeight: 28,
           }),
           valueContainer: (base) => ({
             ...base,
-            height: "30px",
+            height: "28px",
             padding: "0 6px",
           }),
           indicatorsContainer: (base) => ({
             ...base,
-            height: "30px",
+            height: "28px",
           }),
         }}
       ></Select>

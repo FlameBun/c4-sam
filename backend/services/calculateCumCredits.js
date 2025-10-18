@@ -6,16 +6,17 @@ import { gradeToPointValueMap } from "./gradeToPointValueMap.js";
  * EDGE CASE: For now, this does not account for classes that are allowed to be repeated more than
  * once for applicable credit.
  *
- * @param classes Type: [{
+ * @param {[{
  *    subject: String,
  *    courseNum: Number,
- *    grade: gradeEnum | null,
+ *    grade: String | null,
  *    credits: Number
- * }]
- * @param transferCourses Type: [{
- *    grade: gradeEnum | null,
+ * }]} classes
+ * @param {[{
+ *    grade: String | null,
  *    credits: Number
- * }]
+ * }]} transferCourses
+ * @returns {Number} The number of cumulative credits.
  */
 export function calculateCumCredits(classes, transferCourses) {
   let cumCredits = 0;

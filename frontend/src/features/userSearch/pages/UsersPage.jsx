@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getUserSearchCriteria } from "../api/getUserSearchCriteria";
@@ -11,15 +12,88 @@ export default function UsersPage() {
   const activeTabRoute = role || "students";
   const activeTab = activeTabRoute.toUpperCase();
 
+  // Tracks whether the search button was clicked at least once for each tab
+  const [tabSearchStatus, setTabSearchStatus] = useState({
+    students: false,
+    instructors: false,
+    "academic-advisors": false,
+    registrars: false,
+  });
+
+  const handleSearchStatusChange = () => {
+    setTabSearchStatus((prev) => ({
+      ...prev,
+      [activeTabRoute]: true,
+    }));
+  };
+
+  // Page number state per tab
+  const [tabPages, setTabPages] = useState({
+    students: 1,
+    instructors: 1,
+    "academic-advisors": 1,
+    registrars: 1,
+  });
+
+  const handlePageChange = (newPage) => {
+    setTabPages((prev) => ({
+      ...prev,
+      [activeTabRoute]: newPage,
+    }));
+  };
+
+  // Tracks the non-active filter state per tab
+  const [tabFilters, setTabFilters] = useState({
+    students: {
+      sbuId: "",
+      firstName: "",
+      lastName: "",
+      college: null,
+      aoi: null,
+      major: null,
+      minor: null,
+      actualGraduationTerm: null,
+    },
+    instructors: { sbuId: "", firstName: "", lastName: "" },
+    "academic-advisors": {
+      sbuId: "",
+      firstName: "",
+      lastName: "",
+      level: null,
+      college: null,
+      dept: null,
+    },
+    registrars: { sbuId: "", firstName: "", lastName: "" },
+  });
+
+  const handleTabFiltersChange = (newData) => {
+    setTabFilters((prevData) => ({
+      ...prevData,
+      [activeTabRoute]: { ...prevData[activeTabRoute], ...newData },
+    }));
+  };
+
+  // Tracks the filters set on the last search attempt
+  const [activeTabFilters, setActiveTabFilters] = useState(
+    () => JSON.parse(JSON.stringify(tabFilters)), // Lazy initialization
+  );
+
+  const handleActiveTabFiltersChange = (newData) => {
+    setActiveTabFilters((prevData) => ({
+      ...prevData,
+      [activeTabRoute]: { ...newData },
+    }));
+  };
+
   const { data: studentSearchCriteria, isLoading: loadingStudentSearchCriteria } = useQuery({
-    queryKey: ["userSearch", role],
-    queryFn: () => getUserSearchCriteria(role),
+    queryKey: ["userSearchCriteria", "students"],
+    queryFn: () => getUserSearchCriteria("students"),
     enabled: role === "students",
   });
 
   const { data: advisorSearchCriteria, isLoading: loadingAdvisorSearchCriteria } = useQuery({
-    queryKey: ["userSearch", role],
-    queryFn: () => getUserSearchCriteria(role),
+    queryKey: ["userSearchCriteria", "academic-advisors"],
+    queryFn: () => getUserSearchCriteria("academic-advisors"),
     enabled: role === "academic-advisors",
   });
 
@@ -27,77 +101,82 @@ export default function UsersPage() {
     return <div>Loading...</div>;
   }
 
-  const roleFilters = {
+  const roleFilterConfigs = {
     students: [
       { name: "sbuId", label: "SBU ID", type: "input" },
-      { name: "first", label: "FIRST NAME", type: "input" },
-      { name: "last", label: "LAST NAME", type: "input" },
+      { name: "firstName", label: "FIRST NAME", type: "input" },
+      { name: "lastName", label: "LAST NAME", type: "input" },
       {
         name: "college",
         label: "COLLEGE",
         type: "select",
-        options: studentSearchCriteria?.collegeAcronyms.map((college) => ({
-          value: college,
-          label: college,
-        })),
+        options:
+          studentSearchCriteria?.collegeAcronyms?.map((college) => ({
+            value: college,
+            label: college,
+          })) ?? [],
         placeholder: "Select college...",
       },
       {
         name: "aoi",
         label: "AOI",
         type: "select",
-        options: studentSearchCriteria?.areaOfInterests.map((aoi) => ({
-          value: aoi,
-          label: aoi,
-        })),
+        options:
+          studentSearchCriteria?.areaOfInterests?.map((aoi) => ({
+            value: aoi,
+            label: aoi,
+          })) ?? [],
         placeholder: "Select AOI...",
       },
       {
         name: "major",
         label: "MAJOR",
         type: "select",
-        options: studentSearchCriteria?.majors.map((major) => ({
-          value: major,
-          label: major,
-        })),
+        options:
+          studentSearchCriteria?.majors?.map((major) => ({
+            value: major,
+            label: major,
+          })) ?? [],
         placeholder: "Select major...",
       },
       {
         name: "minor",
         label: "MINOR",
         type: "select",
-        options: studentSearchCriteria?.minors.map((minor) => ({
-          value: minor,
-          label: minor,
-        })),
+        options:
+          studentSearchCriteria?.minors?.map((minor) => ({
+            value: minor,
+            label: minor,
+          })) ?? [],
         placeholder: "Select minor...",
       },
       {
-        name: "gradTerm",
+        name: "actualGraduationTerm",
         label: "GRAD TERM",
         type: "select",
-        options: studentSearchCriteria?.expectedGraduationTerms.map((gradTerm) => ({
-          value: gradTerm,
-          label: `${gradTerm.semester} ${gradTerm.year}`,
-        })),
+        options:
+          studentSearchCriteria?.actualGraduationTerms?.map((gradTerm) => ({
+            value: gradTerm,
+            label: `${gradTerm.semester} ${gradTerm.year}`,
+          })) ?? [],
         placeholder: "Select term...",
       },
     ],
     instructors: [
       { name: "sbuId", label: "SBU ID", type: "input" },
-      { name: "first", label: "FIRST NAME", type: "input" },
-      { name: "last", label: "LAST NAME", type: "input" },
+      { name: "firstName", label: "FIRST NAME", type: "input" },
+      { name: "lastName", label: "LAST NAME", type: "input" },
     ],
-    advisors: [
+    "academic-advisors": [
       { name: "sbuId", label: "SBU ID", type: "input" },
-      { name: "first", label: "FIRST NAME", type: "input" },
-      { name: "last", label: "LAST NAME", type: "input" },
+      { name: "firstName", label: "FIRST NAME", type: "input" },
+      { name: "lastName", label: "LAST NAME", type: "input" },
       {
         name: "level",
         label: "LEVEL",
         type: "select",
         options: ["University", "Department", "College"].map((level) => ({
-          value: level,
+          value: level.toLowerCase(),
           label: level,
         })),
         placeholder: "Select level...",
@@ -106,42 +185,48 @@ export default function UsersPage() {
         name: "college",
         label: "COLLEGE",
         type: "select",
-        options: ["CEAS", "CAS"].map((college) => ({
-          value: college,
-          label: college,
-        })),
+        options:
+          advisorSearchCriteria?.collegeAcronyms?.map((college) => ({
+            value: college,
+            label: college,
+          })) ?? [],
         placeholder: "Select college...",
       },
       {
         name: "dept",
         label: "DEPT",
         type: "select",
-        options: ["CSE", "AMS"].map((dept) => ({
-          value: dept,
-          label: dept,
-        })),
+        options:
+          advisorSearchCriteria?.departments?.map((dept) => ({
+            value: dept,
+            label: dept,
+          })) ?? [],
         placeholder: "Select dept...",
       },
     ],
     registrars: [
       { name: "sbuId", label: "SBU ID", type: "input" },
-      { name: "first", label: "FIRST NAME", type: "input" },
-      { name: "last", label: "LAST NAME", type: "input" },
+      { name: "firstName", label: "FIRST NAME", type: "input" },
+      { name: "lastName", label: "LAST NAME", type: "input" },
     ],
   };
 
-  const currentFilters = roleFilters[activeTabRoute] || roleFilters.students;
+  // Filter configuration for the designated role
+  const currentFilterConfig = roleFilterConfigs[activeTabRoute] || roleFilterConfigs.students;
 
   return (
-    <div className="mr-8 ml-15 w-full">
-      <div className="mt-10 mb-3 flex border-b text-[12px]">
+    <div className="flex w-full flex-col overflow-y-auto pt-10 pr-8 pb-5 pl-15">
+      <div className="mb-3 flex border-b text-[12px]">
         <Tab route="/search/users/students" activeTab={activeTab}>
           STUDENTS
         </Tab>
         <Tab route="/search/users/instructors" activeTab={activeTab}>
           INSTRUCTORS
         </Tab>
-        <Tab route="/search/users/academic-advisors" activeTab={activeTab}>
+        <Tab
+          route="/search/users/academic-advisors"
+          activeTab={activeTab === "ACADEMIC-ADVISORS" ? "ADVISORS" : activeTab}
+        >
           ADVISORS
         </Tab>
         <Tab route="/search/users/registrars" activeTab={activeTab}>
@@ -151,8 +236,15 @@ export default function UsersPage() {
 
       <UserSearchSection
         role={activeTabRoute}
-        queryKey={activeTabRoute}
-        roleFilters={currentFilters}
+        filterConfigs={currentFilterConfig}
+        filters={tabFilters[activeTabRoute]}
+        onFilterChange={handleTabFiltersChange}
+        activeFilters={activeTabFilters[activeTabRoute]}
+        onActiveFiltersChange={handleActiveTabFiltersChange}
+        page={tabPages[activeTabRoute]}
+        onPageChange={handlePageChange}
+        searchStatus={tabSearchStatus[activeTabRoute]}
+        onSearchStatusChange={handleSearchStatusChange}
       />
     </div>
   );

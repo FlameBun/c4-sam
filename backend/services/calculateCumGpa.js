@@ -6,23 +6,24 @@ import { gradeToPointValueMap } from "./gradeToPointValueMap.js";
  * EDGE CASE: For now, this does not account for classes that are allowed to be repeated more than
  * once for applicable credit.
  *
- * @param classes Type: [{
+ * @param {[{
  *    subject: String,
  *    courseNum: Number,
- *    grade: gradeEnum | null,
+ *    grade: String | null,
  *    credits: Number
- * }]
- * @param transferCourses Type: [{
+ * }]} classes
+ * @param {[{
  *    class: String
  *    university: String,
  *    subject: String | null,
  *    courseNum: Number | null,
- *    grade: gradeEnum | null,
+ *    grade: String | null,
  *    credits: Number
- * }]
+ * }]} transferCourses
+ * @returns {Number} Cumulative GPA
  */
 export function calculateCumGpa(classes, transferCourses) {
-  const courseToGradeCreditMap = {}; // Map: String => { grade: gradeEnum, credits: Number }
+  const courseToGradeCreditMap = {}; // Map: String => { grade: String, credits: Number }
 
   // For both SBU classes and transfer courses, make sure to take the highest grade of each course
   // (in case there are retaken courses).

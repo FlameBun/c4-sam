@@ -25,7 +25,7 @@ const plannedTermSchema = new Schema({
   workloadLimit: {
     type: Number,
     required: true,
-    default: 15, // Subject to change later
+    default: 18, // Subject to change later
   },
   plannedCourses: {
     type: [plannedCourseSchema],

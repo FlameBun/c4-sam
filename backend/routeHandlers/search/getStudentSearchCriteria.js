@@ -8,31 +8,33 @@ export async function getStudentSearchCriteria(req, res) {
     const majorsQuery = Student.distinct("majors.majorName");
     const minorsQuery = Student.distinct("minors.minorName");
     const areaOfInterestsQuery = Student.distinct("aoi", { aoi: { $ne: null } });
-    let collegeAcronymsQuery = Student.distinct("collegeAcronym", {
+    const collegeAcronymsQuery = Student.distinct("collegeAcronym", {
       collegeAcronym: { $ne: null },
     });
-    const expectedGraduationTermsQuery = Student.aggregate([
+    const actualGraduationTermsQuery = Student.aggregate([
+      { $match: { actualGraduationTerm: { $ne: null } } },
       {
         $group: {
           _id: {
-            semester: "$expectedGraduationTerm.semester",
-            semesterOrder: "$expectedGraduationTerm.semesterOrder",
-            year: "$expectedGraduationTerm.year",
+            semester: "$actualGraduationTerm.semester",
+            semesterOrder: "$actualGraduationTerm.semesterOrder",
+            year: "$actualGraduationTerm.year",
           },
         },
       },
       { $replaceRoot: { newRoot: "$_id" } }, // Make grouped fields top-level fields
       { $sort: { year: 1, semesterOrder: 1 } },
+      { $project: { year: 1, semester: 1 } },
     ]);
 
     // Execute queries for search criteria
-    let [majors, minors, areaOfInterests, collegeAcronyms, expectedGraduationTerms] =
+    let [majors, minors, areaOfInterests, collegeAcronyms, actualGraduationTerms] =
       await Promise.all([
         majorsQuery,
         minorsQuery,
         areaOfInterestsQuery,
         collegeAcronymsQuery,
-        expectedGraduationTermsQuery,
+        actualGraduationTermsQuery,
       ]);
 
     Result.success(res, StatusCodes.OK, "Success", {
@@ -41,7 +43,7 @@ export async function getStudentSearchCriteria(req, res) {
         minors, // [String]
         areaOfInterests, // [String]
         collegeAcronyms, // [String]
-        expectedGraduationTerms, // [{ semester: String, year: Number }]
+        actualGraduationTerms, // [{ semester: String, year: Number }]
       },
     });
   } catch (error) {
