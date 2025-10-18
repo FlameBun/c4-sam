@@ -5,6 +5,8 @@ import SelectFilter from "../components/SelectFilter";
 import UserCard from "../components/UserCard";
 import { getUsers } from "../api/getUsers";
 
+import Pagination from "@mui/material/Pagination";
+
 export default function UserSearchSection({
   role,
   roleFilterConfigs,
@@ -13,12 +15,18 @@ export default function UserSearchSection({
   activeTabFilters,
   handleActiveTabFiltersChange,
   page,
+  onPageChange,
 }) {
   const handleFilterChange = (name, newValue) => {
     onFilterChange({
       ...filters,
       [name]: newValue,
     });
+  };
+
+  const handlePageChange = (event, value) => {
+    onPageChange(value);
+    handleActiveTabFiltersChange();
   };
 
   const { data, isFetching } = useQuery({
@@ -98,11 +106,22 @@ export default function UserSearchSection({
       {isFetching ? (
         <p>Loading...</p>
       ) : (
-        <div>
-          {users?.map((user) => (
-            <UserCard key={user._id} user={user} role={role} />
-          ))}
-        </div>
+        <>
+          <div>
+            {users?.map((user) => (
+              <UserCard key={user._id} user={user} role={role} />
+            ))}
+            {/* pagination */}
+            {totalPages > 1 && (
+              <Pagination
+                count={totalPages}
+                page={page}
+                onChange={handlePageChange}
+                className="mt-5 flex justify-center"
+              />
+            )}
+          </div>
+        </>
       )}
     </div>
   );

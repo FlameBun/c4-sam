@@ -20,6 +20,13 @@ export default function UsersPage() {
     registrars: 1,
   });
 
+  const handlePageChange = (newPage) => {
+    setTabPages((prev) => ({
+      ...prev,
+      [activeTabRoute]: newPage,
+    }));
+  };
+
   // filter state per tab
   const [tabFilters, setTabFilters] = useState({
     students: {
@@ -203,6 +210,7 @@ export default function UsersPage() {
         activeTabFilters={activeTabFilters}
         handleActiveTabFiltersChange={handleActiveTabFiltersChange}
         page={tabPages[activeTabRoute]}
+        onPageChange={handlePageChange}
       />
     </div>
   );

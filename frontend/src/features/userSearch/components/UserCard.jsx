@@ -27,23 +27,28 @@ export default function UserCard({ user, role }) {
                 <p className="text-[16px]">{user.collegeAcronym}</p>
               </div>
             )}
-
-            <div>
-              <p className="text-[12px] text-[#4b4b4b]">AOI</p>
-              <p className="text-[16px]">{user.aoi}</p>
-            </div>
-            <div>
-              <p className="text-[12px] text-[#4b4b4b]">MAJORS</p>
-              <p className="text-[16px]">
-                {user.majors.map((major) => `${major.majorName} (${major.degree})`).join(", ")}
-              </p>
-            </div>
-            <div>
-              <p className="text-[12px] text-[#4b4b4b]">MINOR</p>
-              <p className="text-[16px]">
-                {user.minors.map((minor) => `${minor.minorName}`).join(", ")}
-              </p>
-            </div>
+            {user.aoi && (
+              <div>
+                <p className="text-[12px] text-[#4b4b4b]">AOI</p>
+                <p className="text-[16px]">{user.aoi}</p>
+              </div>
+            )}
+            {user.majors.length > 0 && (
+              <div>
+                <p className="text-[12px] text-[#4b4b4b]">MAJOR</p>
+                <p className="text-[16px]">
+                  {user.majors.map((major) => `${major.majorName} (${major.degree})`).join(", ")}
+                </p>
+              </div>
+            )}
+            {user.minors.length > 0 && (
+              <div>
+                <p className="text-[12px] text-[#4b4b4b]">MINOR</p>
+                <p className="text-[16px]">
+                  {user.minors.map((minor) => `${minor.minorName}`).join(", ")}
+                </p>
+              </div>
+            )}
             {user.actualGraduationTerm && (
               <div>
                 <p className="text-[12px] text-[#4b4b4b]">GRADUATION TERM</p>
