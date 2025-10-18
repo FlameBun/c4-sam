@@ -9,7 +9,7 @@ export default function Layout({ children }) {
   return (
     <div className="flex h-screen flex-col">
       <Header />
-      <div className="flex grow">
+      <div className="flex grow overflow-y-auto">
         <Navbar role={authUser.role} />
         {children}
       </div>

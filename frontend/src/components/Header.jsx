@@ -50,7 +50,7 @@ export default function Header() {
   }, [isOpen]);
 
   return (
-    <div className="flex items-center justify-between border-b border-black/20 py-3 pr-5 pl-6 text-[#6B000d] shadow-[0_2px_3px_rgba(0,0,0,0.3)]">
+    <div className="flex w-full flex-shrink-0 items-center justify-between border-b border-black/20 py-3 pr-5 pl-6 text-[#6B000d] shadow-[0_2px_3px_rgba(0,0,0,0.3)]">
       <h1 className="text-[30px] font-bold">SAM</h1>
       <div className="relative flex items-center gap-3">
         <div className="text-right leading-4">

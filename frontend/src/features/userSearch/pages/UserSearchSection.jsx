@@ -79,7 +79,7 @@ export default function UserSearchSection({
   const roleDisplayLabel = role === "academic-advisors" ? "academic advisors" : role;
 
   return (
-    <div>
+    <>
       <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
       <div className="mb-5 flex space-x-3">
         {filterConfigs.map((filterConfig) =>
@@ -131,23 +131,21 @@ export default function UserSearchSection({
       {isFetching ? (
         <p>Loading...</p>
       ) : (
-        <>
-          <div>
-            {users?.map((user) => (
-              <UserCard key={user._id} user={user} role={role} />
-            ))}
-            {/* pagination */}
-            {totalPages > 1 && (
-              <Pagination
-                count={totalPages}
-                page={page}
-                onChange={handlePageChange}
-                className="mt-5 flex justify-center"
-              />
-            )}
-          </div>
-        </>
+        <div className="overflow-y-auto pr-3">
+          {users?.map((user) => (
+            <UserCard key={user._id} user={user} role={role} />
+          ))}
+          {/* pagination */}
+          {totalPages > 1 && (
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={handlePageChange}
+              className="mt-5 flex justify-center"
+            />
+          )}
+        </div>
       )}
-    </div>
+    </>
   );
 }

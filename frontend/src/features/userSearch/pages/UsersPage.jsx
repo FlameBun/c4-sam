@@ -215,8 +215,8 @@ export default function UsersPage() {
   const currentFilterConfig = roleFilterConfigs[activeTabRoute] || roleFilterConfigs.students;
 
   return (
-    <div className="mr-8 ml-15 w-full">
-      <div className="mt-10 mb-3 flex border-b text-[12px]">
+    <div className="flex w-full flex-col overflow-y-auto py-10 pr-8 pl-15">
+      <div className="mb-3 flex border-b text-[12px]">
         <Tab route="/search/users/students" activeTab={activeTab}>
           STUDENTS
         </Tab>
