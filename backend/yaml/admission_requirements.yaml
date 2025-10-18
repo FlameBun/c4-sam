@@ -1,0 +1,103 @@
+admission_requirements:
+  - CSE:
+      version: {semester: Fall, year: 2024}
+      type: "MAJOR"
+      minCumGPA: 3.00
+      course_requirements:
+        - minGradeRequired: B-
+          num_courses_required: all
+          courses:
+            - department: CSE
+              course_num: 114
+            - department: CSE
+              course_num: 214
+            - department: CSE
+              course_num: 215
+      min_gpa_requirement:
+        min_gpa: 3.20
+        courses:
+          - department: CSE
+            course_num: 114
+          - department: CSE
+            course_num: 214
+          - department: CSE
+            course_num: 215
+
+  - CSE:
+      version: {semester: Fall, year: 2024}
+      type: "MINOR"
+      minCumGPA: 3.00
+      course_requirements:
+        - minGradeRequired: B-
+          num_courses_required: all
+          courses:
+            - department: CSE
+              course_num: 114
+        - minGradeRequired: B-
+          num_courses_required: 1
+          courses:
+            - department: CSE
+              course_num: 214
+            - department: CSE
+              course_num: 215
+      min_gpa_requirement:
+        min_gpa: 3.20
+        courses:
+          - department: CSE
+            course_num: 114
+          - department: CSE
+            course_num: 214
+          - department: CSE
+            course_num: 215
+
+  - AMS:
+      version: {semester: Fall, year: 2025}
+      type: "MAJOR"
+      minCumGPA: null
+      course_requirements:
+        - minGradeRequired: B-
+          num_courses_required: 1
+          courses:
+            - department: AMS
+              course_num: 210
+            - department: MAT
+              course_num: 211
+        - minGradeRequired: B-
+          num_courses_required: 1
+          courses:
+            - department: AMS
+              course_num: 261
+            - department: MAT
+              course_num: 203
+      min_gpa_requirement:
+        min_gpa: 2.80
+        courses:
+          - department: MAT
+            course_num: 125
+          - department: MAT
+            course_num: 126
+          - department: MAT
+            course_num: 127
+          - department: MAT
+            course_num: 131
+          - department: MAT
+            course_num: 132
+          - department: MAT
+            course_num: 203
+          - department: AMS
+            course_num: 151
+          - department: AMS
+            course_num: 161
+          - department: AMS
+            course_num: 261
+          - department: MAT
+            course_num: 211
+          - department: AMS
+            course_num: 210
+
+  - AMS:
+      version: {semester: Fall, year: 2025}
+      type: "MINOR"
+      minCumGPA: null
+      course_requirements: null
+      min_gpa_requirement: null
