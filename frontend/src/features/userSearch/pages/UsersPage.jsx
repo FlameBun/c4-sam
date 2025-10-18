@@ -146,7 +146,7 @@ export default function UsersPage() {
       { name: "firstName", label: "FIRST NAME", type: "input" },
       { name: "lastName", label: "LAST NAME", type: "input" },
     ],
-    ["academic-advisors"]: [
+    "academic-advisors": [
       { name: "sbuId", label: "SBU ID", type: "input" },
       { name: "firstName", label: "FIRST NAME", type: "input" },
       { name: "lastName", label: "LAST NAME", type: "input" },
@@ -201,7 +201,10 @@ export default function UsersPage() {
         <Tab route="/search/users/instructors" activeTab={activeTab}>
           INSTRUCTORS
         </Tab>
-        <Tab route="/search/users/academic-advisors" activeTab={activeTab}>
+        <Tab
+          route="/search/users/academic-advisors"
+          activeTab={activeTab === "ACADEMIC-ADVISORS" ? "ADVISORS" : activeTab}
+        >
           ADVISORS
         </Tab>
         <Tab route="/search/users/registrars" activeTab={activeTab}>

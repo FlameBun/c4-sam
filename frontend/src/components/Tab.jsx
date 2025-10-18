@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 
-export default function ImportTab({ children, route, activeTab }) {
+export default function Tab({ children, route, activeTab }) {
   const navigate = useNavigate();
 
   return (
