@@ -116,8 +116,10 @@ const courseSchema = new Schema({
    * ["U2", "U3", "U4"] is logically equivalent to needing to be either U2, U3, or U4.
    */
   prerequisiteClassStandings: {
-    type: [String],
-    enum: classStandingEnum,
+    type: [{
+      type: String,
+      enum: classStandingEnum,
+    }],
     required: true,
     default: [],
   },
@@ -176,7 +178,6 @@ const courseSchema = new Schema({
    */
   sbcsSatisfied: {
     type: [sbcRequirementSchema],
-    enum: sbcEnum,
     required: true,
     default: [],
   },
