@@ -31,15 +31,9 @@ const CourseSchema = new Schema({
 }, { _id: false });
 
 const MinGradeSchema = new Schema({
-  letter: { 
-    type: String, 
-    required: true 
-  },
-  level: { 
-    type: String, 
-    enum: ['', '+', '-'],
-    required: true 
-  }
+  type: String, 
+  enum: ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'],
+  required: true 
 }, { _id: false });
 
 const CourseRequirementGroupSchema = new Schema({
@@ -53,11 +47,12 @@ const CourseRequirementGroupSchema = new Schema({
       validator: v => v === 'all' || Number.isInteger(v),
       message: props => `${props.value} must be integer or 'all'`
     },
-    required: false
+    required: true
   },
   courses: { 
     type: [CourseSchema], 
-    required: false 
+    required: true,
+    default: []
   }
 }, { _id: false });
 
@@ -68,7 +63,8 @@ const MinGpaRequirementSchema = new Schema({
   },
   courses: { 
     type: [CourseSchema], 
-    required: false 
+    required: true,
+    default: []
   }
 }, { _id: false });
 
@@ -83,17 +79,17 @@ const AdmissionRequirementSchema = new Schema({
   },
   minCumGPA: { 
     type: Number, 
-    required: false, 
+    required: true, 
     default: null 
   },
   courseRequirements: { 
     type: [CourseRequirementGroupSchema], 
-    required: false, 
+    required: true, 
     default: [] 
   },
   minGpaRequirement: { 
     type: MinGpaRequirementSchema, 
-    required: false, 
+    required: true, 
     default: null 
   }
 }, {
