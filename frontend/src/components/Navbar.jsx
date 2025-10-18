@@ -18,24 +18,28 @@ function Navbar({ role }) {
         icon: PiUsersThreeFill,
         iconClassName: "h-[18px] w-[18px]",
         path: "/search/users/students",
+        pathPrefix: "/search/users",
       },
       {
         label: "COURSE CATALOG",
         icon: MdClass,
         iconClassName: "h-[30px] w-[30px]",
         path: "/course-catalog",
+        pathPrefix: "/course-catalog",
       },
       {
         label: "CLASS SEARCH",
         icon: EnrollmentIcon,
         iconClassName: "h-[18px] w-[18px]",
         path: "/class-search",
+        pathPrefix: "/class-search",
       },
       {
         label: "IMPORT DATA",
         icon: TiDocumentAdd,
         iconClassName: "h-[22px] w-[22px]",
         path: "/import/user-data",
+        pathPrefix: "/import",
       },
     ],
     student: [
@@ -57,6 +61,7 @@ function Navbar({ role }) {
               <NavItem
                 key={section.path}
                 path={section.path}
+                pathPrefix={section.pathPrefix}
                 section={section.label}
                 icon={section.icon}
                 iconClassName={section.iconClassName}
