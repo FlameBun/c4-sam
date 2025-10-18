@@ -277,3 +277,133 @@ degree_requirements:
         type: "course_set_option"
         num_courses_required: all
         courses: [{ subject: CSE, course_num: 312 }]
+
+  AMS:
+    name: Applied Mathematics and Statistics
+    type: "major"
+    degree: BS
+    version: { semester: Fall, year: 2025 }
+    restricted: true
+    min_credits: null
+    min_grade: C
+    minor_required: false
+    requirements:
+      - name: Calculus Sequence
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: Applied Calculus I/II
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: AMS
+                course_num: 151
+              - subject: AMS
+                course_num: 161
+          - name: Calculus A/B/C
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: MAT
+                course_num: 125
+              - subject: MAT
+                course_num: 126
+              - subject: MAT
+                course_num: 127
+          - name: Calculus I/II
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: MAT
+                course_num: 131
+              - subject: MAT
+                course_num: 132
+      - name: "Linear Algebra"
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: AMS
+            course_num: 210
+          - subject: MAT
+            course_num: 211
+      - name: "Calculus III"
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: AMS
+            course_num: 261
+          - subject: MAT
+            course_num: 203
+      - name: "Computing Course"
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: AMS
+            course_num: 325
+          - subject: CSE
+            course_num: 101
+          - subject: CSE
+            course_num: 114
+          - subject: ESG
+            course_num: 111
+      - name: "Finite Mathematical Structures"
+        type: "course_set_option"
+        num_courses_required: all
+        courses: [{ subject: AMS, course_num: 301 }]
+      - name: "Probabilities Course"
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: AMS
+            course_num: 310
+          - subject: AMS
+            course_num: 311
+      - name: "Probabilities Course"
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: AMS
+            course_num: 310
+          - subject: AMS
+            course_num: 311
+      - name: "Data Analysis or Calculus IV"
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: AMS
+            course_num: 315
+          - subject: AMS
+            course_num: 361
+          - subject: AMS
+            course_num: 303
+      - name: Additional Upper Division Electives
+        type: "course_credit_fulfillment"
+        num_credits_required: 18
+        course_exceptions_max_credit: 6
+        courses:
+          - subject: AMS
+            course_num_range: [302, 499]
+          - subject: CSE
+            course_num_range: [302, 499]
+          - subject: MAT
+            course_num_range: [310, 499]
+          - subject: ECO
+            course_num: 321
+          - subject: ECO
+            course_num: 348
+        course_exceptions:
+          - subject: AMS
+            course_num: 475
+          - subject: AMS
+            course_num: 476
+          - subject: AMS
+            course_num: 487
+          - subject: AMS
+            course_num: 488
+        excluded_courses:
+          - subject: CSE
+            course_num: 312
+      - name: Upper Division Writing Requirement
+        type: "course_set_option"
+        num_courses_required: all
+        courses: { [subject: AMS, course_num: 300] }
