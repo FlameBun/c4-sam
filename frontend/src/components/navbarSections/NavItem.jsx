@@ -1,0 +1,25 @@
+import { useNavigate, useLocation } from "react-router-dom";
+
+export default function NavItem({ path, section, icon: Icon, iconClassName = "" }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  return (
+    <div
+      className={`mb-2.5 w-[205px] ${location.pathname.startsWith(path) && "bg-white text-[#6b000d] outline"}`}
+    >
+      <div
+        className="flex h-[53px] w-[130px] cursor-pointer items-center space-x-4 pl-6"
+        onClick={() => navigate(path)}
+      >
+        {Icon && (
+          <Icon
+            className={iconClassName}
+            color={location.pathname.startsWith(path) ? "#6B000D" : "white"}
+          />
+        )}
+        <h2>{section}</h2>
+      </div>
+    </div>
+  );
+}

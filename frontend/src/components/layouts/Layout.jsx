@@ -2,7 +2,6 @@ import Header from "../Header";
 import Navbar from "../Navbar";
 import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
-import RegistrarSection from "../navbarSections/RegistrarSection";
 
 export default function Layout({ children }) {
   const { authUser } = useContext(AuthContext);
@@ -11,7 +10,7 @@ export default function Layout({ children }) {
     <div className="flex h-screen flex-col">
       <Header />
       <div className="flex grow">
-        <Navbar>{authUser.role === "registrar" && <RegistrarSection />}</Navbar>
+        <Navbar role={authUser.role} />
         {children}
       </div>
     </div>
