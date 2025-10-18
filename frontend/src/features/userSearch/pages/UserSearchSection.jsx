@@ -26,7 +26,6 @@ export default function UserSearchSection({
 
   const handlePageChange = (event, value) => {
     onPageChange(value);
-    handleActiveTabFiltersChange();
   };
 
   const { data, isFetching } = useQuery({
@@ -64,6 +63,7 @@ export default function UserSearchSection({
   const totalPages = data?.totalPages;
 
   const handleSearch = () => {
+    onPageChange(1);
     handleActiveTabFiltersChange();
   };
 
