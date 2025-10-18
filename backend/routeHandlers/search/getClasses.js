@@ -109,14 +109,7 @@ function transformInput(query) {
       filter.push(...presenceClauses);
     }
   }
-
-  // TODO: Try to implement fuzzy search for instructor names
-  // For now, just do a case-insensitive substring match
   if (query.instructor) filter.push({ instructors: { $regex: query.instructor, $options: "i" } });
-
-  // TODO: implement sbc filter after course catalog is done
-  // TODO: implement keyword search after course catalog is done
-
   return filter.length > 0 ? { $and: filter } : {};
 }
 

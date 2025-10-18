@@ -1,12 +1,47 @@
 import { semesterToOrderMap } from "../models/shared/termSchema.js";
+import AcademicCalendarDao from "../dao/academicCalendarDao.js";
 
-// TODO: Update this function to return the actual current term
-export function getCurrentTerm() {
-  // For convenience during development, return Spring 2025 as the current term
+/**
+ * Get the current academic term.
+ * @returns {Object} - The current academic term
+ */
+export async function getCurrentTerm() {
+  // 1. Get the current date
+  const now = new Date();
+  const day = now.getDate();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+
+  // 2. Get all academic calendars sorted by their semester end dates
+  const searchResult = await AcademicCalendarDao.getSortedAcademicCalendars();
+  if (!searchResult.success) return generateAssumedTerm(month, year);
+
+  // 3. Find the first term whose semester end date is >= current date
+  for (const ac of searchResult.data) {
+    const semesterEnd = ac.calendar.semester_end;
+    const endDay = semesterEnd.getDate();
+    const endMonth = semesterEnd.getMonth() + 1;
+    const endYear = semesterEnd.getFullYear();
+    if (
+      year < endYear ||
+      (year === endYear && month < endMonth) ||
+      (year === endYear && month === endMonth && day <= endDay)
+    ) {
+      return ac.term;
+    }
+  }
+
+  // 4. If no such term is found, return an assumed term based on current month and year
+  return generateAssumedTerm(month, year);
+}
+
+// Generate an assumed term based on month and year
+function generateAssumedTerm(month, year) {
+  const semester = month >= 6 ? "Fall" : "Spring";
   return {
-    semester: "Spring",
-    semesterOrder: 2,
-    year: 2025,
+    semester,
+    semesterOrder: semesterToOrderMap[semester],
+    year,
   };
 }
 

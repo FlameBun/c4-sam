@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { termSchema } from "./shared/termSchema";
+import { termSchema } from "./shared/termSchema.js";
 
 const academicCalendarSchema = new Schema({
   term: {

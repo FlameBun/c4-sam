@@ -10,7 +10,7 @@ import editRouter from "./routers/editRouter.js";
 import multer from "multer";
 import Result from "./models/result.js";
 import ShareMessages from "./models/shareMessages.js";
-
+import courseCatalogRouter from "./routers/courseRouter.js";
 export const app = express();
 
 // Middleware
@@ -36,6 +36,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/import", importRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/edit", editRouter);
+app.use("/api/courses", courseCatalogRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes

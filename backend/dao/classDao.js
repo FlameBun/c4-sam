@@ -116,8 +116,6 @@ export class ClassDao {
         const groupsPipeline = [
             { $match: filters },
 
-            // Keep a stable order before grouping so sections array is reasonably ordered.
-            // Adjust term sort direction if you want newest-first etc.
             {
                 $sort: {
                     "course.subject": 1,
@@ -129,7 +127,6 @@ export class ClassDao {
                 }
             },
 
-            // Group by course subject + courseNum, accumulate all class documents for that course
             {
                 $group: {
                     _id: { subject: "$course.subject", courseNum: "$course.courseNum" },
@@ -137,16 +134,13 @@ export class ClassDao {
                 }
             },
 
-            // Order the groups (courses)
             {
                 $sort: { "_id.subject": 1, "_id.courseNum": 1 }
             },
 
-            // Pagination at group (course) level
             { $skip: skip },
             { $limit: pageSize },
 
-            // Build lectures and labs arrays from the collected sections
             {
                 $project: {
                     _id: 0,
@@ -190,7 +184,6 @@ export class ClassDao {
                             input: "$lectures",
                             as: "lec",
                             in: {
-                                term: "$$lec.term",
                                 classNum: "$$lec.classNum",
                                 component: "$$lec.component",
                                 section: "$$lec.section",
@@ -207,7 +200,8 @@ export class ClassDao {
                                 enrolledCapacity: "$$lec.enrolledCapacity",
                                 waitlist: "$$lec.waitlist",
                                 waitlistCapacity: "$$lec.waitlistCapacity",
-                                // nested labs matching this lecture's section
+                                _id: "$$lec._id",
+                                // nested labs matching this lecture's section (each lab doc still contains its own _id)
                                 associatedSections: {
                                     $filter: {
                                         input: "$labs",
@@ -221,26 +215,6 @@ export class ClassDao {
                 }
             }
         ];
-
-        // // Pipeline to count distinct course groups (subject + courseNum)
-        // const countPipeline = [
-        //     { $match: filters },
-        //     {
-        //         $group: {
-        //             _id: { subject: "$course.subject", courseNum: "$course.courseNum" }
-        //         }
-        //     },
-        //     { $count: "total" }
-        // ];
-
-        // const [classesGrouped, countResult] = await Promise.all([
-        //     ClassModel.aggregate(groupsPipeline).exec(),
-        //     ClassModel.aggregate(countPipeline).exec()
-        // ]);
-
-        // const total = (countResult && countResult.length > 0) ? countResult[0].total : 0;
-
-        // return [classesGrouped, total];
 
         try {
             const classesGrouped = await ClassModel.aggregate(groupsPipeline).exec();

@@ -5,6 +5,7 @@ import { importUsers } from "../routeHandlers/import/importUsers.js";
 import { importDegreeRequirements } from "../routeHandlers/import/importDegreeRequirements.js";
 import { importClassSchedule } from "../routeHandlers/import/importClassSchedule.js";
 import { importAdmissionRequirements } from "../routeHandlers/import/importAdmissionRequirements.js";
+import { importAcademicCalendar } from "../routeHandlers/import/importAcademicCalendar.js";
 
 const importRouter = express.Router();
 
@@ -16,5 +17,6 @@ importRouter.post("/course-catalog", scrapeCourseCatalog);
 importRouter.post("/class-schedule", upload.single("file"), importClassSchedule);
 importRouter.post("/degree-requirements", upload.single("file"), importDegreeRequirements);
 importRouter.post("/admission-requirements", upload.single("file"), importAdmissionRequirements);
+importRouter.post("/academic-calendar", upload.single("file"), importAcademicCalendar);
 
 export default importRouter;
