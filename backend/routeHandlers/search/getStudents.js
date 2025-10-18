@@ -54,9 +54,10 @@ export async function getStudents(req, res) {
       filters["actualGraduationTerm.year"] = actualGraduationTerm.year;
     }
 
-    // Query for both students and their count for pagination
     const limit = 20; // Max students entries to send back in response
-    const skip = (page - 1) * limit;
+    const skip = (page - 1) * limit; // # of entries to skip in database
+
+    // Query for both students and their count for pagination
     const [students, totalEntries] = await Promise.all([
       Student.find(filters)
         .select(
