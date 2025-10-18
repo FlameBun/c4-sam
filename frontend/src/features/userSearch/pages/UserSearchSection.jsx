@@ -100,7 +100,21 @@ export default function UserSearchSection({
       </div>
 
       <h2 className="mb-1 w-full text-[12px] font-light text-[#4b4b4b] italic">
-        Showing <span className="font-bold">{totalEntries ?? 0}</span> {role}
+        {data && totalPages > 1 ? (
+          <>
+            Showing <span className="font-bold">{users.length}</span> of{" "}
+            <span className="font-bold">{totalEntries}</span> {role}{" "}
+            {`(Page ${page} of ${totalPages})`}
+          </>
+        ) : data && totalPages === 1 ? (
+          <>
+            Showing <span className="font-bold">{users.length}</span> {role}
+          </>
+        ) : (
+          <>
+            Showing <span className="font-bold">0</span> {role}
+          </>
+        )}
       </h2>
 
       {isFetching ? (
