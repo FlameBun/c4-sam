@@ -67,6 +67,8 @@ export default function UserSearchSection({
     handleActiveTabFiltersChange();
   };
 
+  const roleDisplayLabel = role === "academic-advisors" ? "academic advisors" : role;
+
   return (
     <div>
       <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
@@ -103,16 +105,16 @@ export default function UserSearchSection({
         {data && totalPages > 1 ? (
           <>
             Showing <span className="font-bold">{users.length}</span> of{" "}
-            <span className="font-bold">{totalEntries}</span> {role}{" "}
+            <span className="font-bold">{totalEntries}</span> {roleDisplayLabel}{" "}
             {`(Page ${page} of ${totalPages})`}
           </>
         ) : data && totalPages === 1 ? (
           <>
-            Showing <span className="font-bold">{users.length}</span> {role}
+            Showing <span className="font-bold">{users.length}</span> {roleDisplayLabel}
           </>
         ) : (
           <>
-            Showing <span className="font-bold">0</span> {role}
+            Showing <span className="font-bold">0</span> {roleDisplayLabel}
           </>
         )}
       </h2>

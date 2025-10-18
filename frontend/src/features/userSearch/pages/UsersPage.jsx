@@ -65,14 +65,14 @@ export default function UsersPage() {
   const handleActiveTabFiltersChange = () => setActiveTabFilters({ ...tabFilters });
 
   const { data: studentSearchCriteria, isLoading: loadingStudentSearchCriteria } = useQuery({
-    queryKey: ["userSearchCriteria", role],
-    queryFn: () => getUserSearchCriteria(role),
+    queryKey: ["userSearchCriteria", "students"],
+    queryFn: () => getUserSearchCriteria("students"),
     enabled: role === "students",
   });
 
   const { data: advisorSearchCriteria, isLoading: loadingAdvisorSearchCriteria } = useQuery({
-    queryKey: ["userSearchCriteria", role],
-    queryFn: () => getUserSearchCriteria(role),
+    queryKey: ["userSearchCriteria", "academic-advisors"],
+    queryFn: () => getUserSearchCriteria("academic-advisors"),
     enabled: role === "academic-advisors",
   });
 
@@ -89,50 +89,55 @@ export default function UsersPage() {
         name: "college",
         label: "COLLEGE",
         type: "select",
-        options: studentSearchCriteria?.collegeAcronyms.map((college) => ({
-          value: college,
-          label: college,
-        })),
+        options:
+          studentSearchCriteria?.collegeAcronyms?.map((college) => ({
+            value: college,
+            label: college,
+          })) ?? [],
         placeholder: "Select college...",
       },
       {
         name: "aoi",
         label: "AOI",
         type: "select",
-        options: studentSearchCriteria?.areaOfInterests.map((aoi) => ({
-          value: aoi,
-          label: aoi,
-        })),
+        options:
+          studentSearchCriteria?.areaOfInterests?.map((aoi) => ({
+            value: aoi,
+            label: aoi,
+          })) ?? [],
         placeholder: "Select AOI...",
       },
       {
         name: "major",
         label: "MAJOR",
         type: "select",
-        options: studentSearchCriteria?.majors.map((major) => ({
-          value: major,
-          label: major,
-        })),
+        options:
+          studentSearchCriteria?.majors?.map((major) => ({
+            value: major,
+            label: major,
+          })) ?? [],
         placeholder: "Select major...",
       },
       {
         name: "minor",
         label: "MINOR",
         type: "select",
-        options: studentSearchCriteria?.minors.map((minor) => ({
-          value: minor,
-          label: minor,
-        })),
+        options:
+          studentSearchCriteria?.minors?.map((minor) => ({
+            value: minor,
+            label: minor,
+          })) ?? [],
         placeholder: "Select minor...",
       },
       {
         name: "actualGraduationTerm",
         label: "GRAD TERM",
         type: "select",
-        options: studentSearchCriteria?.actualGraduationTerms.map((gradTerm) => ({
-          value: gradTerm,
-          label: `${gradTerm.semester} ${gradTerm.year}`,
-        })),
+        options:
+          studentSearchCriteria?.actualGraduationTerms?.map((gradTerm) => ({
+            value: gradTerm,
+            label: `${gradTerm.semester} ${gradTerm.year}`,
+          })) ?? [],
         placeholder: "Select term...",
       },
     ],
@@ -141,7 +146,7 @@ export default function UsersPage() {
       { name: "firstName", label: "FIRST NAME", type: "input" },
       { name: "lastName", label: "LAST NAME", type: "input" },
     ],
-    advisors: [
+    ["academic-advisors"]: [
       { name: "sbuId", label: "SBU ID", type: "input" },
       { name: "firstName", label: "FIRST NAME", type: "input" },
       { name: "lastName", label: "LAST NAME", type: "input" },
@@ -159,20 +164,22 @@ export default function UsersPage() {
         name: "college",
         label: "COLLEGE",
         type: "select",
-        options: ["CEAS", "CAS"].map((college) => ({
-          value: college,
-          label: college,
-        })),
+        options:
+          advisorSearchCriteria?.collegeAcronyms?.map((college) => ({
+            value: college,
+            label: college,
+          })) ?? [],
         placeholder: "Select college...",
       },
       {
         name: "dept",
         label: "DEPT",
         type: "select",
-        options: ["CSE", "AMS"].map((dept) => ({
-          value: dept,
-          label: dept,
-        })),
+        options:
+          advisorSearchCriteria?.departments?.map((dept) => ({
+            value: dept,
+            label: dept,
+          })) ?? [],
         placeholder: "Select dept...",
       },
     ],
