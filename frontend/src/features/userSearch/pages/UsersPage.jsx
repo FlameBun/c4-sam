@@ -12,6 +12,21 @@ export default function UsersPage() {
   const activeTabRoute = role || "students";
   const activeTab = activeTabRoute.toUpperCase();
 
+  // Tracks whether the search button was clicked at least once for each tab
+  const [tabSearchStatus, setTabSearchStatus] = useState({
+    students: false,
+    instructors: false,
+    "academic-advisors": false,
+    registrars: false,
+  });
+
+  const handleSearchStatusChange = () => {
+    setTabSearchStatus((prev) => ({
+      ...prev,
+      [activeTabRoute]: true,
+    }));
+  };
+
   // Page number state per tab
   const [tabPages, setTabPages] = useState({
     students: 1,
@@ -27,7 +42,7 @@ export default function UsersPage() {
     }));
   };
 
-  // filter state per tab
+  // Tracks the non-active filter state per tab
   const [tabFilters, setTabFilters] = useState({
     students: {
       sbuId: "",
@@ -58,11 +73,17 @@ export default function UsersPage() {
     }));
   };
 
-  // Tracks the filters set on the last search attempt; used for queryKey in useQuery
-  const [activeTabFilters, setActiveTabFilters] = useState(null);
+  // Tracks the filters set on the last search attempt
+  const [activeTabFilters, setActiveTabFilters] = useState(
+    () => JSON.parse(JSON.stringify(tabFilters)), // Lazy initialization
+  );
 
-  // Syncs activeTabFilters with tabFilters
-  const handleActiveTabFiltersChange = () => setActiveTabFilters({ ...tabFilters });
+  const handleActiveTabFiltersChange = (newData) => {
+    setActiveTabFilters((prevData) => ({
+      ...prevData,
+      [activeTabRoute]: { ...newData },
+    }));
+  };
 
   const { data: studentSearchCriteria, isLoading: loadingStudentSearchCriteria } = useQuery({
     queryKey: ["userSearchCriteria", "students"],
@@ -190,7 +211,8 @@ export default function UsersPage() {
     ],
   };
 
-  const currentFilters = roleFilterConfigs[activeTabRoute] || roleFilterConfigs.students;
+  // Filter configuration for the designated role
+  const currentFilterConfig = roleFilterConfigs[activeTabRoute] || roleFilterConfigs.students;
 
   return (
     <div className="mr-8 ml-15 w-full">
@@ -214,13 +236,15 @@ export default function UsersPage() {
 
       <UserSearchSection
         role={activeTabRoute}
-        roleFilterConfigs={currentFilters}
+        filterConfigs={currentFilterConfig}
         filters={tabFilters[activeTabRoute]}
         onFilterChange={handleTabFiltersChange}
-        activeTabFilters={activeTabFilters}
-        handleActiveTabFiltersChange={handleActiveTabFiltersChange}
+        activeFilters={activeTabFilters[activeTabRoute]}
+        onActiveFiltersChange={handleActiveTabFiltersChange}
         page={tabPages[activeTabRoute]}
         onPageChange={handlePageChange}
+        searchStatus={tabSearchStatus[activeTabRoute]}
+        onSearchStatusChange={handleSearchStatusChange}
       />
     </div>
   );

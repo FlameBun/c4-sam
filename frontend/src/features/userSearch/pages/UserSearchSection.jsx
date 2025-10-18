@@ -9,13 +9,15 @@ import Pagination from "@mui/material/Pagination";
 
 export default function UserSearchSection({
   role,
-  roleFilterConfigs,
+  filterConfigs,
   filters,
   onFilterChange,
-  activeTabFilters,
-  handleActiveTabFiltersChange,
+  activeFilters,
+  onActiveFiltersChange,
   page,
   onPageChange,
+  searchStatus,
+  onSearchStatusChange,
 }) {
   const handleFilterChange = (name, newValue) => {
     onFilterChange({
@@ -29,12 +31,12 @@ export default function UserSearchSection({
   };
 
   const { data, isFetching } = useQuery({
-    queryKey: ["userSearch", role, JSON.stringify(activeTabFilters), page],
+    queryKey: ["userSearch", role, JSON.stringify(activeFilters), page],
     queryFn: () => {
       // Select-type filters have the shape: { label: String, value: String } | null
       // Make sure to take in only the value of select-type filters
-      const transformedFilters = { ...activeTabFilters[role] };
-      for (const filterConfig of roleFilterConfigs) {
+      const transformedFilters = { ...activeFilters };
+      for (const filterConfig of filterConfigs) {
         if (filterConfig.type === "select" && transformedFilters[filterConfig.name] !== null) {
           transformedFilters[filterConfig.name] = transformedFilters[filterConfig.name].value;
         }
@@ -42,7 +44,7 @@ export default function UserSearchSection({
 
       return getUsers(role, transformedFilters, page);
     },
-    enabled: !!activeTabFilters, // activeTabFilters is initially null until the first search
+    enabled: searchStatus, // searchStatus is initially false until the first search attempt
   });
 
   let users;
@@ -63,8 +65,15 @@ export default function UserSearchSection({
   const totalPages = data?.totalPages;
 
   const handleSearch = () => {
+    // Reset page back to page 1 for this tab
     onPageChange(1);
-    handleActiveTabFiltersChange();
+
+    // Set search status to true for this tab
+    onSearchStatusChange();
+
+    // Replace active filters for this tab (deep copy)
+    const newActiveFilters = JSON.parse(JSON.stringify(filters));
+    onActiveFiltersChange(newActiveFilters);
   };
 
   const roleDisplayLabel = role === "academic-advisors" ? "academic advisors" : role;
@@ -73,7 +82,7 @@ export default function UserSearchSection({
     <div>
       <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
       <div className="mb-5 flex space-x-3">
-        {roleFilterConfigs.map((filterConfig) =>
+        {filterConfigs.map((filterConfig) =>
           filterConfig.type === "select" ? (
             <SelectFilter
               key={filterConfig.name}
