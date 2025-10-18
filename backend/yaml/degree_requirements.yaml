@@ -1,0 +1,279 @@
+# Degree requirements for each major/minor, identified by a three letter code
+degree_requirements:
+  CSE:
+    name: Computer Science
+    type: "major"
+    degree: BS # null if type is "minor"; degrees are not applicable to minors
+    version: { semester: Fall, year: 2025 }
+    restricted: true
+
+    # Minimum credits required for the major/minor
+    min_credits: null # null if minimum credits are not specified; number otherwise
+
+    # Minimum grade required in each course
+    min_grade: C
+
+    # Boolean indicating whether having a minor is mandatory to satisfy degree
+    minor_required: false
+
+    # List of requirements
+    requirements:
+      - name: "Foundations of Computer Science"
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: CSE
+            course_num: 113
+          - subject: CSE
+            course_num: 150
+      - name: Introductory Sequence
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: Regular Sequence
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CSE
+                course_num: 114
+              - subject: CSE
+                course_num: 214
+              - subject: CSE
+                course_num: 307
+          - name: Honors Sequence
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CSE
+                course_num: 160
+              - subject: CSE
+                course_num: 161
+              - subject: CSE
+                course_num: 260
+              - subject: CSE
+                course_num: 261
+      - name: Foundations of Computer Science II
+        type: "course_set_option"
+        num_courses_required: all
+        courses: [{ subject: CSE, course_num: 213 }]
+      - name: Systems Fundamentals I
+        type: "course_set_option"
+        num_courses_required: all
+        courses: [{ subject: CSE, course_num: 220 }]
+      - name: Fundamentals of Software Development
+        type: "course_set_option"
+        num_courses_required: all
+        courses: [{ subject: CSE, course_num: 316 }]
+      - name: Systems Fundamentals II
+        type: "course_set_option"
+        num_courses_required: all
+        courses: [{ subject: CSE, course_num: 320 }]
+      - name: Analysis of Algorithms
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: CSE
+            course_num: 373
+          - subject: CSE
+            course_num: 385
+      - name: Cloud Computing or Software Engineering
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: CSE
+            course_num: 356
+          - subject: CSE
+            course_num: 416
+      - name: Computer Science Electives
+        type: "course_set_option"
+        num_courses_required: 6
+        courses:
+          - subject: CSE
+            course_num_range: [300, 499]
+        excluded_courses:
+          - subject: CSE
+            course_num: 300
+          - subject: CSE
+            course_num: 301
+          - subject: CSE
+            course_num: 307
+          - subject: CSE
+            course_num: 312
+          - subject: CSE
+            course_num: 316
+          - subject: CSE
+            course_num: 320
+          - subject: CSE
+            course_num: 356
+          - subject: CSE
+            course_num: 373
+          - subject: CSE
+            course_num: 385
+          - subject: CSE
+            course_num: 416
+          - subject: CSE
+            course_num: 475
+          - subject: CSE
+            course_num: 495
+      - name: Calculus
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: Applied Calculus I/II
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: AMS
+                course_num: 151
+              - subject: AMS
+                course_num: 161
+          - name: Calculus A/B/C
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: MAT
+                course_num: 125
+              - subject: MAT
+                course_num: 126
+              - subject: MAT
+                course_num: 127
+          - name: Calculus I/II
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: MAT
+                course_num: 131
+              - subject: MAT
+                course_num: 132
+      - name: Linear Algebra
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: MAT
+            course_num: 211
+          - subject: AMS
+            course_num: 210
+      - name: Statistics
+        type: "course_set_option"
+        num_courses_required: all
+        courses:
+          - subject: AMS
+            course_num: 310
+      - name: Science Lecture/Laboratory
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: BIO 201/204
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: BIO
+                course_num: 201
+              - subject: BIO
+                course_num: 204
+          - name: BIO 202/204
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: BIO
+                course_num: 202
+              - subject: BIO
+                course_num: 204
+          - name: BIO 203/204
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: BIO
+                course_num: 203
+              - subject: BIO
+                course_num: 204
+          - name: CHE 131/133
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 131
+              - subject: CHE
+                course_num: 133
+          - name: CHE 152/154
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 152
+              - subject: CHE
+                course_num: 154
+          - name: PHY 126/133
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: PHY
+                course_num: 126
+              - subject: PHY
+                course_num: 133
+          - name: PHY 131/133
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: PHY
+                course_num: 131
+              - subject: PHY
+                course_num: 133
+          - name: PHY 141/133
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: PHY
+                course_num: 141
+              - subject: PHY
+                course_num: 133
+      - name: One Additional Natural Science Course
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: AST
+            course_num: 203
+          - subject: AST
+            course_num: 205
+          - subject: BIO
+            course_num: 201
+          - subject: BIO
+            course_num: 202
+          - subject: BIO
+            course_num: 203
+          - subject: CHE
+            course_num: 131
+          - subject: CHE
+            course_num: 132
+          - subject: CHE
+            course_num: 152
+          - subject: CHE
+            course_num: 321
+          - subject: CHE
+            course_num: 322
+          - subject: CHE
+            course_num: 331
+          - subject: CHE
+            course_num: 332
+          - subject: PHY
+            course_num: 125
+          - subject: PHY
+            course_num: 126
+          - subject: PHY
+            course_num: 127
+          - subject: PHY
+            course_num: 131
+          - subject: PHY
+            course_num: 132
+          - subject: PHY
+            course_num: 142
+          - subject: PHY
+            course_num: 251
+      - name: Technical Communications
+        type: "course_set_option"
+        num_courses_required: all
+        courses: [{ subject: CSE, course_num: 300 }]
+      - name: Social, Legal, and Ethical Issues in Computing
+        type: "course_set_option"
+        num_courses_required: all
+        courses: [{ subject: CSE, course_num: 312 }]
