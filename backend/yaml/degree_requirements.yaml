@@ -10,11 +10,8 @@ degree_requirements:
     # Minimum credits required for the major/minor
     min_credits: null # null if minimum credits are not specified; number otherwise
 
-    # Minimum grade required in each course
-    min_grade: C
-
-    # Boolean indicating whether having a minor is mandatory to satisfy degree
-    minor_required: false
+    minor_required: false # Boolean indicating whether having a minor is mandatory to satisfy degree
+    minor_college: null # College the required minor must be in; null if minor is not required
 
     # List of requirements
     requirements:
@@ -285,8 +282,8 @@ degree_requirements:
     version: { semester: Fall, year: 2025 }
     restricted: true
     min_credits: null
-    min_grade: C
     minor_required: false
+    minor_college: null
     requirements:
       - name: Calculus Sequence
         type: "course_set_options"
@@ -407,3 +404,245 @@ degree_requirements:
         type: "course_set_option"
         num_courses_required: all
         courses: { [subject: AMS, course_num: 300] }
+
+  BIO:
+    name: Biology
+    type: "major"
+    degree: BA
+    version: { semester: Fall, year: 2025 }
+    restricted: false
+    min_credits: 55
+    minor_required: true
+    minor_college: CAS
+    requirements:
+      - name: Chemistry Sequence Lecture Options
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: "Sequence 1"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 129
+              - subject: CHE
+                course_num: 130
+              - subject: CHE
+                course_num: 132
+          - name: "Sequence 2"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 131
+              - subject: CHE
+                course_num: 132
+          - name: "Sequence 3"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 152
+      - name: Chemistry Sequence Laboratory Options
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: "General Chemistry Laboratory I/II"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 133
+              - subject: CHE
+                course_num: 134
+          - name: "Molecular Science Laboratory I"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 154
+      - name: Organic Chemistry Lecture Options
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: "Organic Chemistry I/IIA"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 321
+              - subject: CHE
+                course_num: 322
+          - name: "Organic Chemistry I/IIB"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 321
+              - subject: CHE
+                course_num: 326
+          - name: "Molecular Science II/III"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: CHE
+                course_num: 331
+              - subject: CHE
+                course_num: 332
+      - name: Organic Chemistry Laboratory
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: CHE
+            course_num: 327
+          - subject: CHE
+            course_num: 383
+      - name: Calculus
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: MAT
+            course_num: 125
+          - subject: MAT
+            course_num: 131
+          - subject: MAT
+            course_num: 141
+          - subject: MAT
+            course_num: 171
+          - subject: AMS
+            course_num: 151
+      - name: Physics Sequence Options
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: "Physics for the Life Sciences"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: PHY
+                course_num: 121
+              - subject: PHY
+                course_num: 122
+          - name: "Classical Physics A/B/C"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: PHY
+                course_num: 125
+              - subject: PHY
+                course_num: 126
+              - subject: PHY
+                course_num: 127
+              - subject: PHY
+                course_num: 133
+              - subject: PHY
+                course_num: 134
+          - name: "Classical Physics I/II"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: PHY
+                course_num: 131
+              - subject: PHY
+                course_num: 132
+              - subject: PHY
+                course_num: 133
+              - subject: PHY
+                course_num: 134
+          - name: "Classical Physics I/II Honors"
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: PHY
+                course_num: 141
+              - subject: PHY
+                course_num: 142
+      - name: Statistics
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: BIO
+            course_num: 211
+          - subject: AMS
+            course_num: 110
+          - subject: AMS
+            course_num: 310
+          - subject: EBH
+            course_num: 230
+      - name: Fundamentals of Biology
+        type: "course_set_option"
+        num_courses_required: all
+        courses:
+          - subject: BIO
+            course_num: 201
+          - subject: BIO
+            course_num: 202
+          - subject: BIO
+            course_num: 203
+      - name: Fundamentals of Scientific Inquiry in the Biological Sciences
+        type: "course_set_options"
+        num_course_set_options_required: 1
+        course_set_options:
+          - name: Fundamentals of Scientific Inquiry in the Biological Sciences I/IIA
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: BIO
+                course_num: 204
+              - subject: BIO
+                course_num: 205
+          - name: Fundamentals of Scientific Inquiry in the Biological Sciences I/IIB
+            type: "course_set_option"
+            num_courses_required: all
+            courses:
+              - subject: BIO
+                course_num: 204
+              - subject: BIO
+                course_num: 207
+      - name: Advanced Course in Biology
+        type: "course_set_option"
+        num_courses_required: 1
+        courses:
+          - subject: BIO
+            course_num: 320
+          - subject: BIO
+            course_num: 321
+          - subject: BIO
+            course_num: 354
+          - subject: EBH
+            course_num: 302
+      - name: Advanced Biology Electives
+        type: "course_set_option"
+        num_courses_required: 2
+        courses:
+          - subject: BIO
+            course_num_range: [300, 499]
+        excluded_courses:
+          - subject: BIO
+            course_num: 444
+          - subject: BIO
+            course_num: 446
+          - subject: BIO
+            course_num: 447
+          - subject: BIO
+            course_num: 449
+          - subject: BIO
+            course_num: 458
+          - subject: BIO
+            course_num: 475
+          - subject: BIO
+            course_num: 476
+          - subject: BIO
+            course_num: 477
+          - subject: BIO
+            course_num: 480
+          - subject: BIO
+            course_num: 484
+          - subject: BIO
+            course_num: 486
+          - subject: BIO
+            course_num: 487
+          - subject: BIO
+            course_num: 488
+          - subject: BIO
+            course_num: 489
