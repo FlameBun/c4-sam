@@ -28,7 +28,10 @@ export async function getRegistrars(req, res) {
 
     // Construct filter object
     const filters = {};
-    if (sbuId) filters.sbuId = sbuId;
+    if (sbuId) {
+      const sbuIdNumber = Number(sbuId);
+      filters.sbuId = isNaN(sbuIdNumber) ? null : sbuIdNumber;
+    }
     if (firstName) filters["name.first"] = { $regex: `^${firstName}`, $options: "i" };
     if (lastName) filters["name.last"] = { $regex: `^${lastName}`, $options: "i" };
 
