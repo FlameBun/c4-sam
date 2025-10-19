@@ -13,9 +13,15 @@ export default class CurrentDateOffsetDao {
     try {
       await session.withTransaction(async () => {
         await DateOffsetModel.findOneAndUpdate(
-          {},
-          { $set: newOffset },
-          { new: true }
+          { singleton: 'only' },
+          { $set: newOffset, $setOnInsert: { singleton: 'only' } },
+          { 
+            new: true,
+            upsert: true,
+            setDefaultsOnInsert: true,
+            runValidators: true,
+            session
+          }
         );
       });
       return {
