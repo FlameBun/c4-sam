@@ -7,7 +7,7 @@ import { Student } from "../../models/userModel.js";
 import { getTermValue } from "../../services/termUtils.js";
 import { logger } from "../../config/logger.js";
 
-export async function getStudentDashboard() {
+export async function getStudentDashboard(req, res) {
   try {
     // authUser is the requesting student user
     const { authUser } = req;
@@ -139,6 +139,14 @@ export async function getStudentDashboard() {
 
       sbuClass.courseTitle = nearestCourse.title;
     }
+
+    console.log({
+      term: currentTerm,
+      student,
+      academicCalendar: academicCalendar.calendar,
+      auditLog: student.auditLogEntries,
+      classes,
+    });
 
     Result.success(res, StatusCodes.OK, "Success", {
       term: currentTerm,
