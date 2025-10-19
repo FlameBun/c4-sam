@@ -11,9 +11,12 @@ import multer from "multer";
 import Result from "./models/result.js";
 import ShareMessages from "./models/shareMessages.js";
 import courseCatalogRouter from "./routers/courseRouter.js";
+import dashboardRouter from "./routers/dashboardRouter.js";
+import { authenticate } from "./middleware/authenticate.js";
+
 export const app = express();
 
-// Middleware
+// General middleware
 app.use(
   cors({
     origin: [env.CLIENT_URL], // Allowed origins
@@ -31,12 +34,18 @@ app.set("query parser", (str) =>
   })
 );
 
-// Routes
+// Public routes
 app.use("/api/auth", authRouter);
+
+// Require authentication for all the following routes
+app.use(authenticate);
+
+// Protected routes (requires authentication)
 app.use("/api/import", importRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/edit", editRouter);
 app.use("/api/courses", courseCatalogRouter);
+app.use("/api/dashboard", dashboardRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes

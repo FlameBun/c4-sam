@@ -6,6 +6,4 @@ export const subjectToProgramNameMap = yaml.load(
   fs.readFileSync("./yaml/subject_to_program_name.yaml", "utf8")
 );
 
-console.log(subjectToProgramNameMap);
-
 export const getProgramName = (subject) => subjectToProgramNameMap[subject];
