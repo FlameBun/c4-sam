@@ -7,6 +7,8 @@ import { Student } from "../../models/userModel.js";
 import { getTermValue } from "../../services/termUtils.js";
 import { logger } from "../../config/logger.js";
 import { Types } from "mongoose";
+import { getProgramName } from "../../memoryStore/subjectToProgramNameMap.js";
+import { getCollegeName } from "../../memoryStore/collegeAcronymToNameMap.js";
 
 export async function getStudentDashboard(req, res) {
   try {
@@ -24,6 +26,7 @@ export async function getStudentDashboard(req, res) {
           _id: 0,
           name: 1,
           sbuId: 1,
+          universityEntry: 1,
           collegeAcronym: 1,
           aoi: 1,
           classStanding: 1,
@@ -51,6 +54,7 @@ export async function getStudentDashboard(req, res) {
               },
               as: "unknownClass",
               in: {
+                _id: "$$unknownClass._id",
                 subject: "$$unknownClass.subject",
                 courseNum: "$$unknownClass.courseNum",
               },
@@ -93,6 +97,30 @@ export async function getStudentDashboard(req, res) {
       );
       return;
     }
+
+    // Transform acronyms into their full names for student info
+    if (student.collegeAcronym !== null) {
+      student.collegeAcronym = getCollegeName(student.collegeAcronym) ?? student.collegeAcronym;
+    }
+    if (student.aoi !== null) {
+      student.aoi = getProgramName(student.aoi) ?? student.aoi;
+    }
+    student.majors = student.majors.map((major) => ({
+      ...major,
+      majorName: getProgramName(major.majorName) ?? major.majorName,
+    }));
+    student.plannedMajors = student.plannedMajors.map((plannedMajor) => ({
+      ...plannedMajor,
+      majorName: getProgramName(plannedMajor.majorName) ?? plannedMajor.majorName,
+    }));
+    student.minors = student.minors.map((minor) => ({
+      ...minor,
+      minorName: getProgramName(minor.minorName) ?? minor.minorName,
+    }));
+    student.plannedMinors = student.plannedMinors.map((plannedMinor) => ({
+      ...plannedMinor,
+      minorName: getProgramName(plannedMinor.minorName) ?? plannedMinor.minorName,
+    }));
 
     // Query for the courses corresponding to the student's classes
     const subjectCourseNumPairs = classes.map((sbuClass) => ({
