@@ -12,8 +12,6 @@ export default function DashboardPage() {
     queryFn: () => getStudentDashboard(),
   });
 
-  console.log(data);
-
   const term = data?.term;
   const student = data?.student;
   const academicCalendar = data?.academicCalendar;

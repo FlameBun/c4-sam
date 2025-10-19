@@ -1,6 +1,4 @@
 export default function StudentCourses({ term, classes }) {
-  console.log("cLASSES");
-  console.log(classes);
   return (
     <>
       <div className="flex w-[65%] flex-col">
