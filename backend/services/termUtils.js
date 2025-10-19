@@ -1,16 +1,24 @@
 import { semesterToOrderMap } from "../models/shared/termSchema.js";
 import AcademicCalendarDao from "../dao/academicCalendarDao.js";
+import getCurrentDate from "../routeHandlers/search/getCurrentDate.js";
 
 /**
  * Get the current academic term.
  * @returns {Object} - The current academic term
  */
 export async function getCurrentTerm() {
+  const res = {
+    status: (code, message, data) => ({ code, message, data }),
+  };
+
   // 1. Get the current date
-  const now = new Date();
-  const day = now.getDate();
-  const month = now.getMonth() + 1;
-  const year = now.getFullYear();
+  const currentDateResult = await getCurrentDate(null, res);
+  if (!currentDateResult.success) return generateAssumedTerm(month, year);
+
+  const adjustedDate = currentDateResult.data;
+  const day = adjustedDate.getDate();
+  const month = adjustedDate.getMonth() + 1;
+  const year = adjustedDate.getFullYear();
 
   // 2. Get all academic calendars sorted by their semester end dates
   const searchResult = await AcademicCalendarDao.getSortedAcademicCalendars();
