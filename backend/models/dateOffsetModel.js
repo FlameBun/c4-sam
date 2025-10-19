@@ -26,3 +26,4 @@ const dateOffsetSchema = new Schema(
 );
 
 export const DateOffsetModel = mongoose.model('DateOffset', dateOffsetSchema);
+export default DateOffsetModel;

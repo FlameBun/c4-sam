@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import ShareMessages from '../models/shareMessages.js';
+import DateOffsetModel from '../models/dateOffsetModel.js';
 
 export default class CurrentDateOffsetDao {
   /**
@@ -39,7 +40,7 @@ export default class CurrentDateOffsetDao {
    */
   static async getCurrentDateOffset() {
     try {
-      const offset = await DateOffsetModel.findOne({});
+      const offset = await DateOffsetModel.findOne({}, null, { lean: true });
       if (!offset) {
         return {
           success: true,

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 
 import { ClassDao } from '../../dao/classDao.js';
 import AcademicCalendarDao from '../../dao/academicCalendarDao.js';
+import getCurrentDate from '../search/getCurrentDate.js';
 import Result from '../../models/result.js';
 import ShareMessage from '../../models/shareMessages.js';
 import { str2term } from '../../services/termUtils.js';
@@ -289,7 +290,7 @@ async function isRegistrationOpen(term) {
     } else if (term.semester.startsWith('Summer')) {
         lastTerm.semester = 'Spring';
     } else if (term.semester === 'Fall') {
-        lastTerm.semester = 'Summer';
+        lastTerm.semester = 'Spring';
     }
 
     // 1. Get academic calendar for last term
@@ -298,8 +299,13 @@ async function isRegistrationOpen(term) {
     // 2. If current date is after last term's advanced_registration_begins, registration is open
     if (lastAcademicCalendarResult.success) {
         const lastDates = lastAcademicCalendarResult.data.calendar;
-        const currentDate = new Date();
-        return currentDate >= lastDates.advanced_registration_begins;
+
+        // Get current date
+        const currentDateResult = await getCurrentDate(null, new TempRes());
+        if (!currentDateResult.success) 
+            return false;
+
+        return currentDateResult.data >= lastDates.advanced_registration_begins;
     }
     return true; // If no last term academic calendar found, assume registration is open
 }
@@ -345,4 +351,22 @@ function parseImportClassDate(dateStr) {
     };
     const month = monthMap[monthStr.toUpperCase()];
     return new Date(year, month - 1, day);
+}
+
+class TempRes {
+    constructor() {
+        this.code = 200;
+        this.message = '';
+        this.data = null;
+    }
+
+    status(code) {
+        this.code = code;
+        return this;
+    }
+
+    json(data) {
+        this.data = data;
+        return data;
+    }
 }

@@ -2,17 +2,31 @@ import { semesterToOrderMap } from "../models/shared/termSchema.js";
 import AcademicCalendarDao from "../dao/academicCalendarDao.js";
 import getCurrentDate from "../routeHandlers/search/getCurrentDate.js";
 
+class TempRes {
+    constructor() {
+        this.code = 200;
+        this.message = '';
+        this.data = null;
+    }
+
+    status(code) {
+        this.code = code;
+        return this;
+    }
+
+    json(data) {
+        this.data = data;
+        return data;
+    }
+}
+
 /**
  * Get the current academic term.
  * @returns {Object} - The current academic term
  */
 export async function getCurrentTerm() {
-  const res = {
-    status: (code, message, data) => ({ code, message, data }),
-  };
-
   // 1. Get the current date
-  const currentDateResult = await getCurrentDate(null, res);
+  const currentDateResult = await getCurrentDate(null, new TempRes());
   if (!currentDateResult.success) return generateAssumedTerm(month, year);
 
   const adjustedDate = currentDateResult.data;
