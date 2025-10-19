@@ -6,7 +6,7 @@ export default function SelectFilter({ label, options, value, onChange, placehol
       <p className="text-[12px]">{label}:</p>
       <Select
         options={options}
-        className="w-[145px] text-[12px]"
+        className="w-[140px] text-[12px]"
         placeholder={placeholder}
         value={value}
         onChange={(selectedOption) => onChange(selectedOption)}
@@ -14,17 +14,23 @@ export default function SelectFilter({ label, options, value, onChange, placehol
         styles={{
           control: (base) => ({
             ...base,
-            height: 28,
-            minHeight: 28,
+            height: 26,
+            minHeight: 26,
           }),
           valueContainer: (base) => ({
             ...base,
-            height: "28px",
+            height: "26px",
             padding: "0 6px",
           }),
           indicatorsContainer: (base) => ({
             ...base,
-            height: "28px",
+            height: "26px",
+          }),
+          placeholder: (base) => ({
+            ...base,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            maxWidth: "100%",
           }),
         }}
       ></Select>

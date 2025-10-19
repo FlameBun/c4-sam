@@ -23,7 +23,7 @@ function Navbar({ role }) {
       {
         label: "COURSE CATALOG",
         icon: MdClass,
-        iconClassName: "h-[30px] w-[30px]",
+        iconClassName: "h-[20px] w-[20px]",
         path: "/course-catalog",
         pathPrefix: "/course-catalog",
       },
@@ -37,18 +37,33 @@ function Navbar({ role }) {
       {
         label: "IMPORT DATA",
         icon: TiDocumentAdd,
-        iconClassName: "h-[22px] w-[22px]",
+        iconClassName: "h-[18px] w-[18px]",
         path: "/import/user-data",
         pathPrefix: "/import",
       },
     ],
     student: [
-      { label: "DASHBOARD", icon: DashboardIcon, path: "/dashboard" },
-      { label: "ENROLLMENT", icon: EnrollmentIcon, path: "/enrollment" },
-      { label: "SCHEDULE PLANNING", icon: SchedulePlanningIcon, path: "/schedule-planner" },
-      { label: "DEGREE REQUIREMENTS", icon: DegreeRequirementsIcon, path: "/degree-requirements" },
+      { label: "DASHBOARD", icon: DashboardIcon, path: "/dashboard", pathPrefix: "/dashboard" },
+      { label: "ENROLLMENT", icon: EnrollmentIcon, path: "/enrollment", pathPrefix: "/enrollment" },
+      {
+        label: "SCHEDULE PLANNING",
+        icon: SchedulePlanningIcon,
+        path: "/schedule-planner",
+        pathPrefix: "/schedule-planner",
+      },
+      {
+        label: "DEGREE REQUIREMENTS",
+        icon: DegreeRequirementsIcon,
+        path: "/degree-requirements",
+        pathPrefix: "/degree-requirements",
+      },
       { label: "DECLARE MAJOR/MINOR", icon: DeclareMajorMinorIcon, path: "/declare-program" },
-      { label: "ACADEMIC HISTORY", icon: AcademicHistoryIcon, path: "/academic-history" },
+      {
+        label: "ACADEMIC HISTORY",
+        icon: AcademicHistoryIcon,
+        path: "/academic-history",
+        pathPrefix: "/academic-history",
+      },
     ],
   };
 

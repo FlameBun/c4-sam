@@ -30,6 +30,13 @@ export default function UserSearchSection({
     onPageChange(value);
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSearch();
+    }
+  };
+
   const { data, isFetching } = useQuery({
     queryKey: ["userSearch", role, JSON.stringify(activeFilters), page],
     queryFn: () => {
@@ -81,7 +88,7 @@ export default function UserSearchSection({
   return (
     <>
       <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
-      <div className="mb-5 flex space-x-3">
+      <div className="mb-5 flex space-x-3" onKeyDown={handleKeyDown}>
         {filterConfigs.map((filterConfig) =>
           filterConfig.type === "select" ? (
             <SelectFilter
@@ -103,10 +110,10 @@ export default function UserSearchSection({
         )}
 
         <button
-          className="ml-1 flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full border"
+          className="flex h-[26px] w-[26px] cursor-pointer items-center justify-center self-end"
           onClick={handleSearch}
         >
-          <CiSearch />
+          <CiSearch className="h-[20px] w-[20px]" />
         </button>
       </div>
 

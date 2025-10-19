@@ -9,7 +9,7 @@ export default function NavItem({ pathPrefix, path, section, icon: Icon, iconCla
       className={`mb-2.5 w-[205px] ${location.pathname.startsWith(pathPrefix) && "bg-white text-[#6b000d] outline"}`}
     >
       <div
-        className="flex h-[53px] w-[130px] cursor-pointer items-center space-x-4 pl-6"
+        className="flex h-[53px] w-[170px] cursor-pointer items-center space-x-4 pl-6"
         onClick={() => navigate(path)}
       >
         {Icon && (

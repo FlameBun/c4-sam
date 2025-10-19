@@ -86,13 +86,13 @@ export default function ClassSearchPage() {
                   styles={{
                     control: (base) => ({
                       ...base,
-                      minHeight: "28px", // sets a consistent height
-                      height: "28px", // fixes height
+                      minHeight: "26px", // sets a consistent height
+                      height: "26px", // fixes height
                       overflow: "hidden", // hides vertical overflow
                     }),
                     valueContainer: (base) => ({
                       ...base,
-                      height: "28px",
+                      height: "26px",
                       padding: "0 6px",
                       display: "flex",
                       flexWrap: "nowrap",
@@ -108,7 +108,7 @@ export default function ClassSearchPage() {
                     }),
                     indicatorsContainer: (base) => ({
                       ...base,
-                      height: "28px",
+                      height: "26px",
                     }),
                   }}
                 />
@@ -118,7 +118,7 @@ export default function ClassSearchPage() {
                 <p className="text-xs">{filterConfig.label}:</p>
                 <input
                   type="text"
-                  className="h-[28px] w-[120px] rounded-md border p-1 text-[12px]"
+                  className="h-[26px] w-[110px] rounded-md border p-1.5 text-[12px]"
                   value={filters[filterConfig.name]}
                   onChange={(e) => handleFilterValueChange(filterConfig.name, e.target.value)}
                 />
@@ -126,10 +126,10 @@ export default function ClassSearchPage() {
             ),
           )}
           <button
-            className="ml-4 flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full border"
+            className="flex h-[26px] w-[26px] cursor-pointer items-center justify-center self-end"
             onClick={handleSearch}
           >
-            <CiSearch />
+            <CiSearch className="h-[20px] w-[20px]" />
           </button>
         </div>
       </div>

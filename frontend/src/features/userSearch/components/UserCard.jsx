@@ -2,7 +2,7 @@ export default function UserCard({ user, role }) {
   return (
     <div>
       <div className="mt-2 rounded-lg border p-4">
-        <div className="mb-3 flex justify-between">
+        <div className="flex justify-between">
           <div className="flex items-center">
             <div className="flex h-[50px] w-[50px] items-center justify-center rounded-full bg-[#6b000d] text-white">
               {`${user.name.first[0]}${user.name.last[0]}`}
@@ -14,13 +14,15 @@ export default function UserCard({ user, role }) {
             </div>
           </div>
 
-          <button className="ml-5 h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
-            View Profile
-          </button>
+          {role === "students" && (
+            <button className="ml-5 h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
+              View Profile
+            </button>
+          )}
         </div>
 
         {role === "students" && (
-          <div className="ml-[66px] flex gap-x-12">
+          <div className="mt-3 ml-[66px] flex gap-x-12">
             {user.collegeAcronym && (
               <div>
                 <p className="text-[12px] text-[#4b4b4b]">COLLEGE</p>
