@@ -6,11 +6,14 @@ import { importDegreeRequirements } from "../routeHandlers/import/importDegreeRe
 import { importClassSchedule } from "../routeHandlers/import/importClassSchedule.js";
 import { importAdmissionRequirements } from "../routeHandlers/import/importAdmissionRequirements.js";
 import { importAcademicCalendar } from "../routeHandlers/import/importAcademicCalendar.js";
+import { authorize } from "../middleware/authorize.js";
 
 const importRouter = express.Router();
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
+
+importRouter.use(authorize(["registrar"]));
 
 importRouter.post("/user-data", upload.single("file"), importUsers);
 importRouter.post("/course-catalog", scrapeCourseCatalog);

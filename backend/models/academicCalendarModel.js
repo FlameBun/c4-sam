@@ -25,6 +25,8 @@ const academicCalendarSchema = new Schema({
   },
 });
 
+academicCalendarSchema.index({ "term.year": 1, "term.semester": 1 }, { unique: true });
+
 const AcademicCalendar = mongoose.model("AcademicCalendar", academicCalendarSchema);
 
 export default AcademicCalendar;

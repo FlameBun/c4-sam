@@ -63,3 +63,25 @@ export function str2term(termStr) {
     year,
   };
 }
+
+/**
+ * Returns the numeric representation of a term by applying a short formula.
+ *
+ * Each academic year has 4 semesters (Spring = 1, SummerI = 2, SummerII = 3, Fall = 4).
+ * If you multiply the year by 4 and add the semester offset, you get a strictly increasing index.
+ *
+ * For example, Fall 2025 is 8103, Spring 2026 is 8104, SummerI 2026 is 8105, etc.
+ *
+ * This function can be especially useful for cases where SAM needs to find information from the
+ * nearest term for which a course catalog is available.
+ *
+ * @param {{
+ *    semester: String;
+ *    semesterOrder: Number;
+ *    year: Number;
+ * }} term
+ * @returns {Number}
+ */
+export function getTermValue(term) {
+  return term.year * 4 + (term.semesterOrder - 1);
+}

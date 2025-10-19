@@ -2,11 +2,10 @@ import { Schema } from "mongoose";
 
 // Order of semesters in a year
 export const semesterToOrderMap = {
-  Winter: 1,
-  Spring: 2,
-  SummerI: 3,
-  SummerII: 4,
-  Fall: 5,
+  Spring: 1,
+  SummerI: 2,
+  SummerII: 3,
+  Fall: 4,
 };
 
 export const termSchema = new Schema(
@@ -18,7 +17,7 @@ export const termSchema = new Schema(
     },
     semesterOrder: {
       type: Number,
-      enum: [1, 2, 3, 4, 5],
+      enum: [1, 2, 3, 4],
       required: true,
     },
     year: {
