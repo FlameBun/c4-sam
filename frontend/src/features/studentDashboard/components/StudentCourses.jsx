@@ -1,4 +1,6 @@
-export default function StudentCourses() {
+export default function StudentCourses({ term, classes }) {
+  console.log("cLASSES");
+  console.log(classes);
   return (
     <>
       <div className="flex w-[65%] flex-col">
@@ -7,10 +9,12 @@ export default function StudentCourses() {
         </div>
 
         <div className="mt-2 rounded-full bg-[#6B000D]">
-          <p className="pl-2 text-[12px] text-white">SEMESTER: Fall 2025</p>
+          <p className="pl-2 text-[12px] text-white">
+            SEMESTER: {term.semester} {term.year}
+          </p>
         </div>
 
-        <div className="mt-4 grid grid-cols-[0.8fr_2.5fr_2fr_2fr_1fr] gap-3 border-b pr-6 pl-3 text-xs">
+        <div className="mt-4 grid grid-cols-[0.8fr_2.75fr_1.8fr_1.75fr_1fr] gap-3 border-b pr-6 pl-3 text-xs">
           <div className="text-center">CLASS</div>
           <div className="text-center">TITLE</div>
           <div className="text-center">INSTRUCTOR</div>
@@ -18,73 +22,32 @@ export default function StudentCourses() {
           <div className="text-center">LOCATION</div>
         </div>
 
-        {/* sample */}
-        <div className="">
-          <div className="mt-3 grid grid-cols-[0.8fr_2.5fr_2fr_2fr_1fr] items-center gap-3 rounded-[10px] border py-3 pr-5 pl-3 text-[13.5px]">
-            <div className="text-center">CSE 220</div>
-            <div className="text-center">Programming Abstractions</div>
-            <div className="text-center">Ritwik Banerjee</div>
-            <div className="text-center leading-4">
-              <p>MoWe</p>
-              <p>11:00AM - 12:20PM</p>
+        <div className="overflow-y-auto">
+          {classes.map((cls) => (
+            <div
+              key={cls._id}
+              className="mt-3 grid grid-cols-[0.8fr_2.75fr_1.8fr_1.75fr_1fr] items-center gap-3 rounded-[10px] border py-3 pr-6 pl-3 text-[13.5px]"
+            >
+              <div className="text-center">
+                {cls.course.subject} {cls.course.courseNum}
+              </div>
+              <div className="text-center leading-4">{cls.course.title}</div>
+              <div className="text-center leading-4">
+                {cls.instructors.map((instructor, index) => (
+                  <p key={index}>{instructor}</p>
+                ))}
+              </div>
+              <div className="text-center leading-4">
+                <p>{cls.days}</p>
+                <p>
+                  {cls.startTime} - {cls.endTime}
+                </p>
+              </div>
+              <div className="text-center leading-4">
+                {cls.location.building} {cls.location.room}
+              </div>
             </div>
-            <div className="text-center leading-4">ENGINEERING 145</div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-[0.8fr_2.5fr_2fr_2fr_1fr] items-center gap-3 rounded-[10px] border py-3 pr-5 pl-3 text-[13.5px]">
-            <div className="text-center">CSE 220</div>
-            <div className="text-center">Programming Abstractions</div>
-            <div className="text-center">Ritwik Banerjee</div>
-            <div className="text-center leading-4">
-              <p>MoWe</p>
-              <p>11:00AM - 12:20PM</p>
-            </div>
-            <div className="text-center leading-4">ENGINEERING 145</div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-[0.8fr_2.5fr_2fr_2fr_1fr] items-center gap-3 rounded-[10px] border py-3 pr-5 pl-3 text-[13.5px]">
-            <div className="text-center">CSE 220</div>
-            <div className="text-center">Programming Abstractions</div>
-            <div className="text-center">Ritwik Banerjee</div>
-            <div className="text-center leading-4">
-              <p>MoWe</p>
-              <p>11:00AM - 12:20PM</p>
-            </div>
-            <div className="text-center leading-4">ENGINEERING 145</div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-[0.8fr_2.5fr_2fr_2fr_1fr] items-center gap-3 rounded-[10px] border py-3 pr-5 pl-3 text-[13.5px]">
-            <div className="text-center">CSE 220</div>
-            <div className="text-center">Programming Abstractions</div>
-            <div className="text-center">Ritwik Banerjee</div>
-            <div className="text-center leading-4">
-              <p>MoWe</p>
-              <p>11:00AM - 12:20PM</p>
-            </div>
-            <div className="text-center leading-4">ENGINEERING 145</div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-[0.8fr_2.5fr_2fr_2fr_1fr] items-center gap-3 rounded-[10px] border py-3 pr-5 pl-3 text-[13.5px]">
-            <div className="text-center">CSE 220</div>
-            <div className="text-center">Programming Abstractions</div>
-            <div className="text-center">Ritwik Banerjee</div>
-            <div className="text-center leading-4">
-              <p>MoWe</p>
-              <p>11:00AM - 12:20PM</p>
-            </div>
-            <div className="text-center leading-4">ENGINEERING 145</div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-[0.8fr_2.5fr_2fr_2fr_1fr] items-center gap-3 rounded-[10px] border py-3 pr-5 pl-3 text-[13.5px]">
-            <div className="text-center">CSE 220</div>
-            <div className="text-center">Programming Abstractions</div>
-            <div className="text-center">Ritwik Banerjee</div>
-            <div className="text-center leading-4">
-              <p>MoWe</p>
-              <p>11:00AM - 12:20PM</p>
-            </div>
-            <div className="text-center leading-4">ENGINEERING 145</div>
-          </div>
+          ))}
         </div>
       </div>
     </>
