@@ -384,7 +384,6 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
       // Confirm class schedule inconsistencies after successful Student import
       classScheduleWarningLogs.push(...newClassScheduleWarningLogs);
     } catch (error) {
-      logger.error(error);
       await session.abortTransaction();
       handleCreateError(error, importUserWarningLogs, { first_name, last_name, SBU_ID, email });
       errorFlag = 1;
