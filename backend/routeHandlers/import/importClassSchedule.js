@@ -196,7 +196,7 @@ function transformedImportClasses(classes, term, subjects) {
             }
         ]
     */
-    const DEFAULT_ROOM_CAPACITY = 25;
+    const DEFAULT_ROOM_CAPACITY = 20;
     const subjectsSet = new Set(subjects);
     const transformedClasses = [];
     for (const cls of classes) {
@@ -204,9 +204,11 @@ function transformedImportClasses(classes, term, subjects) {
             for (let i = 0; i < cls.sections.length; i++) {
                 const section = cls.sections[i];
                 let capacity = DEFAULT_ROOM_CAPACITY;
-                const roomInfo = rooms.find(r => r.building === section.building && r.room === section.room);
-                if (roomInfo) 
-                    capacity = roomInfo.capacity;
+                if (section.building && section.room && !isNaN(Number.parseInt(section.room, 10))) {
+                    const roomInfo = rooms.find(r => r.building === section.building && r.room === Number.parseInt(section.room, 10));
+                    if (roomInfo) 
+                        capacity = roomInfo.capacity;
+                }
 
                 const transformedClass = classWrapper(section, term, cls.dept, Number.parseInt(cls.number, 10), capacity);
             
