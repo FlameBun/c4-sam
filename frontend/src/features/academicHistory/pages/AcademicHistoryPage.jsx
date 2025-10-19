@@ -1,4 +1,14 @@
+import { useQuery } from "@tanstack/react-query";
+import { getStudentAcademicHistory } from "../api/getStudentAcademicHistory";
+
 export default function AcademicHistoryPage() {
+  const { data } = useQuery({
+    queryKey: ["student-academic-history"],
+    queryFn: () => getStudentAcademicHistory(),
+  });
+
+  console.log(data);
+
   return (
     <>
       <div className="mr-8 ml-15 w-full overflow-y-auto [&::-webkit-scrollbar]:hidden">

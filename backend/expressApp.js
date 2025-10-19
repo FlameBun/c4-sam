@@ -12,6 +12,7 @@ import Result from "./models/result.js";
 import ShareMessages from "./models/shareMessages.js";
 import courseCatalogRouter from "./routers/courseRouter.js";
 import dashboardRouter from "./routers/dashboardRouter.js";
+import academicHistoryRouter from "./routers/academicHistoryRouter.js";
 import { authenticate } from "./middleware/authenticate.js";
 
 export const app = express();
@@ -46,6 +47,7 @@ app.use("/api/search", searchRouter);
 app.use("/api/edit", editRouter);
 app.use("/api/courses", courseCatalogRouter);
 app.use("/api/dashboard", dashboardRouter);
+app.use("/api/academic-history", academicHistoryRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes
