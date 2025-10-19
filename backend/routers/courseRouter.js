@@ -1,5 +1,6 @@
 import express from "express";
 import Course from "../models/courseModel.js";
+import { subjectToProgramNameMap } from "../memoryStore/subjectToProgramNameMap.js";
 
 const router = express.Router();
 
@@ -8,7 +9,7 @@ router.get("/prefixes", async (req, res) => {
   try {
     const prefixes = await Course.distinct("subject");
     const sortedPrefixes = prefixes.sort();
-    
+
     res.status(200).json({
       success: true,
       data: sortedPrefixes,
@@ -27,85 +28,10 @@ router.get("/prefixes", async (req, res) => {
 router.get("/types", async (req, res) => {
   try {
     const subjects = await Course.distinct("subject");
-    
+
     // Comprehensive subject name mapping
-    const subjectNameMap = {
-      ACC: "Accounting",
-      AFS: "Africana Studies",
-      AMS: "American Studies",
-      ANP: "Anthropology",
-      AAS: "Asian & Asian American Studies",
-      AIM: "Advancement on Individual Merit",
-      ANS: "Anatomical Sciences",
-      AMS: "Applied Mathematics and Statistics",
-      ARB: "Arabic",
-      ARH: "Art History",
-      ARK: "Art, Studio",
-      AST: "Astronomy",
-      ATM: "Atmospheric and Oceanic Studies",
-      BIO: "Biology",
-      BME: "Biomedical Engineering",
-      BUS: "Business Management",
-      CHE: "Chemistry",
-      CME: "Chemical and Molecular Engineering",
-      CCS: "Cinema and Cultural Studies",
-      CHI: "Chinese Language",
-      CIV: "Civil Engineering",
-      CLS: "Classics",
-      CLT: "Comparative Literature",
-      COM: "Communication",
-      CSE: "Computer Science",
-      CWL: "Creative Writing and Literature",
-      DAN: "Dance",
-      DAR: "Digital Arts",
-      ECO: "Economics",
-      EEE: "Electrical Engineering",
-      ENG: "English",
-      ENV: "Environmental Science",
-      EST: "Environmental Studies",
-      EUR: "European Studies",
-      FRN: "French",
-      GEO: "Geosciences",
-      GER: "Germanic Languages and Literature",
-      GLI: "Globalization Studies",
-      GRK: "Greek",
-      HBR: "Hebrew",
-      HIN: "Hindi",
-      HIS: "History",
-      HON: "Honors College",
-      HUE: "Human Evolutionary Biology",
-      ISE: "Information Systems",
-      ITA: "Italian",
-      JPN: "Japanese Language",
-      JRN: "Journalism",
-      JDS: "Judaic Studies",
-      KOR: "Korean",
-      LAT: "Latin",
-      LDS: "Leadership Development",
-      LIN: "Linguistics",
-      MAR: "Marine Sciences",
-      MAT: "Mathematics",
-      MEC: "Mechanical Engineering",
-      MED: "Medieval Studies",
-      MUS: "Music",
-      PHI: "Philosophy",
-      PHY: "Physics",
-      POL: "Political Science",
-      POR: "Portuguese",
-      PSY: "Psychology",
-      RLS: "Religious Studies",
-      RUS: "Russian Language and Literature",
-      SOC: "Sociology",
-      SPN: "Spanish",
-      SUS: "Sustainability Studies",
-      SWA: "Swahili",
-      THE: "Theatre Arts",
-      TRK: "Turkish",
-      WRT: "Writing",
-      WSE: "Women in Science & Engineering",
-      WST: "Women's Studies",
-    };
-    
+    const subjectNameMap = subjectToProgramNameMap;
+
     // Create array of subject types with full names - only include subjects with mappings
     const subjectTypes = subjects
       .filter((subject) => subjectNameMap[subject]) // Only include subjects that have a name mapping
@@ -113,14 +39,14 @@ router.get("/types", async (req, res) => {
         code: subject,
         name: subjectNameMap[subject],
       }));
-    
+
     // Remove duplicates based on name and sort by name
     const uniqueSubjectTypes = Array.from(
       new Map(subjectTypes.map((item) => [item.name, item])).values()
     );
-    
+
     uniqueSubjectTypes.sort((a, b) => a.name.localeCompare(b.name));
-    
+
     res.status(200).json({
       success: true,
       data: uniqueSubjectTypes,
@@ -139,16 +65,16 @@ router.get("/types", async (req, res) => {
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    
+
     const course = await Course.findById(id).lean();
-    
+
     if (!course) {
       return res.status(404).json({
         success: false,
         message: "Course not found",
       });
     }
-    
+
     // Format the course data for frontend
     const formattedCourse = {
       id: course._id,
@@ -168,7 +94,7 @@ router.get("/:id", async (req, res) => {
       advisoryPrerequisites: course.advisoryPrerequisites,
       sbcsSatisfied: course.sbcsSatisfied,
     };
-    
+
     res.status(200).json({
       success: true,
       data: formattedCourse,
@@ -223,17 +149,11 @@ router.get("/", async (req, res) => {
       if (wholeWord === "true" || wholeWord === true) {
         // Exact word match
         const regex = new RegExp(`\\b${keyword}\\b`, "i");
-        filter.$or = [
-          { title: regex },
-          { description: regex },
-        ];
+        filter.$or = [{ title: regex }, { description: regex }];
       } else {
         // Partial match
         const regex = new RegExp(keyword, "i");
-        filter.$or = [
-          { title: regex },
-          { description: regex },
-        ];
+        filter.$or = [{ title: regex }, { description: regex }];
       }
     }
 
@@ -286,4 +206,3 @@ router.get("/", async (req, res) => {
 });
 
 export default router;
-
