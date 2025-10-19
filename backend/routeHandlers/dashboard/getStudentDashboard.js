@@ -141,7 +141,7 @@ export async function getStudentDashboard(req, res) {
     Result.success(res, StatusCodes.OK, "Success", {
       term: currentTerm,
       student,
-      academicCalendar: academicCalendar.calendar,
+      academicCalendar: academicCalendar?.calendar ?? null,
       auditLog: student.auditLogEntries,
       classes,
     });
