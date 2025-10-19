@@ -6,6 +6,7 @@ import Result from "../../models/result.js";
 import { Student } from "../../models/userModel.js";
 import { getTermValue } from "../../services/termUtils.js";
 import { logger } from "../../config/logger.js";
+import { Types } from "mongoose";
 
 export async function getStudentDashboard(req, res) {
   try {
@@ -15,12 +16,9 @@ export async function getStudentDashboard(req, res) {
     // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
     const currentTerm = { semester: "Fall", year: 2025 };
 
-    // Array of Mongoose Query objects
-    const queryPromises = [];
-
     // (TP: ChatGPT) Query for student info and unknown classes for the current term
     const studentDataQuery = Student.aggregate([
-      { $match: { _id: authUser._id } },
+      { $match: { _id: new Types.ObjectId(authUser._id) } },
       {
         $project: {
           _id: 0,
@@ -137,16 +135,8 @@ export async function getStudentDashboard(req, res) {
         }
       });
 
-      sbuClass.courseTitle = nearestCourse.title;
+      sbuClass.course.title = nearestCourse.title;
     }
-
-    console.log({
-      term: currentTerm,
-      student,
-      academicCalendar: academicCalendar.calendar,
-      auditLog: student.auditLogEntries,
-      classes,
-    });
 
     Result.success(res, StatusCodes.OK, "Success", {
       term: currentTerm,
