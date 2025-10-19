@@ -217,7 +217,7 @@ export class ClassDao {
         ];
 
         try {
-            const classesGrouped = await ClassModel.aggregate(groupsPipeline).exec();
+            const classesGrouped = await ClassModel.aggregate(groupsPipeline, { session }).exec();
             return {
                 success: true,
                 code: 200,
@@ -318,7 +318,7 @@ export class ClassDao {
                         enrolledCapacity: newCapacity,
                         waitlistCapacity: Math.floor(newCapacity / 5)
                     },
-                    { new: false }
+                    { new: false, session }
                 ).lean().exec();
 
                 if (!result) {

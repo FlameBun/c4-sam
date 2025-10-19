@@ -52,7 +52,7 @@ export default class AcademicCalendarDao {
                 await AcademicCalendar.deleteMany({
                     'term.semester': term.semester,
                     'term.year': term.year
-                }).exec();
+                }, { session }).exec();
             });
             logger.info(`Deleted academic calendar for ${term.semester} ${term.year}`);
             return {
