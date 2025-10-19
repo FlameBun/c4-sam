@@ -1,4 +1,4 @@
-import api from "../../../../api/axios";
+import api from "../../../api/axios";
 import qs from "qs";
 
 export async function getClasses(filters, term, page) {

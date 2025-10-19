@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CiSearch } from "react-icons/ci";
 import Select from "react-select";
-import { sbcs } from "./utils/sbcs";
-import { days } from "./utils/days";
-import { getClasses } from "./api/getClasses";
+import { sbcs } from "../utils/sbcs";
+import { days } from "../utils/days";
+import { getClasses } from "../api/getClasses";
 
 export default function ClassSearchPage() {
   const filterConfigs = [
