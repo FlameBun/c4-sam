@@ -30,6 +30,16 @@ export default function ImportPage() {
   const [termError, setTermError] = useState("");
   const [noFileError, setNoFileError] = useState("");
 
+  // Errors if user data or degree/admission requirements import partially goes wrong
+  const [userImportErrors, setUserImportErrors] = useState({
+    importUserWarningLogs: [],
+    classScheduleWarningLogs: [],
+  });
+  const [degreeReqErrors, setDegreeReqErrors] = useState({
+    degreeReqImportErrorLogs: [],
+    admissionReqImportErrorLogs: [],
+  });
+
   // mutations
   const scrapeCourseCatalogMutation = useMutation({
     mutationFn: scrapeCourseCatalog,
@@ -46,6 +56,7 @@ export default function ImportPage() {
     onSuccess: (data) => {
       console.log("Upload successful:", data);
       handleTabDataChange({ file: null });
+      setUserImportErrors(data.data);
     },
     onError: (error) => {
       console.error("Upload error:", error);
@@ -68,6 +79,7 @@ export default function ImportPage() {
     onSuccess: (data) => {
       console.log("Upload successful:", data);
       handleTabDataChange({ file: null });
+      setDegreeReqErrors(data.data);
     },
     onError: (error) => {
       console.error("Upload error:", error);
@@ -183,7 +195,6 @@ export default function ImportPage() {
               onChange={(subjects) => handleTabDataChange({ subjects })}
             />
           )}
-
           {activeTab === "COURSE CATALOG" ? (
             <>
               <TermDropdown
@@ -223,7 +234,6 @@ export default function ImportPage() {
               )}
             </>
           )}
-
           <button
             className="mt-4 flex w-[125px] cursor-pointer items-center justify-center space-x-2 rounded-md bg-[#6b000d] py-1"
             onClick={handleImport}
@@ -232,6 +242,64 @@ export default function ImportPage() {
             <ImportIcon />
             <h3 className="text-[13.5px] text-white">IMPORT</h3>
           </button>
+          {activeTabRoute === "user-data" && userImportErrors.importUserWarningLogs.length > 0 && (
+            <>
+              <div className="mt-4 text-xl font-extrabold text-red-500">
+                User Import Errors (Duplicate sbuId or email)
+              </div>
+              {userImportErrors.importUserWarningLogs.map((error, i) => (
+                <div className="mt-4 text-lg text-red-500">
+                  {i + 1}. [Error: {error.type}]: ({error?.name?.first} {error?.name?.last},{" "}
+                  {error.sbuId}, {error.email})
+                </div>
+              ))}
+            </>
+          )}
+          {activeTabRoute === "user-data" &&
+            userImportErrors.classScheduleWarningLogs.length > 0 && (
+              <>
+                <div className="mt-4 text-xl font-extrabold text-red-500">
+                  Class Schedule Inconsistencies (Match not found in SAM)
+                </div>
+                {userImportErrors.classScheduleWarningLogs.map((error, i) => (
+                  <div className="mt-4 text-lg text-red-500">
+                    {i + 1}. {error}
+                  </div>
+                ))}
+              </>
+            )}
+          {activeTabRoute === "degree-requirements" &&
+            degreeReqErrors.degreeReqImportErrorLogs.length > 0 && (
+              <>
+                <div className="mt-4 text-xl font-extrabold text-red-500">
+                  Degree Requirement Import Failures (Version already exists)
+                </div>
+                {degreeReqErrors.degreeReqImportErrorLogs.map((error, i) => (
+                  <div className="mt-4 text-lg text-red-500">
+                    {i + 1}. [Error: {error.errorType}]{"  "}
+                    {error.programType === "major"
+                      ? `Major: ${error.major} (${error.degree}), ${error.version.semester} ${error.version.year}`
+                      : `Minor: ${error.minor}, ${error.version.semester} ${error.version.year}`}
+                  </div>
+                ))}
+              </>
+            )}
+          {activeTabRoute === "degree-requirements" &&
+            degreeReqErrors.admissionReqImportErrorLogs.length > 0 && (
+              <>
+                <div className="mt-4 text-xl font-extrabold text-red-500">
+                  Admission Requirement Import Failures (Version already exists)
+                </div>
+                {degreeReqErrors.admissionReqImportErrorLogs.map((error, i) => (
+                  <div className="mt-4 text-lg text-red-500">
+                    {i + 1}. [Error: {error.errorType}]{"  "}
+                    {error.programType === "major"
+                      ? `Major: ${error.major} (${error.degree}), ${error.version.semester} ${error.version.year}`
+                      : `Minor: ${error.minor}, ${error.version.semester} ${error.version.year}`}
+                  </div>
+                ))}
+              </>
+            )}
         </div>
 
         <ImportHistory />

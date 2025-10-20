@@ -1258,7 +1258,7 @@ majorDegreeRequirements:
 # Degree requirements for each minor, identified by a three letter code
 minorDegreeRequirements:
   - minor: CSE
-    version: { semester: Fall, year: 2025 }
+    version: { semester: Fall, year: 2024 }
     restricted: true
     minCredits: null
     associatedCollege: CEAS
