@@ -907,3 +907,250 @@ degree_requirements:
             course_num: 459
           - subject: POL
             course_num: 496
+  PSY:
+    name: Psychology
+    type: "major"
+    degree: BA
+    version: { semester: Fall, year: 2025 }
+    restricted: false
+    min_credits: null
+    minor_required: false
+    minor_college: null
+    requirements:
+      - name: Introduction to Psychology
+        type: "course_set"
+        num_courses_required: all
+        courses:
+          - subject: PSY
+            course_num: 103
+      - name: Statistics Course
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: PSY
+            course_num: 201
+          - subject: AMS
+            course_num: 102
+          - subject: AMS
+            course_num: 110
+          - subject: AMS
+            course_num: 310
+          - subject: BUS
+            course_num: 215
+          - subject: ECO
+            course_num: 320
+          - subject: POL
+            course_num: 201
+          - subject: SOC
+            course_num: 202
+      - name: Research and Writing in Psychology
+        type: "course_set"
+        num_courses_required: all
+        courses:
+          - subject: PSY
+            course_num: 310
+      - name: Survey Courses in Psychology (Group A)
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: PSY
+            course_num: 220
+          - subject: PSY
+            course_num: 230
+          - subject: PSY
+            course_num: 240
+      - name: Survey Courses in Psychology (Group B)
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: PSY
+            course_num: 250
+          - subject: PSY
+            course_num: 260
+      - name: Survey Courses in Psychology (Group A/B)
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: PSY
+            course_num: 220
+          - subject: PSY
+            course_num: 230
+          - subject: PSY
+            course_num: 240
+          - subject: PSY
+            course_num: 250
+          - subject: PSY
+            course_num: 260
+      - name: One PSY Course
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: PSY
+            course_num_range: [200, 499]
+        excluded_courses:
+          - subject: PSY
+            course_num: 201
+          - subject: PSY
+            course_num: 273
+          - subject: PSY
+            course_num: 283
+          - subject: PSY
+            course_num: 300
+          - subject: PSY
+            course_num: 310
+          - subject: PSY
+            course_num: 399
+          - subject: PSY
+            course_num: 447
+          - subject: PSY
+            course_num: 475
+          - subject: PSY
+            course_num: 476
+          - subject: PSY
+            course_num: 487
+          - subject: PSY
+            course_num: 488
+          - subject: PSY
+            course_num: 495
+          - subject: PSY
+            course_num: 496
+      - name: Four PSY Courses
+        type: "course_set"
+        num_courses_required: 4
+        courses:
+          - subject: PSY
+            course_num_range: [301, 383]
+        excluded_courses:
+          - subject: PSY
+            course_num: 310
+      - name: Upper-Division Writing Requirement
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: PSY
+            course_num: 310
+      - name: Mathematics
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: MAT
+            course_num: 118
+          - subject: MAT
+            course_num: 119
+          - subject: MAT
+            course_num: 122
+          - subject: MAT
+            course_num: 123
+          - subject: MAT
+            course_num: 125
+          - subject: MAT
+            course_num: 126
+          - subject: MAT
+            course_num: 130
+          - subject: MAT
+            course_num: 131
+          - subject: MAT
+            course_num: 132
+      - name: Biology
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: BIO
+            course_num_range: [100, 499]
+          - subject: HAN
+            course_num: 200
+          - subject: HAN
+            course_num: 202
+      - name: Philosophy
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: PHI
+            course_num_range: [100, 499]
+      - name: Social Science
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: ANT
+            course_num_range: [100, 499]
+          - subject: HIS
+            course_num_range: [100, 499]
+          - subject: POL
+            course_num_range: [100, 499]
+          - subject: SOC
+            course_num_range: [100, 499]
+        course_exceptions:
+          - subject: SOC
+            course_num: 201
+          - subject: SOC
+            course_num: 202
+          - subject: POL
+            course_num: 201
+      - name: Concentration (2 Upper-Division Courses)
+        type: "course_set_collection"
+        num_courses_required: 2
+        courses:
+          - subject: AFS
+            course_num_range: [300, 499]
+          - subject: ANT
+            course_num_range: [300, 499]
+          - subject: AMS
+            course_num_range: [300, 499]
+          - subject: BIO
+            course_num_range: [300, 499]
+          - subject: CSE
+            course_num_range: [300, 499]
+          - subject: ECO
+            course_num_range: [300, 499]
+          - subject: HIS
+            course_num_range: [300, 499]
+          - subject: LIN
+            course_num_range: [300, 499]
+          - subject: MKT
+            course_num_range: [300, 499]
+          - subject: MAT
+            course_num_range: [300, 499]
+          - subject: PHI
+            course_num_range: [300, 499]
+          - subject: POL
+            course_num_range: [300, 499]
+          - subject: SOC
+            course_num_range: [300, 499]
+          - subject: WST
+            course_num_range: [300, 499]
+          - subject: WRT
+            course_num_range: [300, 499]
+      - name: Concentration (2 Upper-Division Courses)
+        type: "course_set_collection"
+        num_courses_required: 2
+        courses:
+          - subject: AFS
+            course_num_range: [100, 499]
+          - subject: ANT
+            course_num_range: [100, 499]
+          - subject: AMS
+            course_num_range: [100, 499]
+          - subject: BIO
+            course_num_range: [100, 499]
+          - subject: CSE
+            course_num_range: [100, 499]
+          - subject: ECO
+            course_num_range: [100, 499]
+          - subject: HIS
+            course_num_range: [100, 499]
+          - subject: LIN
+            course_num_range: [100, 499]
+          - subject: MKT
+            course_num_range: [100, 499]
+          - subject: MAT
+            course_num_range: [100, 499]
+          - subject: PHI
+            course_num_range: [100, 499]
+          - subject: POL
+            course_num_range: [100, 499]
+          - subject: SOC
+            course_num_range: [100, 499]
+          - subject: WST
+            course_num_range: [100, 499]
+          - subject: WRT
+            course_num_range: [100, 499]
