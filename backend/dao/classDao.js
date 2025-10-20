@@ -108,6 +108,8 @@ export class ClassDao {
    * @returns {Promise<Object>} The search results, including the classes and total count.
    */
   static async searchClasses(filters, page = 1, pageSize = 10) {
+    const session = await mongoose.startSession();
+
     const skip = (page - 1) * pageSize;
 
     // Pipeline to produce paged grouped course objects with nested labs under each lecture section
