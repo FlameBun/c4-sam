@@ -1,9 +1,8 @@
-# Degree requirements for each major/minor, identified by a three letter code
-degree_requirements:
+# Degree requirements for each major, identified by a three letter code
+major_degree_requirements:
   CSE:
     name: Computer Science
-    type: "major"
-    degree: BS # null if type is "minor"; degrees are not applicable to minors
+    degree: BS
     version: { semester: Fall, year: 2025 }
     restricted: true
 
@@ -277,7 +276,6 @@ degree_requirements:
 
   AMS:
     name: Applied Mathematics and Statistics
-    type: "major"
     degree: BS
     version: { semester: Fall, year: 2025 }
     restricted: true
@@ -407,7 +405,6 @@ degree_requirements:
 
   BIO:
     name: Biology
-    type: "major"
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -648,7 +645,6 @@ degree_requirements:
             course_num: 489
   POL:
     name: Political Science
-    type: "major"
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -856,27 +852,27 @@ degree_requirements:
           - subject: AAS
             course_num_range: [300, 499]
           - subject: AFS
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: ANT
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: BUS
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: ECO
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: GLI
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: HIS
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: JRN
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: PHI
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: PSY
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: SOC
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
           - subject: WST
-            course_num_ramge: [300, 499]
+            course_num_range: [300, 499]
       - name: Methodology Requirement
         type: "course_set"
         num_courses_required: 1
@@ -909,7 +905,6 @@ degree_requirements:
             course_num: 496
   PSY:
     name: Psychology
-    type: "major"
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -1154,3 +1149,101 @@ degree_requirements:
             course_num_range: [100, 499]
           - subject: WRT
             course_num_range: [100, 499]
+  ECO:
+    name: Economics
+    degree: BA
+    version: { semester: Fall, year: 2025 }
+    restricted: false
+    min_credits: 46
+    minor_required: false
+    minor_college: null
+    requirements:
+      - name: Introduction To Economics
+        type: "course_set"
+        num_courses_required: all
+        courses:
+          - subject: ECO
+            course_num: 110
+          - subject: ECO
+            course_num: 111
+      - name: Intermediate Economics Courses
+        type: "course_set"
+        num_courses_required: all
+        courses:
+          - subject: ECO
+            course_num: 303
+          - subject: ECO
+            course_num: 305
+          - subject: ECO
+            course_num: 320
+          - subject: ECO
+            course_num: 321
+      - name: Elective
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: ECO
+            course_num: 310
+          - subject: ECO
+            course_num: 322
+          - subject: ECO
+            course_num: 323
+          - subject: ECO
+            course_num: 324
+          - subject: ECO
+            course_num: 326
+          - subject: ECO
+            course_num: 329
+          - subject: ECO
+            course_num: 348
+          - subject: ECO
+            course_num: 351
+          - subject: ECO
+            course_num: 352
+          - subject: ECO
+            course_num: 354
+          - subject: ECO
+            course_num: 355
+          - subject: ECO
+            course_num: 357
+          - subject: ECO
+            course_num: 360
+          - subject: ECO
+            course_num: 362
+          - subject: ECO
+            course_num: 383
+          - subject: ECO
+            course_num: 386
+          - subject: ECO
+            course_num: 389
+      - name: Four Electives
+        type: "course_set"
+        num_courses_required: 4
+        courses:
+          - subject: ECO
+            course_num_range: [300, 499]
+      - name: One Additional Course
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: ECO
+            course_num_range: [300, 499]
+        excluded_courses:
+          - subject: ECO
+            course_num: 359
+          - subject: ECO
+            course_num: 459
+      - name: Mathematics
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: MAT
+            course_num: 125
+          - subject: AMS
+            course_num: 151
+      - name: Upper-Division Writing Requirement
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: ECO
+            course_num: 359
