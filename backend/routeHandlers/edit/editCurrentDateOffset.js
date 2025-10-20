@@ -1,15 +1,14 @@
-import CurrentDateOffsetDao from '../../dao/currentDateOffsetDao.js';
-import Result from '../../models/result.js';
-import ShareMessages from '../../models/shareMessages.js';
+import CurrentDateOffsetDao from "../../dao/currentDateOffsetDao.js";
+import Result from "../../models/result.js";
+import ShareMessages from "../../models/shareMessages.js";
 
 export default async function editCurrentDateOffset(req, res) {
-  const [ isValid, hour, day, month, year ] = requestIsValid(req);
-  if (!isValid) 
-    return Result.failure(res, 400, ShareMessages.INVALID_REQUEST);
+  const [isValid, hour, day, month, year] = requestIsValid(req);
+  if (!isValid) return Result.failure(res, 400, ShareMessages.INVALID_REQUEST);
 
   // 1. Get the current date offset
   const currentOffsetResult = await CurrentDateOffsetDao.getCurrentDateOffset();
-  if (!currentOffsetResult.success) 
+  if (!currentOffsetResult.success)
     return Result.failure(res, currentOffsetResult.code, currentOffsetResult.message);
 
   /*
@@ -30,22 +29,29 @@ export default async function editCurrentDateOffset(req, res) {
   const yearOffset = year + oldOffset.year;
 
   // 3. Update the offset in the database
-  const updateResult = await CurrentDateOffsetDao.editCurrentDateOffset({ hour: hourOffset, day: dayOffset, month: monthOffset, year: yearOffset });
-  if (updateResult.success) 
-    return Result.success(res, 200, ShareMessages.SUCCESS);
+  const updateResult = await CurrentDateOffsetDao.editCurrentDateOffset({
+    hour: hourOffset,
+    day: dayOffset,
+    month: monthOffset,
+    year: yearOffset,
+  });
+  if (updateResult.success) return Result.success(res, 200, ShareMessages.SUCCESS);
   return Result.failure(res, updateResult.code, updateResult.message);
 }
 
 function requestIsValid(req) {
   const { hour, day, month, year } = req.body.newOffset;
+
   let isValid = true;
-  if (typeof hour !== 'number' || hour > 23) 
-    isValid = false;
-  if (typeof day !== 'number' || day > 31) 
-    isValid = false;
-  if (typeof month !== 'number' || month > 11) 
-    isValid = false;
-  if (typeof year !== 'number' || year < 2025) 
-    isValid = false;
-  return [ isValid, Number.parseInt(hour), Number.parseInt(day), Number.parseInt(month), Number.parseInt(year) ];
+  if (typeof hour !== "number" || hour > 23) isValid = false;
+  if (typeof day !== "number" || day > 31) isValid = false;
+  if (typeof month !== "number" || month > 11) isValid = false;
+  if (typeof year !== "number") isValid = false;
+  return [
+    isValid,
+    Number.parseInt(hour),
+    Number.parseInt(day),
+    Number.parseInt(month),
+    Number.parseInt(year),
+  ];
 }

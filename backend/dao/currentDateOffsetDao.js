@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
-import ShareMessages from '../models/shareMessages.js';
-import DateOffsetModel from '../models/dateOffsetModel.js';
+import mongoose from "mongoose";
+import ShareMessages from "../models/shareMessages.js";
+import DateOffsetModel from "../models/dateOffsetModel.js";
 
 export default class CurrentDateOffsetDao {
   /**
@@ -13,27 +13,27 @@ export default class CurrentDateOffsetDao {
     try {
       await session.withTransaction(async () => {
         await DateOffsetModel.findOneAndUpdate(
-          { singleton: 'only' },
-          { $set: newOffset, $setOnInsert: { singleton: 'only' } },
-          { 
+          { singleton: "only" },
+          { $set: newOffset, $setOnInsert: { singleton: "only" } },
+          {
             new: true,
             upsert: true,
             setDefaultsOnInsert: true,
             runValidators: true,
-            session
+            session,
           }
         );
       });
       return {
         success: true,
         code: 200,
-        message: ShareMessages.SUCCESS
+        message: ShareMessages.SUCCESS,
       };
     } catch (error) {
       return {
         success: false,
         code: 500,
-        message: ShareMessages.DATABASE_ERROR
+        message: ShareMessages.DATABASE_ERROR,
       };
     } finally {
       session.endSession();
@@ -52,20 +52,20 @@ export default class CurrentDateOffsetDao {
           success: true,
           code: 200,
           message: ShareMessages.NOT_FOUND,
-          data: {  hour: 0, day: 0, month: 0, year: 0 }
+          data: { hour: 0, day: 0, month: 0, year: 0 },
         };
       }
       return {
         success: true,
         code: 200,
         message: ShareMessages.SUCCESS,
-        data: offset
+        data: offset,
       };
     } catch (error) {
       return {
         success: false,
         code: 500,
-        message: ShareMessages.DATABASE_ERROR
+        message: ShareMessages.DATABASE_ERROR,
       };
     }
   }

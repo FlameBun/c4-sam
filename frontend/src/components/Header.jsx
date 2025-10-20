@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../contexts/AuthContext";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -28,6 +29,38 @@ export default function Header() {
     },
   });
 
+  const [isEditingDate, setIsEditingDate] = useState(false);
+  const [editedDate, setEditedDate] = useState(new Date());
+
+  // get current date
+  const { data: currentDate, isLoading } = useQuery({
+    queryKey: ["currentDate"],
+    queryFn: async () => {
+      const res = await api.get("/api/search/currentDate");
+      return res.data;
+    },
+  });
+
+  console.log(currentDate);
+
+  const displayDate = currentDate?.data
+    ? new Date(currentDate.data).toLocaleString()
+    : "Loading date...";
+
+  async function handleDateChange(newDate) {
+    const current = new Date(currentDate.data);
+
+    const offset = {
+      hour: newDate.getHours() - current.getHours(),
+      day: newDate.getDate() - current.getDate(),
+      month: newDate.getMonth() - current.getMonth(),
+      year: newDate.getFullYear() - current.getFullYear(),
+    };
+
+    await api.put("/api/edit/currentDate", { newOffset: offset });
+    setIsEditingDate(false);
+  }
+
   // (TP: ChatGPT) Close profile dropdown when clicking outside of profile or profile dropdown
   useEffect(() => {
     function handleClickOutside(event) {
@@ -51,8 +84,35 @@ export default function Header() {
 
   return (
     <div className="flex w-full flex-shrink-0 items-center justify-between border-b border-black/20 py-3 pr-5 pl-6 text-[#6B000d] shadow-[0_2px_3px_rgba(0,0,0,0.3)]">
-      <h1 className="text-[30px] font-bold">SAM</h1>
-      <div className="relative flex items-center gap-3">
+      <div className="flex items-center text-[14px] leading-5">
+        <h1 className="text-[30px] font-bold">SAM</h1>
+
+        {authUser.role === "registrar" && !isLoading && (
+          <>
+            {isEditingDate ? (
+              <>
+                <input
+                  type="datetime-local"
+                  value={editedDate.toISOString().slice(0, 16)}
+                  onChange={(e) => setEditedDate(new Date(e.target.value))}
+                  className="ml-6 rounded border"
+                />
+                <button className="ml-3" onClick={() => handleDateChange(editedDate)}>
+                  Save
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="ml-6">{displayDate}</p>
+                <button className="ml-3" onClick={() => setIsEditingDate(true)}>
+                  Edit
+                </button>
+              </>
+            )}
+          </>
+        )}
+      </div>
+      <div className="relative flex items-center">
         <div className="text-right leading-4">
           <p className="text-[13.5px] font-semibold">{`${name.first} ${name.last}`}</p>
           <p className="text-[12px]">{email}</p>
