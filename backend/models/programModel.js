@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 const programSchema = new Schema({
+  // name/subject
   name: {
     type: String,
     required: true,
@@ -14,17 +15,24 @@ const programSchema = new Schema({
     type: Boolean,
     required: true,
   },
-  collegeAcronym: {
+  // Only applicable to majors
+  degree: {
     type: String,
-    required: true,
   },
-  subject: {
+  collegeAcronym: {
     type: String,
     required: true,
   },
 });
 
-programSchema.index({ name: 1, type: 1 }, { unique: true });
+programSchema.index(
+  { name: 1, degree: 1, type: 1 },
+  { unique: true, partialFilterExpression: { type: "major" } }
+);
+programSchema.index(
+  { name: 1, type: 1 },
+  { unique: true, partialFilterExpression: { type: "minor" } }
+);
 programSchema.index({ type: 1 });
 
 const Program = mongoose.model("Program", programSchema);

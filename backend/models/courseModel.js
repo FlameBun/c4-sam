@@ -1,8 +1,8 @@
 import mongoose, { Schema } from "mongoose";
-import { termSchema } from "./shared/termSchema";
-import { gradeEnum } from "./shared/gradeEnum";
-import { classStandingEnum } from "./shared/classStandingEnum";
-import { sbcEnum } from "./shared/sbcEnum";
+import { termSchema } from "./shared/termSchema.js";
+import { gradeEnum } from "./shared/gradeEnum.js";
+import { classStandingEnum } from "./shared/classStandingEnum.js";
+import { sbcEnum } from "./shared/sbcEnum.js";
 
 const prerequisiteMajorSchema = new Schema(
   {
@@ -53,7 +53,7 @@ const courseRequirementSchema = new Schema(
   { _id: false }
 );
 
-const sbcRequirement = new Schema({
+const sbcRequirementSchema = new Schema({
   sbc: {
     type: String,
     enum: sbcEnum,
@@ -116,8 +116,10 @@ const courseSchema = new Schema({
    * ["U2", "U3", "U4"] is logically equivalent to needing to be either U2, U3, or U4.
    */
   prerequisiteClassStandings: {
-    type: [String],
-    enum: classStandingEnum,
+    type: [{
+      type: String,
+      enum: classStandingEnum,
+    }],
     required: true,
     default: [],
   },
@@ -175,8 +177,7 @@ const courseSchema = new Schema({
    * An array of all the SBCs satisfied by the specified Course.
    */
   sbcsSatisfied: {
-    type: [String],
-    enum: sbcEnum,
+    type: [sbcRequirementSchema],
     required: true,
     default: [],
   },

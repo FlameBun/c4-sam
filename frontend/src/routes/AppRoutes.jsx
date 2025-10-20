@@ -1,0 +1,142 @@
+import { Routes, Route, Navigate } from "react-router-dom";
+import ProtectedRoute from "./guards/ProtectedRoute";
+import PublicRoute from "./guards/PublicRoute";
+import Layout from "../components/layouts/Layout";
+import LoginPage from "../features/auth/pages/LoginPage";
+import DashboardPage from "../features/studentDashboard/pages/DashboardPage";
+import MyClassesPage from "../features/classRoster/pages/MyClassesPage";
+import ImportPage from "../features/import/pages/ImportPage";
+import CourseCatalogPage from "../features/courseCatalog/pages/CourseCatalogPage";
+import ClassSearchPage from "../features/classSearch/pages/ClassSearchPage";
+import UsersPage from "../features/userSearch/pages/UsersPage";
+import EnrollmentPage from "../features/enrollment/pages/EnrollmentPage";
+import AcademicHistoryPage from "../features/academicHistory/pages/academicHistoryPage";
+
+export default function AppRoutes() {
+  // probably group routes BY FEATURE later in the future
+  return (
+    <Routes>
+      {/* Public routes; accessible by unauthenticated users */}
+      <Route element={<PublicRoute />}>
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<LoginPage />} />
+      </Route>
+
+      {/* Student-specific routes */}
+      <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
+        <Route
+          path="/dashboard"
+          element={
+            <Layout>
+              <DashboardPage />
+            </Layout>
+          }
+        />
+
+        <Route
+          path="/enrollment"
+          element={
+            <Layout>
+              <EnrollmentPage />
+            </Layout>
+          }
+        />
+        {/* <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
+        <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
+        <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
+        <Route path="/declare-program" element={<DeclareProgramPage />} />
+        */}
+        <Route
+          path="/academic-history"
+          element={
+            <Layout>
+              <AcademicHistoryPage />
+            </Layout>
+          }
+        />
+      </Route>
+
+      {/* Instructor-specific routes */}
+      <Route element={<ProtectedRoute allowedRoles={["instructor"]} />}>
+        <Route
+          path="/my-classes"
+          element={
+            <Layout>
+              <MyClassesPage />
+            </Layout>
+          }
+        />
+      </Route>
+      {/*
+      <Route path="/waivers/time-conflict" element={<WaiverTimeConflictPage />} />
+      <Route
+        path="/incomplete-deadline-change-request"
+        element={<IncompleteDeadlineChangeRequestPage />}
+      />
+      */}
+
+      {/* Registrar-specific routes */}
+      <Route element={<ProtectedRoute allowedRoles={["registrar"]} />}>
+        <Route
+          path="/search/users/:role"
+          element={
+            <Layout>
+              <UsersPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/course-catalog"
+          element={
+            <Layout>
+              <CourseCatalogPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/class-search"
+          element={
+            <Layout>
+              <div className="flex grow overflow-x-auto">
+                <ClassSearchPage />
+              </div>
+            </Layout>
+          }
+        />
+        <Route
+          path="/import/:tab"
+          element={
+            <Layout>
+              <ImportPage />
+            </Layout>
+          }
+        />
+      </Route>
+
+      {/* Academic advisor-specific routes */}
+      <Route element={<ProtectedRoute allowedRoles={["academic_advisor"]} />}>
+        {/* <Route
+          path="/search/students"
+          element={
+            <Layout>
+              <StudentSearchPage />
+            </Layout>
+          }
+        /> */}
+        {/*
+        <Route path="/students" element={<StudentSearchPage />} />
+        <Route path="/requests/programs" element={<ProgramRequestsPage />} />
+        <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
+        */}
+      </Route>
+
+      {/* shared routes */}
+      {/* <Route path="/course-catalog" element={<CourseCatalogPage />} />
+      <Route path="/class-search" element={<ClassSearchPage />} /> */}
+
+      <Route path="/unauthorized" element={<h1>403 - Forbidden</h1>} />
+      <Route path="/404" element={<h1>404 - Page Not Found</h1>} />
+      <Route path="*" element={<h1>404 - Page Not Found</h1>} />
+    </Routes>
+  );
+}
