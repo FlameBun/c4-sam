@@ -6,52 +6,20 @@ export default function StudentInfo({ student }) {
       </div>
 
       <div className="text-[15px]">
-        <p className="text-[12px]">Entry: Fall 2020</p>
-        <p>
-          <span className="font-bold">Name:</span> Charles Brown
+        <p className="text-[12px]">
+          Entry: {student.universityEntry.semester} {student.universityEntry.year}
         </p>
-
-        <p>
-          <span className="font-bold">ID:</span> 100123456
-        </p>
-
-        <p>
-          <span className="font-bold">College:</span> CEAS
-        </p>
-
-        <p>
-          <span className="font-bold">AOI:</span> CSE
-        </p>
-
-        <p>
-          <span className="font-bold">Major:</span> CSE, AMS
-        </p>
-
-        <p>
-          <span className="font-bold">Minor:</span> POL
-        </p>
-
-        <p>
-          <span className="font-bold">Planned Major:</span> AMS
-        </p>
-
-        <p>
-          <span className="font-bold">Planned Minor:</span> POL
-        </p>
-
-        <p>
-          <span className="font-bold">GPA:</span> 4.00
-        </p>
-      </div>
-
-      {/* <div className="text-[15px]">
-        <p className="text-[12px]">Entry: {student.universityEntry}</p>
         <p>
           <span className="font-bold">Name:</span> {student.name.first} {student.name.last}
         </p>
 
         <p>
           <span className="font-bold">ID:</span> {student.sbuId}
+        </p>
+
+        <p>
+          <span className="font-bold">Standing: </span>
+          {student.classStanding}
         </p>
 
         {student.collegeAcronym && (
@@ -66,42 +34,40 @@ export default function StudentInfo({ student }) {
           </p>
         )}
 
-        {student.majors && (
+        {student.majors.length > 0 && (
           <p>
             <span className="font-bold">Major:</span>{" "}
             {student.majors.map((major) => `${major.majorName} (${major.degree})`).join(", ")}
           </p>
         )}
 
-        {student.minors && (
+        {student.minors.length > 0 && (
           <p>
-            <span className="font-bold">Minor:</span>{" "}
+            <span className="font-bold">Minor: </span>{" "}
             {student.minors.map((minor) => `${minor.minorName}`).join(", ")}
           </p>
         )}
 
-        {student.plannedMajors && (
+        {student.plannedMajors.length > 0 && (
           <p>
-            <span className="font-bold">Planned Major:</span>
+            <span className="font-bold">Planned Major: </span>
             {student.plannedMajors
               .map((plannedMajor) => `${plannedMajor.majorName} (${plannedMajor.degree})`)
               .join(", ")}
           </p>
         )}
 
-        {student.plannedMinors && (
+        {student.plannedMinors.length > 0 && (
           <p>
-            <span className="font-bold">Planned Minor:</span>
-            {student.plannedMinors
-              .map((plannedMajor) => `${plannedMajor.majorName} (${plannedMajor.degree})`)
-              .join(", ")}
+            <span className="font-bold">Planned Minor: </span>
+            {student.plannedMinors.map((plannedMinor) => `${plannedMinor.minorName}`).join(", ")}
           </p>
         )}
 
         <p>
-          <span className="font-bold">GPA:</span> {student.cumGPA}
+          <span className="font-bold">GPA:</span> {student.cumGpa}
         </p>
-      </div> */}
+      </div>
     </div>
   );
 }

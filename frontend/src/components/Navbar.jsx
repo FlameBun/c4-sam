@@ -65,6 +65,8 @@ function Navbar({ role }) {
         pathPrefix: "/academic-history",
       },
     ],
+    advisor: [],
+    instructor: [],
   };
 
   return (

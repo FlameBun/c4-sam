@@ -6,8 +6,11 @@ import Result from "../../models/result.js";
 import { Student } from "../../models/userModel.js";
 import { getTermValue } from "../../services/termUtils.js";
 import { logger } from "../../config/logger.js";
+import { Types } from "mongoose";
+import { getProgramName } from "../../memoryStore/subjectToProgramNameMap.js";
+import { getCollegeName } from "../../memoryStore/collegeAcronymToNameMap.js";
 
-export async function getStudentDashboard() {
+export async function getStudentDashboard(req, res) {
   try {
     // authUser is the requesting student user
     const { authUser } = req;
@@ -15,17 +18,15 @@ export async function getStudentDashboard() {
     // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
     const currentTerm = { semester: "Fall", year: 2025 };
 
-    // Array of Mongoose Query objects
-    const queryPromises = [];
-
     // (TP: ChatGPT) Query for student info and unknown classes for the current term
     const studentDataQuery = Student.aggregate([
-      { $match: { _id: authUser._id } },
+      { $match: { _id: new Types.ObjectId(authUser._id) } },
       {
         $project: {
           _id: 0,
           name: 1,
           sbuId: 1,
+          universityEntry: 1,
           collegeAcronym: 1,
           aoi: 1,
           classStanding: 1,
@@ -53,6 +54,7 @@ export async function getStudentDashboard() {
               },
               as: "unknownClass",
               in: {
+                _id: "$$unknownClass._id",
                 subject: "$$unknownClass.subject",
                 courseNum: "$$unknownClass.courseNum",
               },
@@ -96,6 +98,30 @@ export async function getStudentDashboard() {
       return;
     }
 
+    // Transform acronyms into their full names for student info
+    if (student.collegeAcronym !== null) {
+      student.collegeAcronym = getCollegeName(student.collegeAcronym) ?? student.collegeAcronym;
+    }
+    if (student.aoi !== null) {
+      student.aoi = getProgramName(student.aoi) ?? student.aoi;
+    }
+    student.majors = student.majors.map((major) => ({
+      ...major,
+      majorName: getProgramName(major.majorName) ?? major.majorName,
+    }));
+    student.plannedMajors = student.plannedMajors.map((plannedMajor) => ({
+      ...plannedMajor,
+      majorName: getProgramName(plannedMajor.majorName) ?? plannedMajor.majorName,
+    }));
+    student.minors = student.minors.map((minor) => ({
+      ...minor,
+      minorName: getProgramName(minor.minorName) ?? minor.minorName,
+    }));
+    student.plannedMinors = student.plannedMinors.map((plannedMinor) => ({
+      ...plannedMinor,
+      minorName: getProgramName(plannedMinor.minorName) ?? plannedMinor.minorName,
+    }));
+
     // Query for the courses corresponding to the student's classes
     const subjectCourseNumPairs = classes.map((sbuClass) => ({
       subject: sbuClass.course.subject,
@@ -137,13 +163,13 @@ export async function getStudentDashboard() {
         }
       });
 
-      sbuClass.courseTitle = nearestCourse.title;
+      sbuClass.course.title = nearestCourse.title;
     }
 
     Result.success(res, StatusCodes.OK, "Success", {
       term: currentTerm,
       student,
-      academicCalendar: academicCalendar.calendar,
+      academicCalendar: academicCalendar?.calendar ?? null,
       auditLog: student.auditLogEntries,
       classes,
     });

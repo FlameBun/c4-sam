@@ -157,44 +157,41 @@ const studentSchema = new Schema({
   // Classes taken/being taken by the student that couldn't be found in previously imported class schedules
   unknownClasses: {
     type: [
-      new Schema(
-        {
-          classNum: {
-            type: Number,
-            required: true,
-          },
-          subject: {
-            type: String,
-            required: true,
-          },
-          courseNum: {
-            type: Number,
-            required: true,
-          },
-          section: {
-            type: String,
-            required: true,
-          },
-          term: {
-            type: termSchema,
-            required: true,
-          },
-          credits: {
-            type: Number,
-            required: true,
-          },
-          gpnc: {
-            type: Boolean,
-            required: true,
-          },
-          grade: {
-            type: String,
-            enum: gradeEnum,
-            default: null,
-          },
+      new Schema({
+        classNum: {
+          type: Number,
+          required: true,
         },
-        { _id: false }
-      ),
+        subject: {
+          type: String,
+          required: true,
+        },
+        courseNum: {
+          type: Number,
+          required: true,
+        },
+        section: {
+          type: String,
+          required: true,
+        },
+        term: {
+          type: termSchema,
+          required: true,
+        },
+        credits: {
+          type: Number,
+          required: true,
+        },
+        gpnc: {
+          type: Boolean,
+          required: true,
+        },
+        grade: {
+          type: String,
+          enum: gradeEnum,
+          default: null,
+        },
+      }),
     ],
     required: true,
     default: [],

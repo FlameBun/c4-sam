@@ -5,6 +5,9 @@ import Select from "react-select";
 import { sbcs } from "../utils/sbcs";
 import { days } from "../utils/days";
 import { getClasses } from "../api/getClasses";
+import ClassCard from "../components/ClassCard";
+import Pagination from "@mui/material/Pagination";
+import api from "../../../api/axios";
 
 export default function ClassSearchPage() {
   const filterConfigs = [
@@ -46,21 +49,26 @@ export default function ClassSearchPage() {
 
   const [page, setPage] = useState(1);
 
-  const {
-    data: classes,
-    isFetching,
-    refetch,
-  } = useQuery({
+  const { data, isFetching, refetch } = useQuery({
     queryKey: ["classSearch", JSON.stringify(filters), page],
     queryFn: async () => getClasses(filters, { semester: "Fall", year: 2025 }, page),
     initialData: [],
     enabled: false,
   });
 
+  console.log(data);
+
   const handleSearch = () => {
     setPage(1);
     refetch();
   };
+
+  async function handleUpdateCapacity(id, capacity) {
+    console.log(id, capacity);
+    await api.put(`/api/edit/class/${id}/capacity`, {
+      newCapacity: capacity,
+    });
+  }
 
   return (
     <div className="mr-8 ml-15 w-full">
@@ -133,19 +141,8 @@ export default function ClassSearchPage() {
           </button>
         </div>
       </div>
-      {/* Flexbox Attempt */}
-      {/* <div className="mt-10 mb-3 flex border-b text-xs">
-        <div className="grow-1 pl-13 text-center">NUM.</div>
-        <div className="grow-1 pl-10 text-center">SEC.</div>
-        <div className="grow-1 pl-11 text-center">CMP.</div>
-        <div className="grow-3 pl-22 text-center">TIME</div>
-        <div className="grow-3 pl-29 text-center">LOCATION</div>
-        <div className="grow-2 pl-21 text-center">INSTRUCTOR</div>
-        <div className="grow-2 pl-11 text-center">MEETING DATES</div>
-        <div className="grow-1 pl-7 text-center">CREDITS</div>
-        <div className="grow-1 pr-40 pl-7 text-center">STATUS</div>
-      </div> */}
-      <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] gap-0 border-b text-xs">
+
+      <div className="mb-2 grid grid-cols-[0.5fr_1fr_1fr_1fr_2fr_3fr_3fr_2fr_1.25fr_1.25fr_1.5fr] gap-0 border-b text-xs">
         <div className="text-center"></div>
         <div className="text-center">NUM.</div>
         <div className="text-center">SEC.</div>
@@ -158,88 +155,42 @@ export default function ClassSearchPage() {
         <div className="text-center">STATUS</div>
         <div className="text-center"></div>
       </div>
-      <div className="text-[9px]">X Results</div>
+
+      {/* <div className="text-[9px]">X Results</div> */}
       <div className="overflow-auto-y flex flex-col gap-y-1.5">
         {isFetching ? (
           <div>Loading...</div>
         ) : (
-          classes?.map((sbuClass) => <ClassCard sbuClass={sbuClass} />)
+          <>
+            {data.classes?.map((sbuClass) => (
+              <>
+                <div className="rounded-full bg-[#6b000d] pl-2 text-xs text-white">
+                  {sbuClass.subject} {sbuClass.courseNum}
+                </div>
+
+                {sbuClass.sections.map((section) => (
+                  <>
+                    <ClassCard sbuClass={section} onUpdateCapacity={handleUpdateCapacity} />
+
+                    {section.associatedSections?.length > 0 &&
+                      section.associatedSections.map((associatedSect) => (
+                        <ClassCard sbuClass={associatedSect} />
+                      ))}
+                  </>
+                ))}
+              </>
+            ))}
+            <Pagination
+              count={10} // temporary count
+              page={page}
+              onChange={(event, value) => {
+                setPage(value);
+                refetch();
+              }}
+              className="mt-5 mb-5 flex justify-center"
+            />
+          </>
         )}
-      </div>
-      {/* Example of a ClassCards in display */}
-      <div className="overflow-auto-y flex h-3 flex-col gap-y-1.5">
-        <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] items-center rounded-[10px] border py-1 text-xs">
-          <div className="text-center">i</div>
-          <div className="text-center">89553</div>
-          <div className="text-center">01</div>
-          <div className="text-center">LEC</div>
-          <div className="text-center">
-            <div className="text-center">TuTh</div>
-            <div className="text-center">2:00 - 3:20PM</div>
-          </div>
-          <div className="text-center">HARRIMAN HLL 137</div>
-          <div className="text-center">
-            <div className="text-center">Jalaa Hoblos</div>
-          </div>
-          <div className="text-center">08/25/2025 - 12/18/2025</div>
-          <div className="text-center">3</div>
-          <div className="text-center">Open</div>
-          <button className="text-center">Select</button>
-        </div>
-        <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] items-center rounded-[10px] border py-1 text-xs">
-          <div className="text-center">i</div>
-          <div className="text-center">89553</div>
-          <div className="text-center">01</div>
-          <div className="text-center">LEC</div>
-          <div className="text-center">
-            <div className="text-center">TuTh</div>
-            <div className="text-center">2:00 - 3:20PM</div>
-          </div>
-          <div className="text-center">HARRIMAN HLL 137</div>
-          <div className="text-center">
-            <div className="text-center">Jalaa Hoblos</div>
-          </div>
-          <div className="text-center">08/25/2025 - 12/18/2025</div>
-          <div className="text-center">3</div>
-          <div className="text-center">Open</div>
-          <button className="text-center">Select</button>
-        </div>
-        <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] items-center rounded-[10px] border py-1 text-xs">
-          <div className="text-center">i</div>
-          <div className="text-center">89553</div>
-          <div className="text-center">01</div>
-          <div className="text-center">LEC</div>
-          <div className="text-center">
-            <div className="text-center">TuTh</div>
-            <div className="text-center">2:00 - 3:20PM</div>
-          </div>
-          <div className="text-center">HARRIMAN HLL 137</div>
-          <div className="text-center">
-            <div className="text-center">Jalaa Hoblos</div>
-          </div>
-          <div className="text-center">08/25/2025 - 12/18/2025</div>
-          <div className="text-center">3</div>
-          <div className="text-center">Open</div>
-          <button className="text-center">Select</button>
-        </div>
-        <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] items-center rounded-[10px] border py-1 text-xs">
-          <div className="text-center">i</div>
-          <div className="text-center">89553</div>
-          <div className="text-center">01</div>
-          <div className="text-center">LEC</div>
-          <div className="text-center">
-            <div className="text-center">TuTh</div>
-            <div className="text-center">2:00 - 3:20PM</div>
-          </div>
-          <div className="text-center">HARRIMAN HLL 137</div>
-          <div className="text-center">
-            <div className="text-center">Jalaa Hoblos</div>
-          </div>
-          <div className="text-center">08/25/2025 - 12/18/2025</div>
-          <div className="text-center">3</div>
-          <div className="text-center">Open</div>
-          <button className="text-center">Select</button>
-        </div>
       </div>
     </div>
   );
