@@ -7,6 +7,7 @@ import { days } from "../utils/days";
 import { getClasses } from "../api/getClasses";
 import ClassCard from "../components/ClassCard";
 import Pagination from "@mui/material/Pagination";
+import api from "../../../api/axios";
 
 export default function ClassSearchPage() {
   const filterConfigs = [
@@ -61,6 +62,13 @@ export default function ClassSearchPage() {
     setPage(1);
     refetch();
   };
+
+  async function handleUpdateCapacity(id, capacity) {
+    console.log(id, capacity);
+    await api.put(`/api/edit/class/${id}/capacity`, {
+      newCapacity: capacity,
+    });
+  }
 
   return (
     <div className="mr-8 ml-15 w-full">
@@ -162,7 +170,7 @@ export default function ClassSearchPage() {
 
                 {sbuClass.sections.map((section) => (
                   <>
-                    <ClassCard sbuClass={section} />
+                    <ClassCard sbuClass={section} onUpdateCapacity={handleUpdateCapacity} />
 
                     {section.associatedSections?.length > 0 &&
                       section.associatedSections.map((associatedSect) => (
@@ -173,7 +181,7 @@ export default function ClassSearchPage() {
               </>
             ))}
             <Pagination
-              count={10}
+              count={10} // temporary count
               page={page}
               onChange={(event, value) => {
                 setPage(value);
@@ -184,81 +192,6 @@ export default function ClassSearchPage() {
           </>
         )}
       </div>
-      {/* Example of a ClassCards in display */}
-      {/* <div className="overflow-auto-y flex h-3 flex-col gap-y-1.5">
-        <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] items-center rounded-[10px] border py-1 text-xs">
-          <div className="text-center">i</div>
-          <div className="text-center">89553</div>
-          <div className="text-center">01</div>
-          <div className="text-center">LEC</div>
-          <div className="text-center">
-            <div className="text-center">TuTh</div>
-            <div className="text-center">2:00 - 3:20PM</div>
-          </div>
-          <div className="text-center">HARRIMAN HLL 137</div>
-          <div className="text-center">
-            <div className="text-center">Jalaa Hoblos</div>
-          </div>
-          <div className="text-center">08/25/2025 - 12/18/2025</div>
-          <div className="text-center">3</div>
-          <div className="text-center">Open</div>
-          <button className="text-center">Select</button>
-        </div>
-        <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] items-center rounded-[10px] border py-1 text-xs">
-          <div className="text-center">i</div>
-          <div className="text-center">89553</div>
-          <div className="text-center">01</div>
-          <div className="text-center">LEC</div>
-          <div className="text-center">
-            <div className="text-center">TuTh</div>
-            <div className="text-center">2:00 - 3:20PM</div>
-          </div>
-          <div className="text-center">HARRIMAN HLL 137</div>
-          <div className="text-center">
-            <div className="text-center">Jalaa Hoblos</div>
-          </div>
-          <div className="text-center">08/25/2025 - 12/18/2025</div>
-          <div className="text-center">3</div>
-          <div className="text-center">Open</div>
-          <button className="text-center">Select</button>
-        </div>
-        <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] items-center rounded-[10px] border py-1 text-xs">
-          <div className="text-center">i</div>
-          <div className="text-center">89553</div>
-          <div className="text-center">01</div>
-          <div className="text-center">LEC</div>
-          <div className="text-center">
-            <div className="text-center">TuTh</div>
-            <div className="text-center">2:00 - 3:20PM</div>
-          </div>
-          <div className="text-center">HARRIMAN HLL 137</div>
-          <div className="text-center">
-            <div className="text-center">Jalaa Hoblos</div>
-          </div>
-          <div className="text-center">08/25/2025 - 12/18/2025</div>
-          <div className="text-center">3</div>
-          <div className="text-center">Open</div>
-          <button className="text-center">Select</button>
-        </div>
-        <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_3fr_3fr_2fr_2fr_1fr_1fr_2fr] items-center rounded-[10px] border py-1 text-xs">
-          <div className="text-center">i</div>
-          <div className="text-center">89553</div>
-          <div className="text-center">01</div>
-          <div className="text-center">LEC</div>
-          <div className="text-center">
-            <div className="text-center">TuTh</div>
-            <div className="text-center">2:00 - 3:20PM</div>
-          </div>
-          <div className="text-center">HARRIMAN HLL 137</div>
-          <div className="text-center">
-            <div className="text-center">Jalaa Hoblos</div>
-          </div>
-          <div className="text-center">08/25/2025 - 12/18/2025</div>
-          <div className="text-center">3</div>
-          <div className="text-center">Open</div>
-          <button className="text-center">Select</button>
-        </div>
-      </div> */}
     </div>
   );
 }
