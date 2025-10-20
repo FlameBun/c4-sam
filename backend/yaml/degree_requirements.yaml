@@ -845,6 +845,11 @@ major_degree_requirements:
         courses:
           - subject: POL
             course_num_range: [300, 499]
+        excluded_courses:
+          - subject: POL
+            course_num: 475
+          - subject: POL
+            course_num: 476
       - name: Study in Related Areas
         type: "course_set"
         num_courses_required: 2
@@ -1247,3 +1252,244 @@ major_degree_requirements:
         courses:
           - subject: ECO
             course_num: 359
+
+# Degree requirements for each minor, identified by a three letter code
+minor_degree_requirements:
+  CSE:
+    name: Computer Science
+    version: { semester: Fall, year: 2025 }
+    restricted: true
+    min_credits: null
+    requirements:
+      - name: OOP and Data Structures
+        type: "course_set"
+        num_courses_required: all
+        courses:
+          - subject: CSE
+            course_num: 114
+          - subject: CSE
+            course_num: 214
+      - name: CS Course
+        type: "course_set"
+        num_courses_required: all
+        courses:
+          - subject: CSE
+            course_num: 307
+          - subject: CSE
+            course_num: 220
+      - name: Three Upper Division Courses
+        type: "course_set"
+        num_courses_required: 3
+        courses:
+          - subject: CSE
+            course_num_range: [300, 499]
+        excluded_courses:
+          - subject: CSE
+            course_num: 300
+          - subject: CSE
+            course_num: 301
+          - subject: CSE
+            course_num: 312
+          - subject: CSE
+            course_num: 475
+          - subject: CSE
+            course_num: 487
+          - subject: CSE
+            course_num: 488
+      - name: One Additional Course
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: CSE
+            course_num_range: [100, 499]
+        excluded_courses:
+          - subject: CSE
+            course_num: 300
+          - subject: CSE
+            course_num: 301
+          - subject: CSE
+            course_num: 312
+          - subject: CSE
+            course_num: 475
+          - subject: CSE
+            course_num: 487
+          - subject: CSE
+            course_num: 488
+  AMS:
+    name: Applied Mathematics and Statistics
+    version: { semester: Fall, year: 2025 }
+    restricted: true
+    min_credits: null
+    requirements:
+      - name: Calculus
+        type: "course_set_collection"
+        num_course_sets_required: 1
+        course_sets:
+          - name: Applied Calculus I/II
+            type: "course_set"
+            num_courses_required: all
+            courses:
+              - subject: AMS
+                course_num: 151
+              - subject: AMS
+                course_num: 161
+          - name: Calculus A/B/C
+            type: "course_set"
+            num_courses_required: all
+            courses:
+              - subject: MAT
+                course_num: 125
+              - subject: MAT
+                course_num: 126
+              - subject: MAT
+                course_num: 127
+          - name: Calculus I/II
+            type: "course_set"
+            num_courses_required: all
+            courses:
+              - subject: MAT
+                course_num: 131
+              - subject: MAT
+                course_num: 132
+          - name: MAT 141/142
+            type: "course_set"
+            num_courses_required: all
+            courses:
+              - subject: MAT
+                course_num: 141
+              - subject: MAT
+                course_num: 142
+      - name: Linear Algebra
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: AMS
+            course_num: 210
+          - subject: MAT
+            course_num: 211
+      - name: Core AMS Courses
+        type: "course_set_collection"
+        num_course_sets_required: 1
+        courses_sets:
+          - name: AMS 301 & 310
+            type: "course_set"
+            num_courses_required: 1
+            courses:
+              - subject: AMS
+                course_num: 301
+              - subject: AMS
+                course_num: 310
+          - name: AMS 311
+            type: "course_set"
+            num_courses_required: 1
+            courses:
+              - subject: AMS
+                course_num: 311
+      - name: Three Additional Upper-Division AMS Courses
+        type: "course_set"
+        num_courses_required: 3
+        courses:
+          - subject: AMS
+            course_num_range: [300, 499]
+  BIO:
+    name: Biology
+    version: { semester: Fall, year: 2025 }
+    restricted: false
+    min_credits: null
+    requirements:
+      - name: Fundamentals of Biology
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: BIO
+            course_num: 201
+          - subject: BIO
+            course_num: 202
+          - subject: BIO
+            course_num: 203
+      - name: Fundamentals of Scientific Inquiry in the Biological Sciences I
+        type: "course_set"
+        num_courses_required: all
+        courses:
+          - subject: BIO
+            course_num: 204
+      - name: Fundamentals of Scientific Inquiry in the Biological Sciences IIA/IIB
+        type: "course_set"
+        num_courses_required: 1
+        courses:
+          - subject: BIO
+            course_num: 205
+          - subject: BIO
+            course_num: 207
+      - name: Additional Upper Division Electives
+        type: "course_credit_fulfillment"
+        num_credits_required: 9
+        course_exceptions_max_credit: 1
+        courses:
+          - subject: BIO
+            course_num_range: [300, 499]
+          - subject: EBH
+            course_num_range: [300, 499]
+        course_exceptions:
+          - subject: BIO
+            course_num: 444
+          - subject: BIO
+            course_num: 446
+          - subject: BIO
+            course_num: 447
+          - subject: BIO
+            course_num: 449
+  POL:
+    name: Political Science
+    version: { semester: Fall, year: 2025 }
+    restricted: false
+    min_credits: null
+    requirements:
+      - name: Introductory Courses
+        type: "course_set_collection"
+        num_course_sets_required: 2
+        courses:
+          - name: World Politics
+            type: "course_set"
+            num_courses_required: all
+            courses:
+              - subject: POL
+                course_num: 101
+          - name: Introduction to American Government
+            type: "course_set"
+            num_courses_required: all
+            courses:
+              - subject: POL
+                course_num: 102
+          - name: Introduction to Comparative Politics
+            type: "course_set"
+            num_courses_required: all
+            courses:
+              - subject: POL
+                course_num: 103
+          - name: Introduction to Statistical Methods in Political Science
+            type: "course_set"
+            num_courses_required: 1
+            courses:
+              - subject: POL
+                course_num: 201
+              - subject: AMS
+                course_num: 102
+              - subject: AMS
+                course_num: 110
+              - subject: BIO
+                course_num: 211
+              - subject: BUS
+                course_num: 215
+              - subject: ECO
+                course_num: 320
+              - subject: PSY
+                course_num: 201
+              - subject: SOC
+                course_num: 202
+      - name: Political Science Electives
+        type: "course_set"
+        num_courses_required: 2
+        courses:
+          - subject: POL
+            course_num_range: [100, 499]
