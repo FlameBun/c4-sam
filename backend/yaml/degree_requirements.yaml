@@ -12,6 +12,8 @@ major_degree_requirements:
     minor_required: false # Boolean indicating whether having a minor is mandatory to satisfy degree
     minor_college: null # College the required minor must be in; null if minor is not required
 
+    associatedCollege: CEAS
+
     # List of requirements
     requirements:
       - name: "Foundations of Computer Science"
@@ -282,6 +284,7 @@ major_degree_requirements:
     min_credits: null
     minor_required: false
     minor_college: null
+    associatedCollege: CEAS
     requirements:
       - name: Calculus Sequence
         type: "course_set_collection"
@@ -411,6 +414,7 @@ major_degree_requirements:
     min_credits: 55
     minor_required: true
     minor_college: CAS
+    associatedCollege: CAS
     requirements:
       - name: Chemistry Sequence Lecture Options
         type: "course_set_collection"
@@ -651,6 +655,7 @@ major_degree_requirements:
     min_credits: null
     minor_required: false
     minor_college: null
+    associatedCollege: CAS
     requirements:
       - name: Introductory Courses
         type: "course_set"
@@ -916,6 +921,7 @@ major_degree_requirements:
     min_credits: null
     minor_required: false
     minor_college: null
+    associatedCollege: CAS
     requirements:
       - name: Introduction to Psychology
         type: "course_set"
@@ -1162,6 +1168,7 @@ major_degree_requirements:
     min_credits: 46
     minor_required: false
     minor_college: null
+    associatedCollege: CAS
     requirements:
       - name: Introduction To Economics
         type: "course_set"
@@ -1260,6 +1267,7 @@ minor_degree_requirements:
     version: { semester: Fall, year: 2025 }
     restricted: true
     min_credits: null
+    associatedCollege: CEAS
     requirements:
       - name: OOP and Data Structures
         type: "course_set"
@@ -1320,6 +1328,7 @@ minor_degree_requirements:
     version: { semester: Fall, year: 2025 }
     restricted: true
     min_credits: null
+    associatedCollege: CEAS
     requirements:
       - name: Calculus
         type: "course_set_collection"
@@ -1396,6 +1405,7 @@ minor_degree_requirements:
     version: { semester: Fall, year: 2025 }
     restricted: false
     min_credits: null
+    associatedCollege: CAS
     requirements:
       - name: Fundamentals of Biology
         type: "course_set"
@@ -1444,6 +1454,7 @@ minor_degree_requirements:
     version: { semester: Fall, year: 2025 }
     restricted: false
     min_credits: null
+    associatedCollege: CAS
     requirements:
       - name: Introductory Courses
         type: "course_set_collection"
