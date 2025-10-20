@@ -1,5 +1,5 @@
 # Degree requirements for each major, identified by a three letter code
-major_degree_requirements:
+majorDegreeRequirements:
   CSE:
     name: Computer Science
     degree: BS
@@ -7,1500 +7,1500 @@ major_degree_requirements:
     restricted: true
 
     # Minimum credits required for the major/minor
-    min_credits: null # null if minimum credits are not specified; number otherwise
+    minCredits: null # null if minimum credits are not specified; number otherwise
 
-    minor_required: false # Boolean indicating whether having a minor is mandatory to satisfy degree
-    minor_college: null # College the required minor must be in; null if minor is not required
+    minorRequired: false # Boolean indicating whether having a minor is mandatory to satisfy degree
+    minorCollege: null # College the required minor must be in; null if minor is not required or if no such constaint exists
 
-    associatedCollege: CEAS
+    associatedCollege: CEAS # College the major is associated with
 
     # List of requirements
     requirements:
       - name: "Foundations of Computer Science"
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: CSE
-            course_num: 113
+            courseNum: 113
           - subject: CSE
-            course_num: 150
+            courseNum: 150
       - name: Introductory Sequence
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: Regular Sequence
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CSE
-                course_num: 114
+                courseNum: 114
               - subject: CSE
-                course_num: 214
+                courseNum: 214
               - subject: CSE
-                course_num: 307
+                courseNum: 307
           - name: Honors Sequence
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CSE
-                course_num: 160
+                courseNum: 160
               - subject: CSE
-                course_num: 161
+                courseNum: 161
               - subject: CSE
-                course_num: 260
+                courseNum: 260
               - subject: CSE
-                course_num: 261
+                courseNum: 261
       - name: Foundations of Computer Science II
-        type: "course_set"
-        num_courses_required: all
-        courses: [{ subject: CSE, course_num: 213 }]
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 213 }]
       - name: Systems Fundamentals I
-        type: "course_set"
-        num_courses_required: all
-        courses: [{ subject: CSE, course_num: 220 }]
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 220 }]
       - name: Fundamentals of Software Development
-        type: "course_set"
-        num_courses_required: all
-        courses: [{ subject: CSE, course_num: 316 }]
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 316 }]
       - name: Systems Fundamentals II
-        type: "course_set"
-        num_courses_required: all
-        courses: [{ subject: CSE, course_num: 320 }]
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 320 }]
       - name: Analysis of Algorithms
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: CSE
-            course_num: 373
+            courseNum: 373
           - subject: CSE
-            course_num: 385
+            courseNum: 385
       - name: Cloud Computing or Software Engineering
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: CSE
-            course_num: 356
+            courseNum: 356
           - subject: CSE
-            course_num: 416
+            courseNum: 416
       - name: Computer Science Electives
-        type: "course_set"
-        num_courses_required: 6
+        type: "courseSet"
+        numCoursesRequired: 6
         courses:
           - subject: CSE
-            course_num_range: [300, 499]
-        excluded_courses:
+            courseNumRange: [300, 499]
+        excludedCourses:
           - subject: CSE
-            course_num: 300
+            courseNum: 300
           - subject: CSE
-            course_num: 301
+            courseNum: 301
           - subject: CSE
-            course_num: 307
+            courseNum: 307
           - subject: CSE
-            course_num: 312
+            courseNum: 312
           - subject: CSE
-            course_num: 316
+            courseNum: 316
           - subject: CSE
-            course_num: 320
+            courseNum: 320
           - subject: CSE
-            course_num: 356
+            courseNum: 356
           - subject: CSE
-            course_num: 373
+            courseNum: 373
           - subject: CSE
-            course_num: 385
+            courseNum: 385
           - subject: CSE
-            course_num: 416
+            courseNum: 416
           - subject: CSE
-            course_num: 475
+            courseNum: 475
           - subject: CSE
-            course_num: 495
+            courseNum: 495
       - name: Calculus
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: Applied Calculus I/II
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: AMS
-                course_num: 151
+                courseNum: 151
               - subject: AMS
-                course_num: 161
+                courseNum: 161
           - name: Calculus A/B/C
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: MAT
-                course_num: 125
+                courseNum: 125
               - subject: MAT
-                course_num: 126
+                courseNum: 126
               - subject: MAT
-                course_num: 127
+                courseNum: 127
           - name: Calculus I/II
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: MAT
-                course_num: 131
+                courseNum: 131
               - subject: MAT
-                course_num: 132
+                courseNum: 132
       - name: Linear Algebra
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: MAT
-            course_num: 211
+            courseNum: 211
           - subject: AMS
-            course_num: 210
+            courseNum: 210
       - name: Statistics
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: AMS
-            course_num: 310
+            courseNum: 310
       - name: Science Lecture/Laboratory
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: BIO 201/204
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: BIO
-                course_num: 201
+                courseNum: 201
               - subject: BIO
-                course_num: 204
+                courseNum: 204
           - name: BIO 202/204
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: BIO
-                course_num: 202
+                courseNum: 202
               - subject: BIO
-                course_num: 204
+                courseNum: 204
           - name: BIO 203/204
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: BIO
-                course_num: 203
+                courseNum: 203
               - subject: BIO
-                course_num: 204
+                courseNum: 204
           - name: CHE 131/133
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 131
+                courseNum: 131
               - subject: CHE
-                course_num: 133
+                courseNum: 133
           - name: CHE 152/154
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 152
+                courseNum: 152
               - subject: CHE
-                course_num: 154
+                courseNum: 154
           - name: PHY 126/133
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: PHY
-                course_num: 126
+                courseNum: 126
               - subject: PHY
-                course_num: 133
+                courseNum: 133
           - name: PHY 131/133
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: PHY
-                course_num: 131
+                courseNum: 131
               - subject: PHY
-                course_num: 133
+                courseNum: 133
           - name: PHY 141/133
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: PHY
-                course_num: 141
+                courseNum: 141
               - subject: PHY
-                course_num: 133
+                courseNum: 133
       - name: One Additional Natural Science Course
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AST
-            course_num: 203
+            courseNum: 203
           - subject: AST
-            course_num: 205
+            courseNum: 205
           - subject: BIO
-            course_num: 201
+            courseNum: 201
           - subject: BIO
-            course_num: 202
+            courseNum: 202
           - subject: BIO
-            course_num: 203
+            courseNum: 203
           - subject: CHE
-            course_num: 131
+            courseNum: 131
           - subject: CHE
-            course_num: 132
+            courseNum: 132
           - subject: CHE
-            course_num: 152
+            courseNum: 152
           - subject: CHE
-            course_num: 321
+            courseNum: 321
           - subject: CHE
-            course_num: 322
+            courseNum: 322
           - subject: CHE
-            course_num: 331
+            courseNum: 331
           - subject: CHE
-            course_num: 332
+            courseNum: 332
           - subject: PHY
-            course_num: 125
+            courseNum: 125
           - subject: PHY
-            course_num: 126
+            courseNum: 126
           - subject: PHY
-            course_num: 127
+            courseNum: 127
           - subject: PHY
-            course_num: 131
+            courseNum: 131
           - subject: PHY
-            course_num: 132
+            courseNum: 132
           - subject: PHY
-            course_num: 142
+            courseNum: 142
           - subject: PHY
-            course_num: 251
+            courseNum: 251
       - name: Technical Communications
-        type: "course_set"
-        num_courses_required: all
-        courses: [{ subject: CSE, course_num: 300 }]
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 300 }]
       - name: Social, Legal, and Ethical Issues in Computing
-        type: "course_set"
-        num_courses_required: all
-        courses: [{ subject: CSE, course_num: 312 }]
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 312 }]
 
   AMS:
     name: Applied Mathematics and Statistics
     degree: BS
     version: { semester: Fall, year: 2025 }
     restricted: true
-    min_credits: null
-    minor_required: false
-    minor_college: null
+    minCredits: null
+    minorRequired: false
+    minorCollege: null
     associatedCollege: CEAS
     requirements:
       - name: Calculus Sequence
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: Applied Calculus I/II
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: AMS
-                course_num: 151
+                courseNum: 151
               - subject: AMS
-                course_num: 161
+                courseNum: 161
           - name: Calculus A/B/C
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: MAT
-                course_num: 125
+                courseNum: 125
               - subject: MAT
-                course_num: 126
+                courseNum: 126
               - subject: MAT
-                course_num: 127
+                courseNum: 127
           - name: Calculus I/II
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: MAT
-                course_num: 131
+                courseNum: 131
               - subject: MAT
-                course_num: 132
+                courseNum: 132
       - name: "Linear Algebra"
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AMS
-            course_num: 210
+            courseNum: 210
           - subject: MAT
-            course_num: 211
+            courseNum: 211
       - name: "Calculus III"
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AMS
-            course_num: 261
+            courseNum: 261
           - subject: MAT
-            course_num: 203
+            courseNum: 203
       - name: "Computing Course"
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AMS
-            course_num: 325
+            courseNum: 325
           - subject: CSE
-            course_num: 101
+            courseNum: 101
           - subject: CSE
-            course_num: 114
+            courseNum: 114
           - subject: ESG
-            course_num: 111
+            courseNum: 111
       - name: "Finite Mathematical Structures"
-        type: "course_set"
-        num_courses_required: all
-        courses: [{ subject: AMS, course_num: 301 }]
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: AMS, courseNum: 301 }]
       - name: "Probabilities Course"
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AMS
-            course_num: 310
+            courseNum: 310
           - subject: AMS
-            course_num: 311
+            courseNum: 311
       - name: "Probabilities Course"
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AMS
-            course_num: 310
+            courseNum: 310
           - subject: AMS
-            course_num: 311
+            courseNum: 311
       - name: "Data Analysis or Calculus IV"
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AMS
-            course_num: 315
+            courseNum: 315
           - subject: AMS
-            course_num: 361
+            courseNum: 361
           - subject: AMS
-            course_num: 303
+            courseNum: 303
       - name: Additional Upper Division Electives
-        type: "course_credit_fulfillment"
-        num_credits_required: 18
-        course_exceptions_max_credit: 6
+        type: "courseCreditFulfillment"
+        numCreditsRequired: 18
+        courseExceptionsMaxCredit: 6
         courses:
           - subject: AMS
-            course_num_range: [302, 499]
+            courseNumRange: [302, 499]
           - subject: CSE
-            course_num_range: [302, 499]
+            courseNumRange: [302, 499]
           - subject: MAT
-            course_num_range: [310, 499]
+            courseNumRange: [310, 499]
           - subject: ECO
-            course_num: 321
+            courseNum: 321
           - subject: ECO
-            course_num: 348
-        course_exceptions:
+            courseNum: 348
+        courseExceptions:
           - subject: AMS
-            course_num: 475
+            courseNum: 475
           - subject: AMS
-            course_num: 476
+            courseNum: 476
           - subject: AMS
-            course_num: 487
+            courseNum: 487
           - subject: AMS
-            course_num: 488
-        excluded_courses:
+            courseNum: 488
+        excludedCourses:
           - subject: CSE
-            course_num: 312
+            courseNum: 312
       - name: Upper Division Writing Requirement
-        type: "course_set"
-        num_courses_required: all
-        courses: { [subject: AMS, course_num: 300] }
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: { [subject: AMS, courseNum: 300] }
 
   BIO:
     name: Biology
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
-    min_credits: 55
-    minor_required: true
-    minor_college: CAS
+    minCredits: 55
+    minorRequired: true
+    minorCollege: CAS
     associatedCollege: CAS
     requirements:
       - name: Chemistry Sequence Lecture Options
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: "Sequence 1"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 129
+                courseNum: 129
               - subject: CHE
-                course_num: 130
+                courseNum: 130
               - subject: CHE
-                course_num: 132
+                courseNum: 132
           - name: "Sequence 2"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 131
+                courseNum: 131
               - subject: CHE
-                course_num: 132
+                courseNum: 132
           - name: "Sequence 3"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 152
+                courseNum: 152
       - name: Chemistry Sequence Laboratory Options
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: "General Chemistry Laboratory I/II"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 133
+                courseNum: 133
               - subject: CHE
-                course_num: 134
+                courseNum: 134
           - name: "Molecular Science Laboratory I"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 154
+                courseNum: 154
       - name: Organic Chemistry Lecture Options
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: "Organic Chemistry I/IIA"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 321
+                courseNum: 321
               - subject: CHE
-                course_num: 322
+                courseNum: 322
           - name: "Organic Chemistry I/IIB"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 321
+                courseNum: 321
               - subject: CHE
-                course_num: 326
+                courseNum: 326
           - name: "Molecular Science II/III"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: CHE
-                course_num: 331
+                courseNum: 331
               - subject: CHE
-                course_num: 332
+                courseNum: 332
       - name: Organic Chemistry Laboratory
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: CHE
-            course_num: 327
+            courseNum: 327
           - subject: CHE
-            course_num: 383
+            courseNum: 383
       - name: Calculus
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: MAT
-            course_num: 125
+            courseNum: 125
           - subject: MAT
-            course_num: 131
+            courseNum: 131
           - subject: MAT
-            course_num: 141
+            courseNum: 141
           - subject: MAT
-            course_num: 171
+            courseNum: 171
           - subject: AMS
-            course_num: 151
+            courseNum: 151
       - name: Physics Sequence Options
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: "Physics for the Life Sciences"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: PHY
-                course_num: 121
+                courseNum: 121
               - subject: PHY
-                course_num: 122
+                courseNum: 122
           - name: "Classical Physics A/B/C"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: PHY
-                course_num: 125
+                courseNum: 125
               - subject: PHY
-                course_num: 126
+                courseNum: 126
               - subject: PHY
-                course_num: 127
+                courseNum: 127
               - subject: PHY
-                course_num: 133
+                courseNum: 133
               - subject: PHY
-                course_num: 134
+                courseNum: 134
           - name: "Classical Physics I/II"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: PHY
-                course_num: 131
+                courseNum: 131
               - subject: PHY
-                course_num: 132
+                courseNum: 132
               - subject: PHY
-                course_num: 133
+                courseNum: 133
               - subject: PHY
-                course_num: 134
+                courseNum: 134
           - name: "Classical Physics I/II Honors"
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: PHY
-                course_num: 141
+                courseNum: 141
               - subject: PHY
-                course_num: 142
+                courseNum: 142
       - name: Statistics
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: BIO
-            course_num: 211
+            courseNum: 211
           - subject: AMS
-            course_num: 110
+            courseNum: 110
           - subject: AMS
-            course_num: 310
+            courseNum: 310
           - subject: EBH
-            course_num: 230
+            courseNum: 230
       - name: Fundamentals of Biology
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: BIO
-            course_num: 201
+            courseNum: 201
           - subject: BIO
-            course_num: 202
+            courseNum: 202
           - subject: BIO
-            course_num: 203
+            courseNum: 203
       - name: Fundamentals of Scientific Inquiry in the Biological Sciences
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: Fundamentals of Scientific Inquiry in the Biological Sciences I/IIA
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: BIO
-                course_num: 204
+                courseNum: 204
               - subject: BIO
-                course_num: 205
+                courseNum: 205
           - name: Fundamentals of Scientific Inquiry in the Biological Sciences I/IIB
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: BIO
-                course_num: 204
+                courseNum: 204
               - subject: BIO
-                course_num: 207
+                courseNum: 207
       - name: Advanced Course in Biology
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: BIO
-            course_num: 320
+            courseNum: 320
           - subject: BIO
-            course_num: 321
+            courseNum: 321
           - subject: BIO
-            course_num: 354
+            courseNum: 354
           - subject: EBH
-            course_num: 302
+            courseNum: 302
       - name: Advanced Biology Electives
-        type: "course_set"
-        num_courses_required: 2
+        type: "courseSet"
+        numCoursesRequired: 2
         courses:
           - subject: BIO
-            course_num_range: [300, 499]
-        excluded_courses:
+            courseNumRange: [300, 499]
+        excludedCourses:
           - subject: BIO
-            course_num: 444
+            courseNum: 444
           - subject: BIO
-            course_num: 446
+            courseNum: 446
           - subject: BIO
-            course_num: 447
+            courseNum: 447
           - subject: BIO
-            course_num: 449
+            courseNum: 449
           - subject: BIO
-            course_num: 458
+            courseNum: 458
           - subject: BIO
-            course_num: 475
+            courseNum: 475
           - subject: BIO
-            course_num: 476
+            courseNum: 476
           - subject: BIO
-            course_num: 477
+            courseNum: 477
           - subject: BIO
-            course_num: 480
+            courseNum: 480
           - subject: BIO
-            course_num: 484
+            courseNum: 484
           - subject: BIO
-            course_num: 486
+            courseNum: 486
           - subject: BIO
-            course_num: 487
+            courseNum: 487
           - subject: BIO
-            course_num: 488
+            courseNum: 488
           - subject: BIO
-            course_num: 489
+            courseNum: 489
   POL:
     name: Political Science
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
-    min_credits: null
-    minor_required: false
-    minor_college: null
+    minCredits: null
+    minorRequired: false
+    minorCollege: null
     associatedCollege: CAS
     requirements:
       - name: Introductory Courses
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: POL
-            course_num: 101
+            courseNum: 101
           - subject: POL
-            course_num: 102
+            courseNum: 102
           - subject: POL
-            course_num: 103
+            courseNum: 103
       - name: Concentration
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: "Comparative Politics and International Relations"
-            type: "course_set"
-            num_courses_required: 4
+            type: "courseSet"
+            numCoursesRequired: 4
             courses:
               - subject: POL
-                course_num: 214
+                courseNum: 214
               - subject: POL
-                course_num: 216
+                courseNum: 216
               - subject: POL
-                course_num: 302
+                courseNum: 302
               - subject: POL
-                course_num: 303
+                courseNum: 303
               - subject: POL
-                course_num: 304
+                courseNum: 304
               - subject: POL
-                course_num: 305
+                courseNum: 305
               - subject: POL
-                course_num: 308
+                courseNum: 308
               - subject: POL
-                course_num: 309
+                courseNum: 309
               - subject: POL
-                course_num: 310
+                courseNum: 310
               - subject: POL
-                course_num: 311
+                courseNum: 311
               - subject: POL
-                course_num: 313
+                courseNum: 313
               - subject: POL
-                course_num: 334
+                courseNum: 334
               - subject: POL
-                course_num: 336
+                courseNum: 336
               - subject: POL
-                course_num: 337
+                courseNum: 337
               - subject: POL
-                course_num: 338
+                courseNum: 338
               - subject: POL
-                course_num: 339
+                courseNum: 339
               - subject: POL
-                course_num: 350
+                courseNum: 350
               - subject: POL
-                course_num: 365
+                courseNum: 365
               - subject: POL
-                course_num: 371
+                courseNum: 371
               - subject: POL
-                course_num: 374
+                courseNum: 374
               - subject: POL
-                course_num: 380
+                courseNum: 380
               - subject: PHI
-                course_num: 367
+                courseNum: 367
               - subject: POL
-                course_num: 390
+                courseNum: 390
               - subject: POL
-                course_num: 401
+                courseNum: 401
           - name: "American Government, Law, and Public Policy"
-            type: "course_set"
-            num_courses_required: 4
+            type: "courseSet"
+            numCoursesRequired: 4
             courses:
               - subject: POL
-                course_num: 317
+                courseNum: 317
               - subject: POL
-                course_num: 318
+                courseNum: 318
               - subject: POL
-                course_num: 319
+                courseNum: 319
               - subject: POL
-                course_num: 320
+                courseNum: 320
               - subject: POL
-                course_num: 322
+                courseNum: 322
               - subject: POL
-                course_num: 323
+                courseNum: 323
               - subject: POL
-                course_num: 324
+                courseNum: 324
               - subject: POL
-                course_num: 325
+                courseNum: 325
               - subject: POL
-                course_num: 327
+                courseNum: 327
               - subject: POL
-                course_num: 328
+                courseNum: 328
               - subject: POL
-                course_num: 330
+                courseNum: 330
               - subject: POL
-                course_num: 332
+                courseNum: 332
               - subject: POL
-                course_num: 333
+                courseNum: 333
               - subject: POL
-                course_num: 336
+                courseNum: 336
               - subject: POL
-                course_num: 344
+                courseNum: 344
               - subject: POL
-                course_num: 347
+                courseNum: 347
               - subject: POL
-                course_num: 349
+                courseNum: 349
               - subject: POL
-                course_num: 350
+                courseNum: 350
               - subject: POL
-                course_num: 351
+                courseNum: 351
               - subject: POL
-                course_num: 352
+                courseNum: 352
               - subject: POL
-                course_num: 353
+                courseNum: 353
               - subject: POL
-                course_num: 359
+                courseNum: 359
               - subject: POL
-                course_num: 365
+                courseNum: 365
               - subject: POL
-                course_num: 366
+                courseNum: 366
               - subject: POL
-                course_num: 367
+                courseNum: 367
               - subject: POL
-                course_num: 368
+                courseNum: 368
               - subject: POL
-                course_num: 369
+                courseNum: 369
               - subject: POL
-                course_num: 371
+                courseNum: 371
               - subject: PHI
-                course_num: 277
+                courseNum: 277
               - subject: PHI
-                course_num: 375
+                courseNum: 375
               - subject: PHI
-                course_num: 377
+                courseNum: 377
               - subject: POL
-                course_num: 390
+                courseNum: 390
               - subject: POL
-                course_num: 401
+                courseNum: 401
           - name: "Political Behavior and Political Psychology"
-            type: "course_set"
-            num_courses_required: 4
+            type: "courseSet"
+            numCoursesRequired: 4
             courses:
               - subject: POL
-                course_num: 270
+                courseNum: 270
               - subject: POL
-                course_num: 303
+                courseNum: 303
               - subject: POL
-                course_num: 317
+                courseNum: 317
               - subject: POL
-                course_num: 318
+                courseNum: 318
               - subject: POL
-                course_num: 323
+                courseNum: 323
               - subject: POL
-                course_num: 344
+                courseNum: 344
               - subject: POL
-                course_num: 346
+                courseNum: 346
               - subject: POL
-                course_num: 347
+                courseNum: 347
               - subject: POL
-                course_num: 348
+                courseNum: 348
               - subject: POL
-                course_num: 349
+                courseNum: 349
               - subject: POL
-                course_num: 350
+                courseNum: 350
               - subject: POL
-                course_num: 351
+                courseNum: 351
               - subject: POL
-                course_num: 352
+                courseNum: 352
               - subject: POL
-                course_num: 353
+                courseNum: 353
               - subject: POL
-                course_num: 367
+                courseNum: 367
               - subject: POL
-                course_num: 368
+                courseNum: 368
               - subject: POL
-                course_num: 369
+                courseNum: 369
               - subject: POL
-                course_num: 371
+                courseNum: 371
               - subject: POL
-                course_num: 373
+                courseNum: 373
               - subject: POL
-                course_num: 375
+                courseNum: 375
               - subject: PHI
-                course_num: 379
+                courseNum: 379
               - subject: POL
-                course_num: 390
+                courseNum: 390
               - subject: POL
-                course_num: 401
+                courseNum: 401
       - name: Electives
-        type: "course_credit_fulfillment"
-        num_credits_required: 12
-        course_exceptions_max_credit: 0
+        type: "courseCreditFulfillment"
+        numCreditsRequired: 12
+        courseExceptionsMaxCredit: 0
         courses:
           - subject: POL
-            course_num_range: [300, 499]
-        excluded_courses:
+            courseNumRange: [300, 499]
+        excludedCourses:
           - subject: POL
-            course_num: 475
+            courseNum: 475
           - subject: POL
-            course_num: 476
+            courseNum: 476
       - name: Study in Related Areas
-        type: "course_set"
-        num_courses_required: 2
+        type: "courseSet"
+        numCoursesRequired: 2
         courses:
           - subject: AAS
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: AFS
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: ANT
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: BUS
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: ECO
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: GLI
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: HIS
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: JRN
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: PHI
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: PSY
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: SOC
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: WST
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
       - name: Methodology Requirement
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: POL
-            course_num: 201
+            courseNum: 201
           - subject: AMS
-            course_num: 102
+            courseNum: 102
           - subject: AMS
-            course_num: 110
+            courseNum: 110
           - subject: BIO
-            course_num: 201
+            courseNum: 201
           - subject: BUS
-            course_num: 215
+            courseNum: 215
           - subject: ECO
-            course_num: 320
+            courseNum: 320
           - subject: PSY
-            course_num: 201
+            courseNum: 201
           - subject: SOC
-            course_num: 202
+            courseNum: 202
       - name: Upper-Division Writing Requirement
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: POL
-            course_num: 368
+            courseNum: 368
           - subject: POL
-            course_num: 459
+            courseNum: 459
           - subject: POL
-            course_num: 496
+            courseNum: 496
   PSY:
     name: Psychology
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
-    min_credits: null
-    minor_required: false
-    minor_college: null
+    minCredits: null
+    minorRequired: false
+    minorCollege: null
     associatedCollege: CAS
     requirements:
       - name: Introduction to Psychology
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: PSY
-            course_num: 103
+            courseNum: 103
       - name: Statistics Course
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: PSY
-            course_num: 201
+            courseNum: 201
           - subject: AMS
-            course_num: 102
+            courseNum: 102
           - subject: AMS
-            course_num: 110
+            courseNum: 110
           - subject: AMS
-            course_num: 310
+            courseNum: 310
           - subject: BUS
-            course_num: 215
+            courseNum: 215
           - subject: ECO
-            course_num: 320
+            courseNum: 320
           - subject: POL
-            course_num: 201
+            courseNum: 201
           - subject: SOC
-            course_num: 202
+            courseNum: 202
       - name: Research and Writing in Psychology
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: PSY
-            course_num: 310
+            courseNum: 310
       - name: Survey Courses in Psychology (Group A)
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: PSY
-            course_num: 220
+            courseNum: 220
           - subject: PSY
-            course_num: 230
+            courseNum: 230
           - subject: PSY
-            course_num: 240
+            courseNum: 240
       - name: Survey Courses in Psychology (Group B)
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: PSY
-            course_num: 250
+            courseNum: 250
           - subject: PSY
-            course_num: 260
+            courseNum: 260
       - name: Survey Courses in Psychology (Group A/B)
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: PSY
-            course_num: 220
+            courseNum: 220
           - subject: PSY
-            course_num: 230
+            courseNum: 230
           - subject: PSY
-            course_num: 240
+            courseNum: 240
           - subject: PSY
-            course_num: 250
+            courseNum: 250
           - subject: PSY
-            course_num: 260
+            courseNum: 260
       - name: One PSY Course
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: PSY
-            course_num_range: [200, 499]
-        excluded_courses:
+            courseNumRange: [200, 499]
+        excludedCourses:
           - subject: PSY
-            course_num: 201
+            courseNum: 201
           - subject: PSY
-            course_num: 273
+            courseNum: 273
           - subject: PSY
-            course_num: 283
+            courseNum: 283
           - subject: PSY
-            course_num: 300
+            courseNum: 300
           - subject: PSY
-            course_num: 310
+            courseNum: 310
           - subject: PSY
-            course_num: 399
+            courseNum: 399
           - subject: PSY
-            course_num: 447
+            courseNum: 447
           - subject: PSY
-            course_num: 475
+            courseNum: 475
           - subject: PSY
-            course_num: 476
+            courseNum: 476
           - subject: PSY
-            course_num: 487
+            courseNum: 487
           - subject: PSY
-            course_num: 488
+            courseNum: 488
           - subject: PSY
-            course_num: 495
+            courseNum: 495
           - subject: PSY
-            course_num: 496
+            courseNum: 496
       - name: Four PSY Courses
-        type: "course_set"
-        num_courses_required: 4
+        type: "courseSet"
+        numCoursesRequired: 4
         courses:
           - subject: PSY
-            course_num_range: [301, 383]
-        excluded_courses:
+            courseNumRange: [301, 383]
+        excludedCourses:
           - subject: PSY
-            course_num: 310
+            courseNum: 310
       - name: Upper-Division Writing Requirement
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: PSY
-            course_num: 310
+            courseNum: 310
       - name: Mathematics
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: MAT
-            course_num: 118
+            courseNum: 118
           - subject: MAT
-            course_num: 119
+            courseNum: 119
           - subject: MAT
-            course_num: 122
+            courseNum: 122
           - subject: MAT
-            course_num: 123
+            courseNum: 123
           - subject: MAT
-            course_num: 125
+            courseNum: 125
           - subject: MAT
-            course_num: 126
+            courseNum: 126
           - subject: MAT
-            course_num: 130
+            courseNum: 130
           - subject: MAT
-            course_num: 131
+            courseNum: 131
           - subject: MAT
-            course_num: 132
+            courseNum: 132
       - name: Biology
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: BIO
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: HAN
-            course_num: 200
+            courseNum: 200
           - subject: HAN
-            course_num: 202
+            courseNum: 202
       - name: Philosophy
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: PHI
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
       - name: Social Science
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: ANT
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: HIS
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: POL
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: SOC
-            course_num_range: [100, 499]
-        course_exceptions:
+            courseNumRange: [100, 499]
+        courseExceptions:
           - subject: SOC
-            course_num: 201
+            courseNum: 201
           - subject: SOC
-            course_num: 202
+            courseNum: 202
           - subject: POL
-            course_num: 201
+            courseNum: 201
       - name: Concentration (2 Upper-Division Courses)
-        type: "course_set_collection"
-        num_courses_required: 2
+        type: "courseSetCollection"
+        numCoursesRequired: 2
         courses:
           - subject: AFS
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: ANT
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: AMS
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: BIO
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: CSE
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: ECO
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: HIS
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: LIN
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: MKT
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: MAT
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: PHI
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: POL
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: SOC
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: WST
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: WRT
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
       - name: Concentration (2 Upper-Division Courses)
-        type: "course_set_collection"
-        num_courses_required: 2
+        type: "courseSetCollection"
+        numCoursesRequired: 2
         courses:
           - subject: AFS
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: ANT
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: AMS
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: BIO
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: CSE
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: ECO
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: HIS
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: LIN
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: MKT
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: MAT
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: PHI
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: POL
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: SOC
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: WST
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
           - subject: WRT
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
   ECO:
     name: Economics
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
-    min_credits: 46
-    minor_required: false
-    minor_college: null
+    minCredits: 46
+    minorRequired: false
+    minorCollege: null
     associatedCollege: CAS
     requirements:
       - name: Introduction To Economics
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: ECO
-            course_num: 110
+            courseNum: 110
           - subject: ECO
-            course_num: 111
+            courseNum: 111
       - name: Intermediate Economics Courses
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: ECO
-            course_num: 303
+            courseNum: 303
           - subject: ECO
-            course_num: 305
+            courseNum: 305
           - subject: ECO
-            course_num: 320
+            courseNum: 320
           - subject: ECO
-            course_num: 321
+            courseNum: 321
       - name: Elective
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: ECO
-            course_num: 310
+            courseNum: 310
           - subject: ECO
-            course_num: 322
+            courseNum: 322
           - subject: ECO
-            course_num: 323
+            courseNum: 323
           - subject: ECO
-            course_num: 324
+            courseNum: 324
           - subject: ECO
-            course_num: 326
+            courseNum: 326
           - subject: ECO
-            course_num: 329
+            courseNum: 329
           - subject: ECO
-            course_num: 348
+            courseNum: 348
           - subject: ECO
-            course_num: 351
+            courseNum: 351
           - subject: ECO
-            course_num: 352
+            courseNum: 352
           - subject: ECO
-            course_num: 354
+            courseNum: 354
           - subject: ECO
-            course_num: 355
+            courseNum: 355
           - subject: ECO
-            course_num: 357
+            courseNum: 357
           - subject: ECO
-            course_num: 360
+            courseNum: 360
           - subject: ECO
-            course_num: 362
+            courseNum: 362
           - subject: ECO
-            course_num: 383
+            courseNum: 383
           - subject: ECO
-            course_num: 386
+            courseNum: 386
           - subject: ECO
-            course_num: 389
+            courseNum: 389
       - name: Four Electives
-        type: "course_set"
-        num_courses_required: 4
+        type: "courseSet"
+        numCoursesRequired: 4
         courses:
           - subject: ECO
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
       - name: One Additional Course
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: ECO
-            course_num_range: [300, 499]
-        excluded_courses:
+            courseNumRange: [300, 499]
+        excludedCourses:
           - subject: ECO
-            course_num: 359
+            courseNum: 359
           - subject: ECO
-            course_num: 459
+            courseNum: 459
       - name: Mathematics
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: MAT
-            course_num: 125
+            courseNum: 125
           - subject: AMS
-            course_num: 151
+            courseNum: 151
       - name: Upper-Division Writing Requirement
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: ECO
-            course_num: 359
+            courseNum: 359
 
 # Degree requirements for each minor, identified by a three letter code
-minor_degree_requirements:
+minorDegreeRequirements:
   CSE:
     name: Computer Science
     version: { semester: Fall, year: 2025 }
     restricted: true
-    min_credits: null
+    minCredits: null
     associatedCollege: CEAS
     requirements:
       - name: OOP and Data Structures
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: CSE
-            course_num: 114
+            courseNum: 114
           - subject: CSE
-            course_num: 214
+            courseNum: 214
       - name: CS Course
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: CSE
-            course_num: 307
+            courseNum: 307
           - subject: CSE
-            course_num: 220
+            courseNum: 220
       - name: Three Upper Division Courses
-        type: "course_set"
-        num_courses_required: 3
+        type: "courseSet"
+        numCoursesRequired: 3
         courses:
           - subject: CSE
-            course_num_range: [300, 499]
-        excluded_courses:
+            courseNumRange: [300, 499]
+        excludedCourses:
           - subject: CSE
-            course_num: 300
+            courseNum: 300
           - subject: CSE
-            course_num: 301
+            courseNum: 301
           - subject: CSE
-            course_num: 312
+            courseNum: 312
           - subject: CSE
-            course_num: 475
+            courseNum: 475
           - subject: CSE
-            course_num: 487
+            courseNum: 487
           - subject: CSE
-            course_num: 488
+            courseNum: 488
       - name: One Additional Course
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: CSE
-            course_num_range: [100, 499]
-        excluded_courses:
+            courseNumRange: [100, 499]
+        excludedCourses:
           - subject: CSE
-            course_num: 300
+            courseNum: 300
           - subject: CSE
-            course_num: 301
+            courseNum: 301
           - subject: CSE
-            course_num: 312
+            courseNum: 312
           - subject: CSE
-            course_num: 475
+            courseNum: 475
           - subject: CSE
-            course_num: 487
+            courseNum: 487
           - subject: CSE
-            course_num: 488
+            courseNum: 488
   AMS:
     name: Applied Mathematics and Statistics
     version: { semester: Fall, year: 2025 }
     restricted: true
-    min_credits: null
+    minCredits: null
     associatedCollege: CEAS
     requirements:
       - name: Calculus
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        course_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: Applied Calculus I/II
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: AMS
-                course_num: 151
+                courseNum: 151
               - subject: AMS
-                course_num: 161
+                courseNum: 161
           - name: Calculus A/B/C
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: MAT
-                course_num: 125
+                courseNum: 125
               - subject: MAT
-                course_num: 126
+                courseNum: 126
               - subject: MAT
-                course_num: 127
+                courseNum: 127
           - name: Calculus I/II
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: MAT
-                course_num: 131
+                courseNum: 131
               - subject: MAT
-                course_num: 132
+                courseNum: 132
           - name: MAT 141/142
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: MAT
-                course_num: 141
+                courseNum: 141
               - subject: MAT
-                course_num: 142
+                courseNum: 142
       - name: Linear Algebra
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AMS
-            course_num: 210
+            courseNum: 210
           - subject: MAT
-            course_num: 211
+            courseNum: 211
       - name: Core AMS Courses
-        type: "course_set_collection"
-        num_course_sets_required: 1
-        courses_sets:
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
           - name: AMS 301 & 310
-            type: "course_set"
-            num_courses_required: 1
+            type: "courseSet"
+            numCoursesRequired: 1
             courses:
               - subject: AMS
-                course_num: 301
+                courseNum: 301
               - subject: AMS
-                course_num: 310
+                courseNum: 310
           - name: AMS 311
-            type: "course_set"
-            num_courses_required: 1
+            type: "courseSet"
+            numCoursesRequired: 1
             courses:
               - subject: AMS
-                course_num: 311
+                courseNum: 311
       - name: Three Additional Upper-Division AMS Courses
-        type: "course_set"
-        num_courses_required: 3
+        type: "courseSet"
+        numCoursesRequired: 3
         courses:
           - subject: AMS
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
   BIO:
     name: Biology
     version: { semester: Fall, year: 2025 }
     restricted: false
-    min_credits: null
+    minCredits: null
     associatedCollege: CAS
     requirements:
       - name: Fundamentals of Biology
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: BIO
-            course_num: 201
+            courseNum: 201
           - subject: BIO
-            course_num: 202
+            courseNum: 202
           - subject: BIO
-            course_num: 203
+            courseNum: 203
       - name: Fundamentals of Scientific Inquiry in the Biological Sciences I
-        type: "course_set"
-        num_courses_required: all
+        type: "courseSet"
+        numCoursesRequired: -1
         courses:
           - subject: BIO
-            course_num: 204
+            courseNum: 204
       - name: Fundamentals of Scientific Inquiry in the Biological Sciences IIA/IIB
-        type: "course_set"
-        num_courses_required: 1
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: BIO
-            course_num: 205
+            courseNum: 205
           - subject: BIO
-            course_num: 207
+            courseNum: 207
       - name: Additional Upper Division Electives
-        type: "course_credit_fulfillment"
-        num_credits_required: 9
-        course_exceptions_max_credit: 1
+        type: "courseCreditFulfillment"
+        numCreditsRequired: 9
+        courseExceptionsMaxCredit: 1
         courses:
           - subject: BIO
-            course_num_range: [300, 499]
+            courseNumRange: [300, 499]
           - subject: EBH
-            course_num_range: [300, 499]
-        course_exceptions:
+            courseNumRange: [300, 499]
+        courseExceptions:
           - subject: BIO
-            course_num: 444
+            courseNum: 444
           - subject: BIO
-            course_num: 446
+            courseNum: 446
           - subject: BIO
-            course_num: 447
+            courseNum: 447
           - subject: BIO
-            course_num: 449
+            courseNum: 449
   POL:
     name: Political Science
     version: { semester: Fall, year: 2025 }
     restricted: false
-    min_credits: null
+    minCredits: null
     associatedCollege: CAS
     requirements:
       - name: Introductory Courses
-        type: "course_set_collection"
-        num_course_sets_required: 2
+        type: "courseSetCollection"
+        numCourseSetsRequired: 2
         courses:
           - name: World Politics
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: POL
-                course_num: 101
+                courseNum: 101
           - name: Introduction to American Government
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: POL
-                course_num: 102
+                courseNum: 102
           - name: Introduction to Comparative Politics
-            type: "course_set"
-            num_courses_required: all
+            type: "courseSet"
+            numCoursesRequired: -1
             courses:
               - subject: POL
-                course_num: 103
+                courseNum: 103
           - name: Introduction to Statistical Methods in Political Science
-            type: "course_set"
-            num_courses_required: 1
+            type: "courseSet"
+            numCoursesRequired: 1
             courses:
               - subject: POL
-                course_num: 201
+                courseNum: 201
               - subject: AMS
-                course_num: 102
+                courseNum: 102
               - subject: AMS
-                course_num: 110
+                courseNum: 110
               - subject: BIO
-                course_num: 211
+                courseNum: 211
               - subject: BUS
-                course_num: 215
+                courseNum: 215
               - subject: ECO
-                course_num: 320
+                courseNum: 320
               - subject: PSY
-                course_num: 201
+                courseNum: 201
               - subject: SOC
-                course_num: 202
+                courseNum: 202
       - name: Political Science Electives
-        type: "course_set"
-        num_courses_required: 2
+        type: "courseSet"
+        numCoursesRequired: 2
         courses:
           - subject: POL
-            course_num_range: [100, 499]
+            courseNumRange: [100, 499]
