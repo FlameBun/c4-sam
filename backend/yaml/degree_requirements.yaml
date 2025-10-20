@@ -85,7 +85,7 @@ majorDegreeRequirements:
       - name: Computer Science Electives
         type: "courseSet"
         numCoursesRequired: 6
-        courses:
+        courseNumRanges:
           - subject: CSE
             courseNumRange: [300, 499]
         excludedCourses:
@@ -379,16 +379,17 @@ majorDegreeRequirements:
         numCreditsRequired: 18
         courseExceptionsMaxCredit: 6
         courses:
+          - subject: ECO
+            courseNum: 321
+          - subject: ECO
+            courseNum: 348
+        courseNumRanges:
           - subject: AMS
             courseNumRange: [302, 499]
           - subject: CSE
             courseNumRange: [302, 499]
           - subject: MAT
             courseNumRange: [310, 499]
-          - subject: ECO
-            courseNum: 321
-          - subject: ECO
-            courseNum: 348
         courseExceptions:
           - subject: AMS
             courseNum: 475
@@ -615,7 +616,7 @@ majorDegreeRequirements:
       - name: Advanced Biology Electives
         type: "courseSet"
         numCoursesRequired: 2
-        courses:
+        courseNumRanges:
           - subject: BIO
             courseNumRange: [300, 499]
         excludedCourses:
@@ -847,7 +848,7 @@ majorDegreeRequirements:
         type: "courseCreditFulfillment"
         numCreditsRequired: 12
         courseExceptionsMaxCredit: 0
-        courses:
+        courseNumRanges:
           - subject: POL
             courseNumRange: [300, 499]
         excludedCourses:
@@ -858,7 +859,7 @@ majorDegreeRequirements:
       - name: Study in Related Areas
         type: "courseSet"
         numCoursesRequired: 2
-        courses:
+        courseNumRanges:
           - subject: AAS
             courseNumRange: [300, 499]
           - subject: AFS
@@ -990,7 +991,7 @@ majorDegreeRequirements:
       - name: One PSY Course
         type: "courseSet"
         numCoursesRequired: 1
-        courses:
+        courseNumRanges:
           - subject: PSY
             courseNumRange: [200, 499]
         excludedCourses:
@@ -1023,7 +1024,7 @@ majorDegreeRequirements:
       - name: Four PSY Courses
         type: "courseSet"
         numCoursesRequired: 4
-        courses:
+        courseNumRanges:
           - subject: PSY
             courseNumRange: [301, 383]
         excludedCourses:
@@ -1061,22 +1062,23 @@ majorDegreeRequirements:
         type: "courseSet"
         numCoursesRequired: 1
         courses:
-          - subject: BIO
-            courseNumRange: [100, 499]
           - subject: HAN
             courseNum: 200
           - subject: HAN
             courseNum: 202
+        courseNumRanges:
+          - subject: BIO
+            courseNumRange: [100, 499]
       - name: Philosophy
         type: "courseSet"
         numCoursesRequired: 1
-        courses:
+        courseNumRanges:
           - subject: PHI
             courseNumRange: [100, 499]
       - name: Social Science
         type: "courseSet"
         numCoursesRequired: 1
-        courses:
+        courseNumRanges:
           - subject: ANT
             courseNumRange: [100, 499]
           - subject: HIS
@@ -1095,7 +1097,7 @@ majorDegreeRequirements:
       - name: Concentration (2 Upper-Division Courses)
         type: "courseSetCollection"
         numCoursesRequired: 2
-        courses:
+        courseNumRanges:
           - subject: AFS
             courseNumRange: [300, 499]
           - subject: ANT
@@ -1129,7 +1131,7 @@ majorDegreeRequirements:
       - name: Concentration (2 Upper-Division Courses)
         type: "courseSetCollection"
         numCoursesRequired: 2
-        courses:
+        courseNumRanges:
           - subject: AFS
             courseNumRange: [100, 499]
           - subject: ANT
@@ -1231,13 +1233,13 @@ majorDegreeRequirements:
       - name: Four Electives
         type: "courseSet"
         numCoursesRequired: 4
-        courses:
+        courseNumRanges:
           - subject: ECO
             courseNumRange: [300, 499]
       - name: One Additional Course
         type: "courseSet"
         numCoursesRequired: 1
-        courses:
+        courseNumRanges:
           - subject: ECO
             courseNumRange: [300, 499]
         excludedCourses:
@@ -1288,7 +1290,7 @@ minorDegreeRequirements:
       - name: Three Upper Division Courses
         type: "courseSet"
         numCoursesRequired: 3
-        courses:
+        courseNumRanges:
           - subject: CSE
             courseNumRange: [300, 499]
         excludedCourses:
@@ -1307,7 +1309,7 @@ minorDegreeRequirements:
       - name: One Additional Course
         type: "courseSet"
         numCoursesRequired: 1
-        courses:
+        courseNumRanges:
           - subject: CSE
             courseNumRange: [100, 499]
         excludedCourses:
@@ -1397,7 +1399,7 @@ minorDegreeRequirements:
       - name: Three Additional Upper-Division AMS Courses
         type: "courseSet"
         numCoursesRequired: 3
-        courses:
+        courseNumRanges:
           - subject: AMS
             courseNumRange: [300, 499]
   BIO:
@@ -1435,7 +1437,7 @@ minorDegreeRequirements:
         type: "courseCreditFulfillment"
         numCreditsRequired: 9
         courseExceptionsMaxCredit: 1
-        courses:
+        courseNumRanges:
           - subject: BIO
             courseNumRange: [300, 499]
           - subject: EBH
@@ -1501,6 +1503,6 @@ minorDegreeRequirements:
       - name: Political Science Electives
         type: "courseSet"
         numCoursesRequired: 2
-        courses:
+        courseNumRanges:
           - subject: POL
             courseNumRange: [100, 499]
