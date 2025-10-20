@@ -34,7 +34,7 @@ export default function PublicRoute() {
         return <Navigate to="/search/students" replace />;
       case "registrar":
         // TEMPORARY (Replace path with "/search/users" later)
-        return <Navigate to="/import/user-data" replace />;
+        return <Navigate to="/search/users/students" replace />;
       default:
         return <Navigate to="/404" replace />; // Should never be rendered in normal use
     }
