@@ -1,8 +1,8 @@
 # Degree requirements for each major, identified by a three letter code
 majorDegreeRequirements:
-  CSE:
+  - major: CSE
     degree: BS
-    version: { semester: Fall, year: 2025 }
+    version: { semester: Fall, year: 2024 }
     restricted: true
 
     # Minimum credits required for the major/minor
@@ -275,7 +275,7 @@ majorDegreeRequirements:
         numCoursesRequired: -1
         courses: [{ subject: CSE, courseNum: 312 }]
 
-  AMS:
+  - major: AMS
     degree: BS
     version: { semester: Fall, year: 2025 }
     restricted: true
@@ -404,8 +404,7 @@ majorDegreeRequirements:
         type: "courseSet"
         numCoursesRequired: -1
         courses: [{ subject: AMS, courseNum: 300 }]
-
-  BIO:
+  - major: BIO
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -645,7 +644,7 @@ majorDegreeRequirements:
             courseNum: 488
           - subject: BIO
             courseNum: 489
-  POL:
+  - major: POL
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -910,7 +909,7 @@ majorDegreeRequirements:
             courseNum: 459
           - subject: POL
             courseNum: 496
-  PSY:
+  - major: PSY
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -1157,7 +1156,7 @@ majorDegreeRequirements:
             courseNumRange: [100, 499]
           - subject: WRT
             courseNumRange: [100, 499]
-  ECO:
+  - major: ECO
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -1258,7 +1257,7 @@ majorDegreeRequirements:
 
 # Degree requirements for each minor, identified by a three letter code
 minorDegreeRequirements:
-  CSE:
+  - minor: CSE
     version: { semester: Fall, year: 2025 }
     restricted: true
     minCredits: null
@@ -1318,7 +1317,7 @@ minorDegreeRequirements:
             courseNum: 487
           - subject: CSE
             courseNum: 488
-  AMS:
+  - minor: AMS
     version: { semester: Fall, year: 2025 }
     restricted: true
     minCredits: null
@@ -1394,7 +1393,7 @@ minorDegreeRequirements:
         courseRanges:
           - subject: AMS
             courseNumRange: [300, 499]
-  BIO:
+  - minor: BIO
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: null
@@ -1442,7 +1441,7 @@ minorDegreeRequirements:
             courseNum: 447
           - subject: BIO
             courseNum: 449
-  POL:
+  - minor: POL
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: null
@@ -1496,3 +1495,112 @@ minorDegreeRequirements:
         courseRanges:
           - subject: POL
             courseNumRange: [100, 499]
+
+majorAdmissionRequirements:
+  - major: CSE
+    degree: BS
+    version: { semester: Fall, year: 2024 }
+    associatedCollege: CEAS
+    restricted: true
+    minCumGpa: 3.00
+    courseRequirements:
+      - minGradeRequired: B-
+        numCoursesRequired: -1
+        courses:
+          - subject: CSE
+            courseNum: 114
+          - subject: CSE
+            courseNum: 214
+          - subject: CSE
+            courseNum: 215
+    minGpaRequirement:
+      minGpa: 3.20
+      courses:
+        - subject: CSE
+          courseNum: 114
+        - subject: CSE
+          courseNum: 214
+        - subject: CSE
+          courseNum: 215
+  - major: AMS
+    degree: BS
+    version: { semester: Fall, year: 2025 }
+    associatedCollege: CEAS
+    restricted: true
+    minCumGpa: null
+    courseRequirements:
+      - minGradeRequired: B-
+        numCoursesRequired: 1
+        courses:
+          - subject: AMS
+            courseNum: 210
+          - subject: MAT
+            courseNum: 211
+      - minGradeRequired: B-
+        numCoursesRequired: 1
+        courses:
+          - subject: AMS
+            courseNum: 261
+          - subject: MAT
+            courseNum: 203
+    minGpaRequirement:
+      minGpa: 2.80
+      courses:
+        - subject: MAT
+          courseNum: 125
+        - subject: MAT
+          courseNum: 126
+        - subject: MAT
+          courseNum: 127
+        - subject: MAT
+          courseNum: 131
+        - subject: MAT
+          courseNum: 132
+        - subject: MAT
+          courseNum: 203
+        - subject: AMS
+          courseNum: 151
+        - subject: AMS
+          courseNum: 161
+        - subject: AMS
+          courseNum: 261
+        - subject: MAT
+          courseNum: 211
+        - subject: AMS
+          courseNum: 210
+
+minorAdmissionRequirements:
+  - minor: CSE
+    version: { semester: Fall, year: 2024 }
+    associatedCollege: CEAS
+    restricted: true
+    minCumGpa: 3.00
+    courseRequirements:
+      - minGradeRequired: B-
+        numCoursesRequired: -1
+        courses:
+          - subject: CSE
+            courseNum: 114
+      - minGradeRequired: B-
+        numCoursesRequired: 1
+        courses:
+          - subject: CSE
+            courseNum: 214
+          - subject: CSE
+            courseNum: 215
+    minGpaRequirement:
+      minGpa: 3.20
+      courses:
+        - subject: CSE
+          courseNum: 114
+        - subject: CSE
+          courseNum: 214
+        - subject: CSE
+          courseNum: 215
+  - minor: AMS
+    version: { semester: Fall, year: 2025 }
+    associatedCollege: CEAS
+    restricted: true
+    minCumGpa: null
+    courseRequirements: []
+    minGpaRequirement: null

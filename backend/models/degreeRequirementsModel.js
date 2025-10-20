@@ -119,11 +119,11 @@ const courseCreditFulfillmentSchema = new Schema({
 // Degree requirements; also can be considered Program requirements
 const degreeRequirementsSchema = new Schema(
   {
-    // DO NOT NEED TO SPECIFY TYPE; if using MajorRequirements/MinorRequirements model, appropriate
+    // DO NOT NEED TO SPECIFY TYPE; if using MajorDegreeRequirements/MinorDegreeRequirements model, appropriate
     // type is set automatically.
     type: {
       type: String,
-      enum: ["major", "minor"],
+      enum: ["majorDegreeRequirements", "minorDegreeRequirements"],
       required: true,
     },
     version: {
@@ -158,26 +158,29 @@ degreeRequirementsSchema.index({ "minor.minorRef": 1 });
 
 export const DegreeRequirements = mongoose.model("DegreeRequirements", degreeRequirementsSchema);
 
-export const MajorRequirements = DegreeRequirements.discriminator(
-  "major",
+export const MajorDegreeRequirements = DegreeRequirements.discriminator(
+  "majorDegreeRequirements",
   new Schema(
     {
       major: {
-        type: new Schema({
-          majorName: {
-            type: String,
-            required: true,
+        type: new Schema(
+          {
+            majorName: {
+              type: String,
+              required: true,
+            },
+            degree: {
+              type: String,
+              required: true,
+            },
+            majorRef: {
+              type: Schema.Types.ObjectId,
+              ref: "Program",
+              required: true,
+            },
           },
-          degree: {
-            type: String,
-            required: true,
-          },
-          majorRef: {
-            type: Schema.Types.ObjectId,
-            ref: "Program",
-            required: true,
-          },
-        }),
+          { _id: false }
+        ),
         required: true,
       },
       // Some majors (e.g., BIO) require a minor.
@@ -195,32 +198,35 @@ export const MajorRequirements = DegreeRequirements.discriminator(
   )
 );
 
-MajorRequirements.schema.index(
+MajorDegreeRequirements.schema.index(
   {
     "major.majorName": 1,
     "major.degree": 1,
     "version.year": 1,
     "version.semester": 1,
   },
-  { unique: true, partialFilterExpression: { type: "major" } }
+  { unique: true, partialFilterExpression: { type: "majorDegreeRequirements" } }
 );
 
-export const MinorRequirements = DegreeRequirements.discriminator(
-  "minor",
+export const MinorDegreeRequirements = DegreeRequirements.discriminator(
+  "minorDegreeRequirements",
   new Schema(
     {
       minor: {
-        type: new Schema({
-          minorName: {
-            type: String,
-            required: true,
+        type: new Schema(
+          {
+            minorName: {
+              type: String,
+              required: true,
+            },
+            minorRef: {
+              type: Schema.Types.ObjectId,
+              ref: "Program",
+              required: true,
+            },
           },
-          minorRef: {
-            type: Schema.Types.ObjectId,
-            ref: "Program",
-            required: true,
-          },
-        }),
+          { _id: false }
+        ),
         required: true,
       },
     },
@@ -228,11 +234,11 @@ export const MinorRequirements = DegreeRequirements.discriminator(
   )
 );
 
-MinorRequirements.schema.index(
+MinorDegreeRequirements.schema.index(
   {
     "minor.minorName": 1,
     "version.year": 1,
     "version.semester": 1,
   },
-  { unique: true, partialFilterExpression: { type: "minor" } }
+  { unique: true, partialFilterExpression: { type: "minorDegreeRequirements" } }
 );

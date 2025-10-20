@@ -1,103 +1,108 @@
-admission_requirements:
-  - CSE:
-      version: {semester: Fall, year: 2024}
-      type: "MAJOR"
-      minCumGPA: 3.00
-      course_requirements:
-        - minGradeRequired: B-
-          num_courses_required: all
-          courses:
-            - department: CSE
-              course_num: 114
-            - department: CSE
-              course_num: 214
-            - department: CSE
-              course_num: 215
-      min_gpa_requirement:
-        min_gpa: 3.20
+majorAdmissionRequirements:
+  - major: CSE
+    degree: BS
+    version: { semester: Fall, year: 2024 }
+    associatedCollege: CEAS
+    restricted: true
+    minCumGpa: 3.00
+    courseRequirements:
+      - minGradeRequired: B-
+        numCoursesRequired: -1
         courses:
-          - department: CSE
-            course_num: 114
-          - department: CSE
-            course_num: 214
-          - department: CSE
-            course_num: 215
-
-  - CSE:
-      version: {semester: Fall, year: 2024}
-      type: "MINOR"
-      minCumGPA: 3.00
-      course_requirements:
-        - minGradeRequired: B-
-          num_courses_required: all
-          courses:
-            - department: CSE
-              course_num: 114
-        - minGradeRequired: B-
-          num_courses_required: 1
-          courses:
-            - department: CSE
-              course_num: 214
-            - department: CSE
-              course_num: 215
-      min_gpa_requirement:
-        min_gpa: 3.20
+          - subject: CSE
+            courseNum: 114
+          - subject: CSE
+            courseNum: 214
+          - subject: CSE
+            courseNum: 215
+    minGpaRequirement:
+      minGpa: 3.20
+      courses:
+        - subject: CSE
+          courseNum: 114
+        - subject: CSE
+          courseNum: 214
+        - subject: CSE
+          courseNum: 215
+  - major: AMS
+    degree: BS
+    version: { semester: Fall, year: 2025 }
+    associatedCollege: CEAS
+    restricted: true
+    minCumGpa: null
+    courseRequirements:
+      - minGradeRequired: B-
+        numCoursesRequired: 1
         courses:
-          - department: CSE
-            course_num: 114
-          - department: CSE
-            course_num: 214
-          - department: CSE
-            course_num: 215
-
-  - AMS:
-      version: {semester: Fall, year: 2025}
-      type: "MAJOR"
-      minCumGPA: null
-      course_requirements:
-        - minGradeRequired: B-
-          num_courses_required: 1
-          courses:
-            - department: AMS
-              course_num: 210
-            - department: MAT
-              course_num: 211
-        - minGradeRequired: B-
-          num_courses_required: 1
-          courses:
-            - department: AMS
-              course_num: 261
-            - department: MAT
-              course_num: 203
-      min_gpa_requirement:
-        min_gpa: 2.80
+          - subject: AMS
+            courseNum: 210
+          - subject: MAT
+            courseNum: 211
+      - minGradeRequired: B-
+        numCoursesRequired: 1
         courses:
-          - department: MAT
-            course_num: 125
-          - department: MAT
-            course_num: 126
-          - department: MAT
-            course_num: 127
-          - department: MAT
-            course_num: 131
-          - department: MAT
-            course_num: 132
-          - department: MAT
-            course_num: 203
-          - department: AMS
-            course_num: 151
-          - department: AMS
-            course_num: 161
-          - department: AMS
-            course_num: 261
-          - department: MAT
-            course_num: 211
-          - department: AMS
-            course_num: 210
+          - subject: AMS
+            courseNum: 261
+          - subject: MAT
+            courseNum: 203
+    minGpaRequirement:
+      minGpa: 2.80
+      courses:
+        - subject: MAT
+          courseNum: 125
+        - subject: MAT
+          courseNum: 126
+        - subject: MAT
+          courseNum: 127
+        - subject: MAT
+          courseNum: 131
+        - subject: MAT
+          courseNum: 132
+        - subject: MAT
+          courseNum: 203
+        - subject: AMS
+          courseNum: 151
+        - subject: AMS
+          courseNum: 161
+        - subject: AMS
+          courseNum: 261
+        - subject: MAT
+          courseNum: 211
+        - subject: AMS
+          courseNum: 210
 
-  - AMS:
-      version: {semester: Fall, year: 2025}
-      type: "MINOR"
-      minCumGPA: null
-      course_requirements: null
-      min_gpa_requirement: null
+minorAdmissionRequirements:
+  - minor: CSE
+    version: { semester: Fall, year: 2024 }
+    associatedCollege: CEAS
+    restricted: true
+    minCumGpa: 3.00
+    courseRequirements:
+      - minGradeRequired: B-
+        numCoursesRequired: -1
+        courses:
+          - subject: CSE
+            courseNum: 114
+      - minGradeRequired: B-
+        numCoursesRequired: 1
+        courses:
+          - subject: CSE
+            courseNum: 214
+          - subject: CSE
+            courseNum: 215
+    minGpaRequirement:
+      minGpa: 3.20
+      courses:
+        - subject: CSE
+          courseNum: 114
+        - subject: CSE
+          courseNum: 214
+        - subject: CSE
+          courseNum: 215
+  - minor: AMS
+    version: { semester: Fall, year: 2025 }
+    associatedCollege: CEAS
+    restricted: true
+    minCumGpa: null
+    courseRequirements: []
+    minGpaRequirement: null

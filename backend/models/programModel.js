@@ -15,9 +15,9 @@ const programSchema = new Schema({
     type: Boolean,
     required: true,
   },
+  // Only applicable to majors
   degree: {
     type: String,
-    default: null, // Not applicable to minors
   },
   collegeAcronym: {
     type: String,
