@@ -25,7 +25,14 @@ const programSchema = new Schema({
   },
 });
 
-programSchema.index({ name: 1, degree: 1, type: 1 }, { unique: true });
+programSchema.index(
+  { name: 1, degree: 1, type: 1 },
+  { unique: true, partialFilterExpression: { type: "major" } }
+);
+programSchema.index(
+  { name: 1, type: 1 },
+  { unique: true, partialFilterExpression: { type: "minor" } }
+);
 programSchema.index({ type: 1 });
 
 const Program = mongoose.model("Program", programSchema);

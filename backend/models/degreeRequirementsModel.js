@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { termSchema } from "./shared/termSchema";
+import { termSchema } from "./shared/termSchema.js";
 
 const courseSubschema = new Schema(
   {
@@ -9,6 +9,20 @@ const courseSubschema = new Schema(
     },
     courseNum: {
       type: Number,
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
+const courseRangeSubschema = new Schema(
+  {
+    subject: {
+      type: String,
+      required: true,
+    },
+    courseNumRange: {
+      type: [Number, Number],
       required: true,
     },
   },
@@ -27,13 +41,14 @@ const baseRequirementSchema = new Schema(
   { discriminatorKey: "type", _id: false }
 );
 
+// Represents a set of courses to be fulfilled/partially fulfilled
 const courseSetSchema = new Schema({
   name: {
     type: String,
     required: true,
   },
-  // Number of courses required to fulfill in "courses" array or in the range of "courseNumRanges";
-  // -1 if all courses are required.
+  // Number of courses required to fulfill in "courses" array or "courseRanges";
+  // -1 if all courses are required in both "courses" and "courseRanges".
   numCoursesRequired: {
     type: Number,
     required: true,
@@ -41,11 +56,14 @@ const courseSetSchema = new Schema({
   courses: {
     type: [courseSubschema],
     required: true,
+    default: [],
   },
-  courseNumRanges: {
-    type: [new Schema({})],
+  courseRanges: {
+    type: [courseRangeSubschema],
     required: true,
+    default: [],
   },
+  // Courses that cannot satisfy this courseSet
   excludedCourses: {
     type: [courseSubschema],
     required: true,
@@ -53,7 +71,7 @@ const courseSetSchema = new Schema({
   },
 });
 
-// Represents a collection of course sets
+// Represents a collection of courseSets
 const courseSetCollectionSchema = new Schema({
   name: {
     type: String,
@@ -70,9 +88,39 @@ const courseSetCollectionSchema = new Schema({
   },
 });
 
+const courseCreditFulfillmentSchema = new Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  // Minimum number of credits required in "courses" and "courseRanges"
+  numCreditsRequired: {
+    type: Number,
+    required: true,
+  },
+  courses: {
+    type: [courseSubschema],
+    required: true,
+    default: [],
+  },
+  courseRanges: {
+    type: [courseRangeSubschema],
+    required: true,
+    default: [],
+  },
+  // Courses that cannot satisfy this courseCreditFulfillment
+  excludedCourses: {
+    type: [courseSubschema],
+    required: true,
+    default: [],
+  },
+});
+
 // Degree requirements; also can be considered Program requirements
 const degreeRequirementsSchema = new Schema(
   {
+    // DO NOT NEED TO SPECIFY TYPE; if using MajorRequirements/MinorRequirements model, appropriate
+    // type is set automatically.
     type: {
       type: String,
       enum: ["major", "minor"],
@@ -92,45 +140,99 @@ const degreeRequirementsSchema = new Schema(
       required: true,
     },
   },
-  { discriminatorKey: "type", collection: "degreeRequirements" }
+  { discriminatorKey: "type", collection: "degreerequirements" }
 );
 
+// Embedded discriminators
 degreeRequirementsSchema.path("requirements").discriminator("courseSet", courseSetSchema);
-
 degreeRequirementsSchema
   .path("requirements")
   .discriminator("courseSetCollection", courseSetCollectionSchema);
+degreeRequirementsSchema
+  .path("requirements")
+  .discriminator("courseCreditFulfillment", courseCreditFulfillmentSchema);
+
+// Indexes
+degreeRequirementsSchema.index({ "major.majorRef": 1 });
+degreeRequirementsSchema.index({ "minor.minorRef": 1 });
 
 export const DegreeRequirements = mongoose.model("DegreeRequirements", degreeRequirementsSchema);
 
 export const MajorRequirements = DegreeRequirements.discriminator(
   "major",
-  new Schema({
-    major: {
-      type: Schema.Types.ObjectId,
-      ref: "Program",
-      required: true,
+  new Schema(
+    {
+      major: {
+        type: new Schema({
+          majorName: {
+            type: String,
+            required: true,
+          },
+          degree: {
+            type: String,
+            required: true,
+          },
+          majorRef: {
+            type: Schema.Types.ObjectId,
+            ref: "Program",
+            required: true,
+          },
+        }),
+        required: true,
+      },
+      // Some majors (e.g., BIO) require a minor.
+      minorRequired: {
+        type: Boolean,
+        default: null,
+      },
+      // If a minor is required, the college the minor must be in may be specified as well.
+      minorCollege: {
+        type: String,
+        default: null,
+      },
     },
-    // Some majors (e.g., BIO) require a minor.
-    minorRequired: {
-      type: Boolean,
-      default: null,
-    },
-    // If a minor is required, the college the minor must be in may be specified as well.
-    minorCollege: {
-      type: String,
-      default: null,
-    },
-  })
+    { _id: false }
+  )
+);
+
+MajorRequirements.schema.index(
+  {
+    "major.majorName": 1,
+    "major.degree": 1,
+    "version.year": 1,
+    "version.semester": 1,
+  },
+  { unique: true, partialFilterExpression: { type: "major" } }
 );
 
 export const MinorRequirements = DegreeRequirements.discriminator(
   "minor",
-  new Schema({
-    minor: {
-      type: Schema.Types.ObjectId,
-      ref: "Program",
-      required: true,
+  new Schema(
+    {
+      minor: {
+        type: new Schema({
+          minorName: {
+            type: String,
+            required: true,
+          },
+          minorRef: {
+            type: Schema.Types.ObjectId,
+            ref: "Program",
+            required: true,
+          },
+        }),
+        required: true,
+      },
     },
-  })
+    { _id: false }
+  )
+);
+
+MinorRequirements.schema.index(
+  {
+    "minor.minorName": 1,
+    "version.year": 1,
+    "version.semester": 1,
+  },
+  { unique: true, partialFilterExpression: { type: "minor" } }
 );

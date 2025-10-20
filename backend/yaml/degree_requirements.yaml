@@ -1,7 +1,6 @@
 # Degree requirements for each major, identified by a three letter code
 majorDegreeRequirements:
   CSE:
-    name: Computer Science
     degree: BS
     version: { semester: Fall, year: 2025 }
     restricted: true
@@ -277,7 +276,6 @@ majorDegreeRequirements:
         courses: [{ subject: CSE, courseNum: 312 }]
 
   AMS:
-    name: Applied Mathematics and Statistics
     degree: BS
     version: { semester: Fall, year: 2025 }
     restricted: true
@@ -405,10 +403,9 @@ majorDegreeRequirements:
       - name: Upper Division Writing Requirement
         type: "courseSet"
         numCoursesRequired: -1
-        courses: { [subject: AMS, courseNum: 300] }
+        courses: [{ subject: AMS, courseNum: 300 }]
 
   BIO:
-    name: Biology
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -649,7 +646,6 @@ majorDegreeRequirements:
           - subject: BIO
             courseNum: 489
   POL:
-    name: Political Science
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -915,7 +911,6 @@ majorDegreeRequirements:
           - subject: POL
             courseNum: 496
   PSY:
-    name: Psychology
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -1095,7 +1090,7 @@ majorDegreeRequirements:
           - subject: POL
             courseNum: 201
       - name: Concentration (2 Upper-Division Courses)
-        type: "courseSetCollection"
+        type: "courseSet"
         numCoursesRequired: 2
         courseRanges:
           - subject: AFS
@@ -1129,7 +1124,7 @@ majorDegreeRequirements:
           - subject: WRT
             courseNumRange: [300, 499]
       - name: Concentration (2 Upper-Division Courses)
-        type: "courseSetCollection"
+        type: "courseSet"
         numCoursesRequired: 2
         courseRanges:
           - subject: AFS
@@ -1163,7 +1158,6 @@ majorDegreeRequirements:
           - subject: WRT
             courseNumRange: [100, 499]
   ECO:
-    name: Economics
     degree: BA
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -1265,7 +1259,6 @@ majorDegreeRequirements:
 # Degree requirements for each minor, identified by a three letter code
 minorDegreeRequirements:
   CSE:
-    name: Computer Science
     version: { semester: Fall, year: 2025 }
     restricted: true
     minCredits: null
@@ -1326,7 +1319,6 @@ minorDegreeRequirements:
           - subject: CSE
             courseNum: 488
   AMS:
-    name: Applied Mathematics and Statistics
     version: { semester: Fall, year: 2025 }
     restricted: true
     minCredits: null
@@ -1403,7 +1395,6 @@ minorDegreeRequirements:
           - subject: AMS
             courseNumRange: [300, 499]
   BIO:
-    name: Biology
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: null
@@ -1452,7 +1443,6 @@ minorDegreeRequirements:
           - subject: BIO
             courseNum: 449
   POL:
-    name: Political Science
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: null
