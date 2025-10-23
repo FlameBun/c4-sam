@@ -36,7 +36,7 @@ const enrolledStudentSchema = new Schema(
       default: null,
     },
     // The number of credits the student is taking the class for
-    creditsRewarded: {
+    credits: {
       type: Number,
       default: null,
     },

@@ -157,7 +157,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
       planned_minor_requirement_versions,
       graduation,
       transfer_courses,
-      classes, // NEED TO ADD LATER
+      classes,
       course_plan,
     } = student;
 
@@ -367,7 +367,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
                   student: studentDoc._id,
                   gpnc: importStudentClass.GPNC,
                   grade: importStudentClass.grade,
-                  creditsRewarded: importStudentClass.credits,
+                  credits: importStudentClass.credits,
                 },
               },
             },
