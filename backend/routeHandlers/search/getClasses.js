@@ -36,7 +36,7 @@ export async function getClasses(req, res) {
     );
     if (searchResult.success)
       return Result.success(res, 200, "Success", {
-        classes: [searchResult.data],
+        classes: searchResult.data,
         page: 1,
         pageSize: 1,
       });

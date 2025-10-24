@@ -253,9 +253,10 @@ export class ClassDao {
 
       if (!classData) {
         return {
-          success: false,
-          code: 404,
-          message: "Class not found",
+          success: true,
+          code: 200,
+          message: "No class found",
+          data: [],
         };
       }
 
