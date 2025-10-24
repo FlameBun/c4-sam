@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 
 import { ClassDao } from '../../dao/classDao.js';
 import AcademicCalendarDao from '../../dao/academicCalendarDao.js';
-import getCurrentDate from '../search/getCurrentDate.js';
+import getCurrentDate from '../currentDate/getCurrentDate.js';
 import Result from '../../models/result.js';
 import ShareMessage from '../../models/shareMessages.js';
 import { str2term } from '../../services/termUtils.js';

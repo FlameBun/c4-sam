@@ -36,7 +36,7 @@ export default function Header() {
   const { data: currentDate, isLoading } = useQuery({
     queryKey: ["currentDate"],
     queryFn: async () => {
-      const res = await api.get("/api/search/currentDate");
+      const res = await api.get("/api/current-date");
       return res.data;
     },
   });
@@ -57,7 +57,7 @@ export default function Header() {
       year: newDate.getFullYear() - current.getFullYear(),
     };
 
-    await api.put("/api/edit/currentDate", { newOffset: offset });
+    await api.put("/api/current-date", { newOffset: offset });
     setIsEditingDate(false);
   }
 

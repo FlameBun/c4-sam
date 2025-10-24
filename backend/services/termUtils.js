@@ -1,23 +1,23 @@
 import { semesterToOrderMap } from "../models/shared/termSchema.js";
 import AcademicCalendarDao from "../dao/academicCalendarDao.js";
-import getCurrentDate from "../routeHandlers/search/getCurrentDate.js";
+import getCurrentDate from "../routeHandlers/currentDate/getCurrentDate.js";
 
 class TempRes {
-    constructor() {
-        this.code = 200;
-        this.message = '';
-        this.data = null;
-    }
+  constructor() {
+    this.code = 200;
+    this.message = "";
+    this.data = null;
+  }
 
-    status(code) {
-        this.code = code;
-        return this;
-    }
+  status(code) {
+    this.code = code;
+    return this;
+  }
 
-    json(data) {
-        this.data = data;
-        return data;
-    }
+  json(data) {
+    this.data = data;
+    return data;
+  }
 }
 
 /**
