@@ -1,0 +1,287 @@
+registrars:
+- SBU_ID: 100765432
+  first_name: Rob
+  last_name: Rogers
+  email: rob.rogers@stonybrook.edu
+- SBU_ID: 100654321
+  first_name: Ralph
+  last_name: Randall
+  email: ralph.randall@stonybrook.edu
+- SBU_ID: 100765433
+  first_name: Patricia
+  last_name: Peterson
+  email: patricia.peterson@stonybrook.edu
+- SBU_ID: 100765434
+  first_name: Michael
+  last_name: Mitchell
+  email: michael.mitchell@stonybrook.edu
+
+academic_advisors:
+- SBU_ID: 100765431
+  first_name: Alan
+  last_name: Alda
+  email: alan.alda@stonybrook.edu
+  level: university
+  academic_unit: SBU
+- SBU_ID: 100765429
+  first_name: Jennifer
+  last_name: Jackson
+  email: jennifer.jackson@stonybrook.edu
+  level: college
+  academic_unit: CEAS
+- SBU_ID: 100765421
+  first_name: Vincent
+  last_name: Hayes
+  email: vincent.hayes@stonybrook.edu
+  level: college
+  academic_unit: CAS
+- SBU_ID: 100765439
+  first_name: Kevin
+  last_name: Kamper
+  email: kevin.kamper@stonybrook.edu
+  level: department
+  academic_unit: CSE
+- SBU_ID: 100765430
+  first_name: Lebron
+  last_name: James
+  email: lebron.james@stonybrook.edu
+  level: department
+  academic_unit: AMS
+- SBU_ID: 100765427
+  first_name: Lisa
+  last_name: Lewis
+  email: lisa.lewis@stonybrook.edu
+  level: department
+  academic_unit: BIO
+- SBU_ID: 100265429
+  first_name: Stephen
+  last_name: Curry
+  email: stephen.curry@stonybrook.edu
+  level: department
+  academic_unit: POL
+- SBU_ID: 102765421
+  first_name: Hansen
+  last_name: Yang
+  email: hansen.yang@stonybrook.edu
+  level: department
+  academic_unit: ECO
+- SBU_ID: 100765428
+  first_name: David
+  last_name: Dennis
+  email: david.dennis@stonybrook.edu
+  level: department
+  academic_unit: PSY
+
+instructors:
+- SBU_ID: 100987654
+  first_name: Scott
+  last_name: Stoller
+  email: scott.stoller@stonybrook.edu
+- SBU_ID: 100876543
+  first_name: Alan
+  last_name: Turing
+  email: alan.turing@stonybrook.edu
+- SBU_ID: 100876544
+  first_name: Grace
+  last_name: Hopper
+  email: grace.hopper@stonybrook.edu
+- SBU_ID: 100876545
+  first_name: Richard
+  last_name: Feynman
+  email: richard.feynman@stonybrook.edu
+- SBU_ID: 100876546
+  first_name: Emmy
+  last_name: Noether
+  email: emmy.noether@stonybrook.edu
+- SBU_ID: 100876547
+  first_name: Carl
+  last_name: Carlson
+  email: carl.carlson@stonybrook.edu
+
+students:
+- SBU_ID: 100123456
+  first_name: Charles
+  last_name: Brown
+  email: charlie.brown@stonybrook.edu
+  university_entry: {semester: Fall, year: 2020}
+  direct_admit: null
+  AOI: CSE
+  college:
+  majors: [CSE,AMS]
+  degrees: [BS,BS]
+  major_requirement_versions: [{semester: Fall, year: 2020}, {semester: Fall, year: 2021}]
+  minors: []
+  minor_requirement_versions: []
+  planned_majors: []
+  planned_major_requirement_versions: []
+  planned_degrees: []
+  planned_minors: [POL]
+  planned_minor_requirement_versions: [{semester: Fall, year: 2022}]
+  graduation: {semester: Fall, year: 2027}
+  transfer_courses:
+    - {class: CSE101, university: SCCC, credits: 3, department: CSE, course_num: 101, grade: A}
+    - {class: CSE999, university: SCCC, credits: 3, department: null, course_num: null, grade: null}
+  classes:
+    - {class_id: 12345, department: CSE, course_num: 101, section: 01, semester: Fall, year: 2020, credits: 3, GPNC: null, grade: A}
+    - {class_id: 23456, department: AMS, course_num: 151, section: 01, semester: Spring, year: 2021, credits: 3, GPNC: null, grade: A-}
+    - {class_id: 14903, department: AMS, course_num: 151, section: 01, semester: Spring, year: 2020, credits: 3, GPNC: null, grade: B+}
+    - {class_id: 34567, department: CSE, course_num: 214, section: 02, semester: SummerI, year: 2020, credits: 4, GPNC: B, grade: P}
+    - {class_id: 45678, department: AMS, course_num: 261, section: 01, semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+    - {class_id: 56789, department: CSE, course_num: 220, section: R01, semester: Spring, year: 2025, credits: 4, GPNC: null, grade: null}
+    - {class_id: 85429, department: AAS, course_num: 110, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: C+}
+    - {class_id: 93729, department: AAS, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: D}
+    - {class_id: 90572, department: CSE, course_num: 333, section: "01", semester: Fall, year: 2023, credits: 2, GPNC: null, grade: A}
+  course_plan:
+    - {department: CSE, course_num: 216, semester: Fall, year: 2026, credits: 3}
+    - {department: CSE, course_num: 320, semester: Spring, year: 2027, credits: 3}
+- SBU_ID: 115045776
+  first_name: Justin
+  last_name: Wu
+  email: justin.wu.2@stonybrook.edu
+  university_entry: {semester: Fall, year: 2022}
+  direct_admit: CSE
+  AOI:
+  college: CEAS
+  majors: [CSE,AMS]
+  degrees: [BS,BS]
+  major_requirement_versions: [{semester: Fall, year: 2022}, {semester: Spring, year: 2024}]
+  minors: []
+  minor_requirement_versions: []
+  planned_majors: []
+  planned_major_requirement_versions: []
+  planned_degrees: []
+  planned_minors: [ARS]
+  planned_minor_requirement_versions: [{semester: Fall, year: 2024}]
+  graduation: {semester: Spring, year: 2028}
+  transfer_courses:
+    - {class: CSE420, university: BING, credits: 3, department: CSE, course_num: 316, grade: A}
+    - {class: MEC111, university: BING, credits: 4, department: MEC, course_num: 416, grade: C}
+  classes:
+    # ----- UNKNOWN CLASSES -----
+    # Fall 2025
+    - {class_id: 77777, department: BIO, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: C, grade: P}
+    - {class_id: 76727, department: CSE, course_num: 351, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+    # Fall 2024
+    - {class_id: 12351, department: AAS, course_num: 110, section: "01", semester: Fall, year: 2024, credits: 3, GPNC: null, grade: C+}
+    # Spring 2024
+    - {class_id: 91136, department: CSE, course_num: 305, section: "01", semester: Spring, year: 2024, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91137, department: CSE, course_num: 361, section: "01", semester: Spring, year: 2024, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91138, department: WST, course_num: 102, section: "01", semester: Spring, year: 2024, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91139, department: AMS, course_num: 326, section: "01", semester: Spring, year: 2024, credits: 3, GPNC: null, grade: A}
+    # Fall 2023
+    - {class_id: 91132, department: CSE, course_num: 220, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: B}
+    - {class_id: 91133, department: AMS, course_num: 301, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91134, department: AMS, course_num: 361, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91135, department: LIN, course_num: 200, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+    # SummerI 2023
+    - {class_id: 91131, department: CSE, course_num: 216, section: "01", semester: SummerI, year: 2023, credits: 4, GPNC: null, grade: A}
+    # Spring 2023
+    - {class_id: 91835, department: CSE, course_num: 214, section: "01", semester: Spring, year: 2023, credits: 4, GPNC: null, grade: A-}
+    - {class_id: 91836, department: CSE, course_num: 215, section: "01", semester: Spring, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91837, department: AMS, course_num: 310, section: "01", semester: Spring, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91838, department: POL, course_num: 102, section: "01", semester: Spring, year: 2023, credits: 3, GPNC: null, grade: B-}
+    # Fall 2022
+    - {class_id: 91831, department: CSE, course_num: 114, section: "01", semester: Fall, year: 2022, credits: 4, GPNC: null, grade: B+}
+    - {class_id: 91832, department: AMS, course_num: 210, section: "01", semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91833, department: WRT, course_num: 102, section: "01", semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91834, department: MUS, course_num: 103, section: "01", semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
+    
+    # ----- KNOWN CLASSES -----
+    # Fall 2025
+    - {class_id: 85429, department: AAS, course_num: 110, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: A}
+    - {class_id: 93729, department: AAS, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+    - {class_id: 89908, department: CSE, course_num: 416, section: "02", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+  course_plan:
+    - {department: CSE, course_num: 356, semester: Spring, year: 2026, credits: 3}
+    - {department: CSE, course_num: 351, semester: Spring, year: 2026, credits: 3}
+- SBU_ID: 100234567
+  first_name: Diana
+  last_name: Davis
+  email: diana.davis@stonybrook.edu
+  university_entry: {semester: Spring, year: 2021}
+  direct_admit: null
+  AOI: MAT
+  college:
+  majors: [MAT]
+  degrees: [BS]
+  major_requirement_versions: [{semester: Spring, year: 2021}]
+  minors: []
+  minor_requirement_versions: []
+  planned_majors: []
+  planned_major_requirement_versions: []
+  planned_degrees: []
+  planned_minors: [PHY]
+  planned_minor_requirement_versions: [{semester: Fall, year: 2023}]
+  graduation: {semester: Spring, year: 2026}
+  transfer_courses:
+    - {class: MAT151, university: SUNY, credits: 4, department: MAT, course_num: 131, grade: A}
+  classes:
+    - {class_id: 11111, department: MAT, course_num: 131, section: 02, semester: Spring, year: 2021, credits: 4, GPNC: null, grade: A}
+    - {class_id: 22222, department: MAT, course_num: 132, section: 01, semester: Fall, year: 2021, credits: 4, GPNC: null, grade: B+}
+    - {class_id: 33333, department: PHY, course_num: 125, section: 03, semester: Spring, year: 2022, credits: 4, GPNC: null, grade: A-}
+    - {class_id: 44444, department: MAT, course_num: 201, section: 01, semester: Fall, year: 2024, credits: 3, GPNC: null, grade: B}
+    - {class_id: 55555, department: MAT, course_num: 305, section: 01, semester: Spring, year: 2025, credits: 3, GPNC: null, grade: null}
+  course_plan:
+    - {department: MAT, course_num: 317, semester: Fall, year: 2025, credits: 3}
+    - {department: PHY, course_num: 251, semester: Spring, year: 2026, credits: 4}
+- SBU_ID: 100345678
+  first_name: Marcus
+  last_name: Martinez
+  email: marcus.martinez@stonybrook.edu
+  university_entry: {semester: Fall, year: 2023}
+  direct_admit: BIO
+  AOI:
+  college: CEAS
+  majors: [BIO,CHE]
+  degrees: [BS,BS]
+  major_requirement_versions: [{semester: Fall, year: 2023}, {semester: Spring, year: 2024}]
+  minors: [ENV]
+  minor_requirement_versions: [{semester: Fall, year: 2023}]
+  planned_majors: []
+  planned_major_requirement_versions: []
+  planned_degrees: []
+  planned_minors: []
+  planned_minor_requirement_versions: []
+  graduation: {semester: Spring, year: 2028}
+  transfer_courses: []
+  classes:
+    - {class_id: 66666, department: BIO, course_num: 201, section: 01, semester: Fall, year: 2023, credits: 4, GPNC: null, grade: A}
+    - {class_id: 77778, department: CHE, course_num: 131, section: 02, semester: Fall, year: 2023, credits: 4, GPNC: null, grade: A-}
+    - {class_id: 88888, department: BIO, course_num: 202, section: 01, semester: Spring, year: 2024, credits: 4, GPNC: null, grade: B+}
+    - {class_id: 99999, department: CHE, course_num: 132, section: 02, semester: Spring, year: 2024, credits: 4, GPNC: null, grade: B}
+    - {class_id: 10101, department: ENV, course_num: 101, section: 01, semester: Fall, year: 2024, credits: 3, GPNC: null, grade: A}
+    - {class_id: 11112, department: BIO, course_num: 311, section: 01, semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+  course_plan:
+    - {department: CHE, course_num: 231, semester: Spring, year: 2026, credits: 4}
+    - {department: BIO, course_num: 312, semester: Spring, year: 2026, credits: 3}
+- SBU_ID: 100456789
+  first_name: Sarah
+  last_name: Silva
+  email: sarah.silva@stonybrook.edu
+  university_entry: {semester: Fall, year: 2022}
+  direct_admit: null
+  AOI: ENG
+  college:
+  majors: [ENG]
+  degrees: [BA]
+  major_requirement_versions: [{semester: Fall, year: 2022}]
+  minors: [HIS]
+  minor_requirement_versions: [{semester: Spring, year: 2023}]
+  planned_majors: []
+  planned_major_requirement_versions: []
+  planned_degrees: []
+  planned_minors: []
+  planned_minor_requirement_versions: []
+  graduation: {semester: Spring, year: 2026}
+  transfer_courses:
+    - {class: ENG101, university: CC, credits: 3, department: ENG, course_num: 101, grade: A}
+    - {class: ENG102, university: CC, credits: 3, department: ENG, course_num: 102, grade: B+}
+  classes:
+    - {class_id: 22223, department: ENG, course_num: 101, section: 03, semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
+    - {class_id: 22224, department: ENG, course_num: 200, section: 02, semester: Spring, year: 2023, credits: 3, GPNC: null, grade: A-}
+    - {class_id: 22225, department: HIS, course_num: 101, section: 01, semester: Spring, year: 2023, credits: 3, GPNC: null, grade: B+}
+    - {class_id: 22226, department: ENG, course_num: 250, section: 01, semester: Fall, year: 2024, credits: 3, GPNC: null, grade: A}
+    - {class_id: 22227, department: ENG, course_num: 320, section: 02, semester: Spring, year: 2025, credits: 3, GPNC: null, grade: null}
+  course_plan:
+    - {department: ENG, course_num: 350, semester: Fall, year: 2025, credits: 3}
+    - {department: HIS, course_num: 200, semester: Spring, year: 2026, credits: 3}
