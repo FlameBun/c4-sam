@@ -5,151 +5,189 @@ import { calculateCumGpa } from "../../services/calculateCumGpa.js";
 import { calculateCumCredits } from "../../services/calculateCumCredits.js";
 import { logger } from "../../config/logger.js";
 import Result from "../../models/result.js";
-import { Types } from "mongoose";
+import { semesterToOrderMap } from "../../models/shared/termSchema.js";
+import Course from "../../models/courseModel.js";
+import { getTermValue } from "../../services/termUtils.js";
 
 export async function getStudentAcademicHistory(req, res) {
   try {
     // authUser is the requesting student user
     const { authUser } = req;
 
-    // *** DIFFERENT IMPLEMENTATION (TO BE IMPLEMENTED LATER) ***
-    // const authUserId = new Types.ObjectId(authUser._id);
+    // Query for student's known/unknown classes and transfer courses
+    const knownClassesQuery = ClassModel.find(
+      { "enrolledStudents.student": authUser._id },
+      {
+        _id: 1,
+        "course.subject": 1,
+        "course.courseNum": 1,
+        "term.semester": 1,
+        "term.year": 1,
+        // Include only one matching subdocument, not the whole array
+        enrolledStudents: { $elemMatch: { student: authUser._id } },
+      }
+    ).lean();
+    const studentQuery = Student.findById(authUser._id)
+      .select(
+        `
+          -_id -role unknownClasses._id unknownClasses.term unknownClasses.course
+          unknownClasses.credits unknownClasses.gpnc unknownClasses.grade transferCourses
+        `
+      )
+      .lean();
+    const [knownClasses, student] = await Promise.all([knownClassesQuery, studentQuery]);
+    const unknownClasses = student?.unknownClasses ?? [];
+    const transferCourses = student?.transferCourses ?? [];
 
-    // // (TP: ChatGPT) Query for all the known classes the student has taken, grouped by semester
-    // const knownClassGroups = await ClassModel.aggregate([
-    //   // Only include classes the student is enrolled in
-    //   { $match: { "enrolledStudents.student": authUserId } },
-
-    //   // Retain only the relevant student inside the enrolledStudents array
-    //   {
-    //     $project: {
-    //       _id: 1,
-    //       "course.subject": 1,
-    //       "course.courseNum": 1,
-    //       term: 1,
-    //       enrolledStudents: {
-    //         $filter: {
-    //           input: "$enrolledStudents",
-    //           as: "enrolledStudent",
-    //           cond: { $eq: ["$$enrolledStudent.student", authUserId] },
-    //         },
-    //       },
-    //     },
-    //   },
-
-    //   // Deconstruct and flatten enrolledStudents; since a student cannot be enrolled twice in the
-    //   // same course, only one new document is outputted.
-    //   { $unwind: "$enrolledStudents" },
-
-    //   // Group by term
-    //   {
-    //     $group: {
-    //       _id: {
-    //         year: "$term.year",
-    //         semester: "$term.semester",
-    //         semesterOrder: "$term.semesterOrder",
-    //       },
-    //       classes: {
-    //         $push: {
-    //           subject: "$course.subject",
-    //           courseNum: "$course.courseNum",
-    //           enrollment: "$enrolledStudents",
-    //         },
-    //       },
-    //     },
-    //   },
-
-    //   // Sort groups by term in ascending order
-    //   {
-    //     $sort: {
-    //       "_id.year": 1,
-    //       "_id.semesterOrder": 1,
-    //     },
-    //   },
-
-    //   { $unset: "_id.semesterOrder" },
-    //   { $unset: "classes.enrollment.student" },
-
-    //   // Rename "_id" to "term"
-    //   {
-    //     $project: {
-    //       _id: 0,
-    //       term: "$_id",
-    //       classes: 1,
-    //     },
-    //   },
-    // ]);
-
-    // const student = await Student.findById(authUserId).select(
-    //   `
-    //     -_id unknownClasses._id unknownClasses.term.semester unknownClasses.term.year
-    //     unknownClasses.subject unknownClasses.courseNum unknownClasses.credits unknownClasses.gpnc
-    //     unknownClasses.grade transferCourses transferCourses
-    //   `
-    // );
-
-    // // LATER, FACTOR IN UNKNOWN CLASSES AND TRANSFER COURSES INTO CUMULATIVE/TERM GPAs
-    // for (const knownClassGroup of knownClassGroups) {
-    //   knownClassGroup.classes.concat(
-    //     student.unknownClasses
-    //       .filter(
-    //         (unknownClass) =>
-    //           unknownClass.term.semester === knownClassGroup.term.semester &&
-    //           unknownClass.term.year === knownClassGroup.term.year
-    //       )
-    //       .map((unknownClass) => ({
-    //         subject: unknownClass.subject,
-    //         courseNum: unknownClass.courseNum,
-    //         enrollment: {
-    //           gpnc: unknownClass.gpnc,
-    //           grade: unknownClass.grade,
-    //           creditsRewarded: unknownClass.credits,
-    //         },
-    //       }))
-    //   );
-    // }
-
-    // query for all classes the student has taken
-    const classesQuery = await ClassModel.find({ "enrolledStudents.student": authUser._id })
-      .select("course.subject course.courseNum enrolledStudents term")
+    // Query for the courses corresponding to the student's classes
+    const subjectCourseNumPairs = [...knownClasses, ...unknownClasses].map((sbuClass) => ({
+      subject: sbuClass.course.subject,
+      courseNum: sbuClass.course.courseNum,
+    }));
+    const courses = await Course.find({ $or: subjectCourseNumPairs })
+      .select("_id title subject courseNum")
       .lean();
 
-    const studentClasses = classesQuery.map((cls) => {
-      const studentRecord = cls.enrolledStudents.find(
-        (enr) => enr.student.toString() === authUser._id.toString()
+    // Populate each class with its appropriate course title, or null if the appropriate course
+    // info does not exist in SAM
+    for (const sbuClass of [...knownClasses, ...unknownClasses]) {
+      const classTermValue = getTermValue(sbuClass.term);
+
+      // Filter by courses that correspond to the current class
+      const matchingCourses = courses.filter(
+        (course) =>
+          course.subject === sbuClass.course.subject &&
+          course.courseNum === sbuClass.course.courseNum
       );
 
-      return {
-        subject: cls.course.subject,
-        courseNum: cls.course.courseNum,
-        term: cls.term,
-        grade: studentRecord?.grade,
-        credits: studentRecord?.creditsRewarded ?? 0,
-      };
-    });
+      if (matchingCourses.length === 0) {
+        sbuClass.course.title = null;
+        continue;
+      }
 
-    // group classes by semester
-    const semestersMap = {};
-    for (const cls of studentClasses) {
-      const key = `${cls.term.semester} ${cls.term.year}`;
-      if (!semestersMap[key]) semestersMap[key] = [];
-      semestersMap[key].push(cls);
+      // Get the course from the nearest term
+      const nearestCourse = matchingCourses.reduce((nearestCourse, course) => {
+        const diff = Math.abs(getTermValue(course.term) - classTermValue);
+        const nearestDiff = Math.abs(getTermValue(nearestCourse.term) - classTermValue);
+
+        if (diff < nearestDiff) return course;
+        if (diff > nearestDiff) return nearestCourse;
+
+        // Prefer course from past term if there is a tie-breaker in closeness to the current term
+        if (getTermValue(course.term) < classTermValue) {
+          return course;
+        } else {
+          return nearestCourse;
+        }
+      });
+
+      sbuClass.course.title = nearestCourse.title;
     }
 
-    const semesters = Object.entries(semestersMap).map(([semesterName, semesterClasses]) => ({
-      semester: semesterName,
-      classes: semesterClasses,
-      termGpa: calculateCumGpa(semesterClasses, []),
-      termCredits: calculateCumCredits(semesterClasses, []),
-    }));
+    const termToClassesMap = {};
 
-    const cumulativeGpa = calculateCumGpa(studentClasses, []);
-    const cumulativeCredits = calculateCumCredits(studentClasses, []);
+    // Group known and unknown classes together by term
+    for (const knownClass of knownClasses) {
+      const key = `${knownClass.term.semester} ${knownClass.term.year}`;
+      const metrics = knownClass.enrolledStudents[0]; // Grade, credits
+
+      if (!termToClassesMap[key]) {
+        termToClassesMap[key] = [];
+      }
+
+      termToClassesMap[key].push({
+        _id: knownClass._id,
+        course: knownClass.course,
+        grade: metrics.grade,
+        credits: metrics.credits,
+      });
+    }
+    for (const unknownClass of unknownClasses) {
+      const key = `${unknownClass.term.semester} ${unknownClass.term.year}`;
+      if (!termToClassesMap[key]) {
+        termToClassesMap[key] = [];
+      }
+      termToClassesMap[key].push({
+        _id: unknownClass._id,
+        course: unknownClass.course,
+        grade: unknownClass.grade,
+        credits: unknownClass.credits,
+      });
+    }
+
+    const termGroups = [];
+
+    // Insert classes grouped by term into termGroups
+    for (const [key, classes] of Object.entries(termToClassesMap)) {
+      const [semester, year] = key.split(" ");
+
+      termGroups.push({
+        term: {
+          semester,
+          year: Number(year),
+        },
+        classes,
+      });
+    }
+
+    // Sort termGroups by term in ascending order; sort by year first, then semester second
+    termGroups.sort((groupA, groupB) => {
+      const { semester: semesterA, year: yearA } = groupA.term;
+      const { semester: semesterB, year: yearB } = groupB.term;
+
+      if (yearA < yearB) {
+        return -1;
+      } else if (yearA > yearB) {
+        return 1;
+      }
+
+      if (semesterToOrderMap[semesterA] < semesterToOrderMap[semesterB]) {
+        return -1;
+      } else if (semesterToOrderMap[semesterA] > semesterToOrderMap[semesterB]) {
+        return 1;
+      }
+
+      // Should never reach here; each termGroup is identified by a unique term
+      return 0;
+    });
+
+    const allClasses = [];
+
+    // Calculate term GPA, cumulative GPA, and cumulative credits at the end of each completed term
+    for (const termGroup of termGroups) {
+      allClasses.push(...termGroup.classes);
+
+      termGroup.termGpa = calculateCumGpa(termGroup.classes, []);
+      termGroup.cumGpa = calculateCumGpa(allClasses, []);
+      termGroup.termCredits = calculateCumCredits(termGroup.classes, []);
+      termGroup.cumCredits = calculateCumCredits(allClasses, []);
+    }
+
+    // Lastly, calculate total cumulative GPA/credits and factor in transfer GPA/credits
+    const cumGpa = calculateCumGpa(allClasses, transferCourses);
+    const cumCredits = calculateCumCredits(allClasses, transferCourses);
+    const transferCourseData = {
+      transferCourses,
+      transferGpa: calculateCumGpa([], transferCourses),
+      cumGpa,
+      transferCredits: calculateCumCredits([], transferCourses),
+      cumCredits,
+    };
+
+    // logger.debug("------- knownClasses -------");
+    // logger.debug(knownClasses);
+    // logger.debug("------- unknownClasses -------");
+    // logger.debug(unknownClasses);
+    // logger.debug("------- termGroups -------");
+    // logger.debug(termGroups);
+    // logger.debug("------- transferCourseData -------");
+    // logger.debug(transferCourseData);
 
     Result.success(res, StatusCodes.OK, "Success", {
-      semesters,
-      cumulativeGpa,
-      cumulativeCredits,
+      termGroups,
+      transferCourseData,
+      cumGpa,
+      cumCredits,
     });
   } catch (error) {
     logger.error(error);
