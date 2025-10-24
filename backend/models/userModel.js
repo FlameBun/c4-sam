@@ -180,7 +180,8 @@ const studentSchema = new Schema({
           required: true,
         },
         gpnc: {
-          type: Boolean,
+          type: String,
+          enum: ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+"],
           required: true,
         },
         grade: {
