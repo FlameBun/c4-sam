@@ -310,8 +310,10 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
             })),
             classStanding: calculateClassStanding(
               classes.map((sbuClass) => ({
-                subject: sbuClass.department,
-                courseNum: sbuClass.course_num,
+                course: {
+                  subject: sbuClass.department,
+                  courseNum: sbuClass.course_num,
+                },
                 grade: sbuClass.grade,
                 credits: sbuClass.credits,
               })),
@@ -322,24 +324,33 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
             ),
             cumGpa: calculateCumGpa(
               classes.map((sbuClass) => ({
-                subject: sbuClass.department,
-                courseNum: sbuClass.course_num,
+                course: {
+                  subject: sbuClass.department,
+                  courseNum: sbuClass.course_num,
+                },
                 grade: sbuClass.grade,
                 credits: sbuClass.credits,
               })),
               transfer_courses.map((transferCourse) => ({
                 class: transferCourse.class,
                 university: transferCourse.university,
-                subject: transferCourse.department,
-                courseNum: transferCourse.course_num,
+                equivalentCourse:
+                  transferCourse.department !== null && transferCourse.course_num !== null
+                    ? {
+                        subject: transferCourse.department,
+                        courseNum: transferCourse.course_num,
+                      }
+                    : null,
                 grade: transferCourse.grade,
                 credits: transferCourse.credits,
               }))
             ),
             cumCredits: calculateCumCredits(
               classes.map((sbuClass) => ({
-                subject: sbuClass.department,
-                courseNum: sbuClass.course_num,
+                course: {
+                  subject: sbuClass.department,
+                  courseNum: sbuClass.course_num,
+                },
                 grade: sbuClass.grade,
                 credits: sbuClass.credits,
               })),
@@ -391,6 +402,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
       // Confirm class schedule inconsistencies after successful Student import
       classScheduleWarningLogs.push(...newClassScheduleWarningLogs);
     } catch (error) {
+      logger.error(error);
       await session.abortTransaction();
       handleCreateError(error, importUserWarningLogs, { first_name, last_name, SBU_ID, email });
       errorFlag = 1;

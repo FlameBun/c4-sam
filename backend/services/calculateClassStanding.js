@@ -4,8 +4,10 @@ import { calculateCumCredits } from "./calculateCumCredits.js";
  * Calculates class standing based on the SBU classes and transfer courses provided.
  *
  * @param {[{
- *    subject: String,
- *    courseNum: Number,
+ *    course: {
+ *      subject: String,
+ *      courseNum: Number,
+ *    },
  *    grade: String | null,
  *    credits: Number
  * }]} classes

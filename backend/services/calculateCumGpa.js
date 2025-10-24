@@ -7,16 +7,20 @@ import { gradeToPointValueMap } from "./gradeToPointValueMap.js";
  * once for applicable credit.
  *
  * @param {[{
- *    subject: String,
- *    courseNum: Number,
+ *    course: {
+ *      subject: String,
+ *      courseNum: Number,
+ *    },
  *    grade: String | null,
  *    credits: Number
  * }]} classes
  * @param {[{
- *    class: String
+ *    class: String,
  *    university: String,
- *    subject: String | null,
- *    courseNum: Number | null,
+ *    equivalentCourse: {
+ *      subject: String,
+ *      courseNum: Number
+ *    },
  *    grade: String | null,
  *    credits: Number
  * }]} transferCourses
@@ -28,7 +32,11 @@ export function calculateCumGpa(classes, transferCourses) {
   // For both SBU classes and transfer courses, make sure to take the highest grade of each course
   // (in case there are retaken courses).
   for (const sbuClass of classes) {
-    const { subject, courseNum, grade: gradeA, credits: creditsA } = sbuClass;
+    const {
+      course: { subject, courseNum },
+      grade: gradeA,
+      credits: creditsA,
+    } = sbuClass;
 
     // Ensure grade is applicable to GPA
     if (!(gradeA in gradeToPointValueMap)) {
@@ -50,8 +58,7 @@ export function calculateCumGpa(classes, transferCourses) {
     const {
       class: transferClass,
       university,
-      subject,
-      courseNum,
+      equivalentCourse,
       grade: gradeA,
       credits: creditsA,
     } = transferCourse;
@@ -63,9 +70,9 @@ export function calculateCumGpa(classes, transferCourses) {
 
     // Transfer courses may not be associated with an equivalent SBU course
     const key =
-      subject === null || courseNum === null
+      equivalentCourse === null
         ? `${university} ${transferClass}`
-        : `${subject} ${courseNum}`;
+        : `${equivalentCourse.subject} ${equivalentCourse.courseNum}`;
 
     if (key in courseToGradeCreditMap) {
       const { grade: gradeB } = courseToGradeCreditMap[key];

@@ -7,8 +7,10 @@ import { gradeToPointValueMap } from "./gradeToPointValueMap.js";
  * once for applicable credit.
  *
  * @param {[{
- *    subject: String,
- *    courseNum: Number,
+ *    course: {
+ *      subject: String,
+ *      courseNum: Number,
+ *    },
  *    grade: String | null,
  *    credits: Number
  * }]} classes
@@ -28,7 +30,11 @@ export function calculateCumCredits(classes, transferCourses) {
   // for retaken courses more than once. Between passed repeated courses, choose the one with the
   // most credit.
   for (const sbuClass of classes) {
-    const { subject, courseNum, grade, credits: creditsA } = sbuClass;
+    const {
+      course: { subject, courseNum },
+      grade,
+      credits: creditsA,
+    } = sbuClass;
     const key = `${subject} ${courseNum}`;
 
     // Ensure grade is "P" or applicable to GPA
