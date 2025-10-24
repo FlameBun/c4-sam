@@ -1,19 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
-
-const courseSubschema = new Schema(
-  {
-    subject: {
-      type: String,
-      required: true,
-    },
-    courseNum: {
-      type: Number,
-      required: true,
-    },
-  },
-  { _id: false }
-);
+import { courseSubschema } from "./shared/courseSubschema.js";
 
 const courseRangeSubschema = new Schema(
   {

@@ -4,6 +4,7 @@ import { classStandingEnum } from "./shared/classStandingEnum.js";
 import { userNameSchema } from "./shared/userNameSchema.js";
 import { gradeEnum } from "./shared/gradeEnum.js";
 import { plannedScheduleSchema } from "./plannedScheduleSchema.js";
+import { courseSubschema } from "./shared/courseSubschema.js";
 
 const userSchema = new Schema(
   {
@@ -162,12 +163,8 @@ const studentSchema = new Schema({
           type: Number,
           required: true,
         },
-        subject: {
-          type: String,
-          required: true,
-        },
-        courseNum: {
-          type: Number,
+        course: {
+          type: courseSubschema,
           required: true,
         },
         section: {
@@ -211,13 +208,9 @@ const studentSchema = new Schema({
           type: Number,
           required: true,
         },
-        subject: {
-          type: String,
-          default: null,
-        },
-        courseNum: {
-          type: Number,
-          default: null,
+        equivalentCourse: {
+          type: courseSubschema,
+          default: null, // Transfer course may not have an equivalent SBU course
         },
         grade: {
           type: String,

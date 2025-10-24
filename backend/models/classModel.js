@@ -2,21 +2,7 @@ import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
 import { userNameSchema } from "./shared/userNameSchema.js";
 import { gradeEnum } from "./shared/gradeEnum.js";
-
-const courseSubschema = new Schema(
-  {
-    /* Consider whether to add Course reference */
-    subject: {
-      type: String,
-      required: true,
-    },
-    courseNum: {
-      type: Number,
-      required: true,
-    },
-  },
-  { _id: false }
-);
+import { courseSubschema } from "./shared/courseSubschema.js";
 
 const enrolledStudentSchema = new Schema(
   {

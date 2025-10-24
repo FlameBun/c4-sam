@@ -1,19 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
-
-const CourseSchema = new Schema(
-  {
-    subject: {
-      type: String,
-      required: true,
-    },
-    courseNum: {
-      type: Number,
-      required: true,
-    },
-  },
-  { _id: false }
-);
+import { courseSubschema } from "./shared/courseSubschema.js";
 
 const CourseRequirementGroupSchema = new Schema(
   {
@@ -28,7 +15,7 @@ const CourseRequirementGroupSchema = new Schema(
       required: true,
     },
     courses: {
-      type: [CourseSchema],
+      type: [courseSubschema],
       required: true,
     },
   },
@@ -42,7 +29,7 @@ const MinGpaRequirementSchema = new Schema(
       required: true,
     },
     courses: {
-      type: [CourseSchema],
+      type: [courseSubschema],
       required: true,
     },
   },

@@ -284,14 +284,21 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
               class: transferCourse.class,
               university: transferCourse.university,
               credits: transferCourse.credits,
-              subject: transferCourse.department,
-              courseNum: transferCourse.course_num,
+              equivalentCourse:
+                transferCourse.department !== null && transferCourse.course_num !== null
+                  ? {
+                      subject: transferCourse.department,
+                      courseNum: transferCourse.course_num,
+                    }
+                  : null,
               grade: transferCourse.grade,
             })),
             unknownClasses: unknownClasses.map((unknownClass) => ({
               classNum: unknownClass.class_id,
-              subject: unknownClass.department,
-              courseNum: unknownClass.course_num,
+              course: {
+                subject: unknownClass.department,
+                courseNum: unknownClass.course_num,
+              },
               section: unknownClass.section,
               term: {
                 semester: unknownClass.semester,
