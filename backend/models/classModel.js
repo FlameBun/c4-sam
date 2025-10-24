@@ -12,11 +12,18 @@ const enrolledStudentSchema = new Schema(
       required: true,
     },
     gpnc: {
-      type: Boolean,
-      required: true,
-      default: false,
+      type: String,
+      default: null,
     },
+    // Student's final grade for the course
     grade: {
+      type: String,
+      enum: gradeEnum,
+      default: null,
+    },
+    // The grade the instructor submitted for the student; may differ from the final grade, in case
+    // the student chose GPNC for the class
+    instructorSubmittedGrade: {
       type: String,
       enum: gradeEnum,
       default: null,

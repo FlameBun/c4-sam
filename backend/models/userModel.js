@@ -182,7 +182,7 @@ const studentSchema = new Schema({
         gpnc: {
           type: String,
           enum: ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+"],
-          required: true,
+          default: null,
         },
         grade: {
           type: String,
