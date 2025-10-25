@@ -424,7 +424,10 @@ function handleInsertManyError(error, importUserWarningLogs) {
     if (writeError.err?.code === 11000) {
       return {
         type: "duplicate",
-        name: writeError.err?.op?.name ?? "UNKNOWN_NAME",
+        name: writeError.err?.op?.name ?? {
+          first: "UNKNOWN_FIRST_NAME",
+          last: "UNKNOWN_LAST_NAME",
+        },
         sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
         email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
       };
@@ -432,7 +435,10 @@ function handleInsertManyError(error, importUserWarningLogs) {
 
     return {
       type: "unknown",
-      name: writeError.err?.op?.name ?? "UNKNOWN_NAME",
+      name: writeError.err?.op?.name ?? {
+        first: "UNKNOWN_FIRST_NAME",
+        last: "UNKNOWN_LAST_NAME",
+      },
       sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
       email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
     };
