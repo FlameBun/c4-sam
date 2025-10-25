@@ -112,7 +112,7 @@ export default function Header() {
           </>
         )}
       </div>
-      <div className="relative flex items-center">
+      <div className="relative flex items-center gap-3">
         <div className="text-right leading-4">
           <p className="text-[13.5px] font-semibold">{`${name.first} ${name.last}`}</p>
           <p className="text-[12px]">{email}</p>
@@ -120,7 +120,7 @@ export default function Header() {
         </div>
         <div ref={dropdownRef}>
           <div
-            className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-[#6B000d] text-xl text-white transition-all hover:ring-4 hover:ring-gray-300"
+            className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-[#6B000d] text-lg text-white transition-all hover:ring-4 hover:ring-gray-300"
             onClick={() => setIsOpen(!isOpen)}
           >
             {`${name.first[0]}${name.last[0]}`}
