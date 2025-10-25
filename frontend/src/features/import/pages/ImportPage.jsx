@@ -244,13 +244,14 @@ export default function ImportPage() {
           </button>
           {activeTabRoute === "user-data" && userImportErrors.importUserWarningLogs.length > 0 && (
             <>
-              <div className="mt-4 text-xl font-extrabold text-red-500">
-                User Import Errors (Duplicate sbuId or email)
+              <div className="mt-4 text-5xl font-extrabold text-red-500">User Import Errors</div>
+              <div className="mt-4 text-2xl font-bold text-red-500">
+                Duplicate sbuId or email (or name if the user is also an instructor)
               </div>
               {userImportErrors.importUserWarningLogs.map((error, i) => (
                 <div className="mt-4 text-lg text-red-500">
                   {i + 1}. [Error: {error.type}]: ({error?.name?.first} {error?.name?.last},{" "}
-                  {error.sbuId}, {error.email})
+                  {error.sbuId}, {error.email}, role: {error.role})
                 </div>
               ))}
             </>

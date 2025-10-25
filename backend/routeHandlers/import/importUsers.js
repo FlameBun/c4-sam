@@ -80,7 +80,7 @@ async function importRegistrars(registrars, importUserWarningLogs) {
     await Registrar.insertMany(registrarDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importUserWarningLogs);
+    handleInsertManyError(error, importUserWarningLogs, "registrar");
     return 1;
   }
 }
@@ -102,7 +102,7 @@ async function importInstructors(instructors, importUserWarningLogs) {
     await Instructor.insertMany(instructorDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importUserWarningLogs);
+    handleInsertManyError(error, importUserWarningLogs, "instructor");
     return 1;
   }
 }
@@ -127,7 +127,7 @@ async function importAcademicAdvisors(advisors, importUserWarningLogs) {
     await AcademicAdvisor.insertMany(advisorDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importUserWarningLogs);
+    handleInsertManyError(error, importUserWarningLogs, "academic_advisor");
     return 1;
   }
 }
@@ -404,7 +404,13 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
     } catch (error) {
       logger.error(error);
       await session.abortTransaction();
-      handleCreateError(error, importUserWarningLogs, { first_name, last_name, SBU_ID, email });
+      handleCreateError(error, importUserWarningLogs, {
+        first_name,
+        last_name,
+        SBU_ID,
+        email,
+        role: "student",
+      });
       errorFlag = 1;
     } finally {
       session.endSession();
@@ -418,7 +424,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
  * Evaluates the error for functions that call .insertMany() and adds to the importUserWarningLogs,
  * if applicable.
  */
-function handleInsertManyError(error, importUserWarningLogs) {
+function handleInsertManyError(error, importUserWarningLogs, role) {
   const logs = error.writeErrors?.map((writeError) => {
     // Evaluate if there was a unique key violation
     if (writeError.err?.code === 11000) {
@@ -430,6 +436,7 @@ function handleInsertManyError(error, importUserWarningLogs) {
         },
         sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
         email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
+        role,
       };
     }
 
@@ -441,6 +448,7 @@ function handleInsertManyError(error, importUserWarningLogs) {
       },
       sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
       email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
+      role,
     };
   });
 
@@ -454,7 +462,7 @@ function handleInsertManyError(error, importUserWarningLogs) {
  * applicable.
  */
 function handleCreateError(error, importUserWarningLogs, user) {
-  const { first_name, last_name, SBU_ID, email } = user;
+  const { first_name, last_name, SBU_ID, email, role } = user;
 
   if (error.code === 11000) {
     // Duplicate key error code
@@ -466,6 +474,7 @@ function handleCreateError(error, importUserWarningLogs, user) {
       },
       sbuId: SBU_ID,
       email,
+      role,
     });
 
     return;
@@ -479,5 +488,6 @@ function handleCreateError(error, importUserWarningLogs, user) {
     },
     sbuId: SBU_ID,
     email,
+    role,
   });
 }
