@@ -198,37 +198,41 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
     try {
       const unknownClasses = []; // The imported student's classes that are not found in the database
 
-      const classQueryObjects = []; // Queries for imported student's classes
-      const studentClassMap = {}; // Map: `${class_id} ${semester} ${year}` => Imported student's class
-      const classDocMap = {}; // Map: `${class_id} ${semester} ${year}` => Mongoose Class document
+      const classFilters = []; // Filters for imported student's classes
+
+      // Map: `${class_id} ${department} ${course_num} ${section} ${semester} ${year}` => Imported student's class
+      const studentClassMap = {};
+
+      // Map: `${class_id} ${department} ${course_num} ${section} ${semester} ${year}` => Mongoose Class document
+      const classDocMap = {};
 
       // Build Class queries and studentClassMap
       for (const sbuClass of classes) {
         const { class_id, department, course_num, section, semester, year } = sbuClass;
 
-        classQueryObjects.push({
+        classFilters.push({
           classNum: class_id,
-          "term.year": year,
-          "term.semester": semester,
           "course.subject": department,
           "course.courseNum": course_num,
           section,
+          "term.semester": semester,
+          "term.year": year,
         });
 
-        const key = `${class_id} ${semester} ${year}`;
+        const key = `${class_id} ${department} ${course_num} ${section} ${semester} ${year}`;
         studentClassMap[key] = sbuClass;
       }
 
       // Find the Classes in MongoDB associated with the imported student's classes
-      const classDocs = await ClassModel.find({ $or: classQueryObjects })
-        .select("_id classNum term.year term.semester")
+      const classDocs = await ClassModel.find({ $or: classFilters })
+        .select("_id classNum course.subject course.courseNum section term.semester term.year")
         .lean();
 
       // Build classDocMap
       for (const classDoc of classDocs) {
-        const { classNum, term } = classDoc;
+        const { classNum, course, section, term } = classDoc;
 
-        const key = `${classNum} ${term.semester} ${term.year}`;
+        const key = `${classNum} ${course.subject} ${course.courseNum} ${section} ${term.semester} ${term.year}`;
         classDocMap[key] = classDoc;
       }
 
@@ -237,7 +241,7 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
       for (const sbuClass of classes) {
         const { class_id, department, course_num, section, semester, year } = sbuClass;
 
-        const key = `${class_id} ${semester} ${year}`;
+        const key = `${class_id} ${department} ${course_num} ${section} ${semester} ${year}`;
         if (!(key in classDocMap)) {
           unknownClasses.push(sbuClass);
 
@@ -402,9 +406,9 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
       // Create update queries to add the imported student to the appropriate Class documents in MongoDB
       const updateQueryObjects = [];
       for (const classDoc of classDocs) {
-        const { _id, classNum, term } = classDoc;
+        const { _id, classNum, course, section, term } = classDoc;
 
-        const key = `${classNum} ${term.semester} ${term.year}`;
+        const key = `${classNum} ${course.subject} ${course.courseNum} ${section} ${term.semester} ${term.year}`;
         const importStudentClass = studentClassMap[key];
 
         updateQueryObjects.push(
