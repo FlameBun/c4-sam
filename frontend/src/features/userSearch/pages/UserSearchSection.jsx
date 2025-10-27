@@ -16,8 +16,6 @@ export default function UserSearchSection({
   onActiveFiltersChange,
   page,
   onPageChange,
-  searchStatus,
-  onSearchStatusChange,
 }) {
   const handleFilterChange = (name, newValue) => {
     onFilterChange({
@@ -51,7 +49,6 @@ export default function UserSearchSection({
 
       return getUsers(role, transformedFilters, page);
     },
-    enabled: searchStatus, // searchStatus is initially false until the first search attempt
   });
 
   let users;
@@ -74,9 +71,6 @@ export default function UserSearchSection({
   const handleSearch = () => {
     // Reset page back to page 1 for this tab
     onPageChange(1);
-
-    // Set search status to true for this tab
-    onSearchStatusChange();
 
     // Replace active filters for this tab (deep copy)
     const newActiveFilters = JSON.parse(JSON.stringify(filters));

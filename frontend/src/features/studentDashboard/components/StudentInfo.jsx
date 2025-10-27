@@ -65,7 +65,7 @@ export default function StudentInfo({ student }) {
         )}
 
         <p>
-          <span className="font-bold">GPA:</span> {student.cumGpa}
+          <span className="font-bold">GPA:</span> {student.cumGpa.toFixed(2)}
         </p>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IoIosInformationCircle } from "react-icons/io";
 
 export default function ClassCard({ sbuClass, onUpdateCapacity }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -16,7 +17,9 @@ export default function ClassCard({ sbuClass, onUpdateCapacity }) {
 
   return (
     <div className="grid grid-cols-[0.5fr_1fr_1fr_1fr_2fr_3fr_3fr_2fr_1.25fr_1.25fr_1.5fr] items-center rounded-[10px] border py-2 text-xs">
-      <div className="text-center">i</div>
+      <div className="grid place-items-center">
+        <IoIosInformationCircle className="h-[18px] w-[18px] text-[#6b000d]" />
+      </div>
       <div className="text-center">{sbuClass.classNum}</div>
       <div className="text-center">{sbuClass.section}</div>
       <div className="text-center">{sbuClass.component}</div>

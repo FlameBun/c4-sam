@@ -41,6 +41,14 @@ export default function AppRoutes() {
             </Layout>
           }
         />
+        <Route
+          path="/enrollment/:tab"
+          element={
+            <Layout>
+              <EnrollmentPage />
+            </Layout>
+          }
+        />
         {/* <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
         <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
         <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />

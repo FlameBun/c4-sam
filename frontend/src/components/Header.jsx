@@ -41,8 +41,6 @@ export default function Header() {
     },
   });
 
-  console.log(currentDate);
-
   const displayDate = currentDate?.data
     ? new Date(currentDate.data).toLocaleString()
     : "Loading date...";
@@ -113,7 +111,7 @@ export default function Header() {
         )}
       </div>
       <div className="relative flex items-center">
-        <div className="text-right leading-4">
+        <div className="mr-4 text-right leading-4">
           <p className="text-[13.5px] font-semibold">{`${name.first} ${name.last}`}</p>
           <p className="text-[12px]">{email}</p>
           <p className="text-[12px]">{sbuId}</p>
