@@ -1,4 +1,3 @@
-import yaml from "js-yaml";
 import { StatusCodes } from "http-status-codes";
 import { AcademicAdvisor, Instructor, Registrar, Student } from "../../models/userModel.js";
 import { logger } from "../../config/logger.js";
@@ -8,62 +7,94 @@ import { calculateClassStanding } from "../../services/calculateClassStanding.js
 import ClassModel from "../../models/classModel.js";
 import mongoose from "mongoose";
 import Result from "../../models/result.js";
+import { UserImportLog } from "../../models/importLogModel.js";
 
 export async function importUsers(req, res) {
+  const fileName = req.file.originalname;
+
+  // Reports on users failed to be imported
+  const userImportErrors = [];
+
+  // Reports on inconsistencies between imported students' class schedules and those in SAM
+  const classScheduleErrors = [];
+
+  // Indicator statuses of the user import
+  let errorStatus = 0;
+  let warningStatus = 0;
+
   try {
-    // Parse YAML file
-    const yamlString = req.file.buffer.toString();
-    const { registrars, academic_advisors, instructors, students } = yaml.load(yamlString);
+    const { registrars, academic_advisors, instructors, students } = req.parsedYaml;
 
-    // Reports on users failed to be imported
-    const importUserWarningLogs = [];
-
-    // Reports on inconsistencies between imported students' class schedules and those in SAM
-    const classScheduleWarningLogs = [];
-
-    const insertionPromises = [];
+    const importPromises = [];
 
     if (registrars) {
-      insertionPromises.push(importRegistrars(registrars, importUserWarningLogs));
+      importPromises.push(importRegistrars(registrars, userImportErrors));
     }
 
     if (instructors) {
-      insertionPromises.push(importInstructors(instructors, importUserWarningLogs));
+      importPromises.push(importInstructors(instructors, userImportErrors));
     }
 
     if (academic_advisors) {
-      insertionPromises.push(importAcademicAdvisors(academic_advisors, importUserWarningLogs));
+      importPromises.push(importAcademicAdvisors(academic_advisors, userImportErrors));
     }
 
     if (students) {
-      insertionPromises.push(
-        importStudents(students, importUserWarningLogs, classScheduleWarningLogs)
-      );
+      importPromises.push(importStudents(students, userImportErrors, classScheduleErrors));
     }
 
     // Wait for all insertions to finish (errorFlag of 0 indicates success, 1 indicates some failure)
-    const errorFlags = await Promise.allSettled(insertionPromises);
+    const errorFlags = await Promise.allSettled(importPromises);
+
+    if (userImportErrors.length > 0 || classScheduleErrors.length > 0) {
+      warningStatus = 1;
+    }
 
     // Check if some unknown error occurred while importing users
-    if (importUserWarningLogs.length === 0 && errorFlags.includes(1)) {
-      throw new Error("Unknown import error.");
+    if (userImportErrors.length === 0 && errorFlags.includes(1)) {
+      errorStatus = 1;
+      throw new Error("Unknown import error. No logged userImportErrors, but errorFlag was set.");
     }
 
     Result.success(res, StatusCodes.OK, "Success", {
-      importUserWarningLogs,
-      classScheduleWarningLogs,
+      userImportErrors,
+      classScheduleErrors,
     });
   } catch (error) {
     logger.error(error);
+
+    errorStatus = 1;
     Result.failure(
       res,
       StatusCodes.INTERNAL_SERVER_ERROR,
       "Internal server error. Unexpected unknown failure in importing users."
     );
+  } finally {
+    try {
+      let importLogStatus;
+      if (errorStatus) {
+        importLogStatus = "failure";
+      } else if (warningStatus) {
+        importLogStatus = "warning";
+      } else {
+        importLogStatus = "success";
+      }
+
+      await UserImportLog.create({
+        registrar: req.authUser._id,
+        status: importLogStatus,
+        logType: "user",
+        fileName,
+        userImportErrors,
+        classScheduleErrors,
+      });
+    } catch (error) {
+      logger.error(error);
+    }
   }
 }
 
-async function importRegistrars(registrars, importUserWarningLogs) {
+async function importRegistrars(registrars, userImportErrors) {
   try {
     const registrarDocs = registrars.map((registrar) => {
       const { SBU_ID, first_name, last_name, email } = registrar;
@@ -80,12 +111,12 @@ async function importRegistrars(registrars, importUserWarningLogs) {
     await Registrar.insertMany(registrarDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importUserWarningLogs, "registrar");
+    handleInsertManyError(error, userImportErrors, "registrar");
     return 1;
   }
 }
 
-async function importInstructors(instructors, importUserWarningLogs) {
+async function importInstructors(instructors, userImportErrors) {
   try {
     const instructorDocs = instructors.map((instructor) => {
       const { SBU_ID, first_name, last_name, email } = instructor;
@@ -102,12 +133,12 @@ async function importInstructors(instructors, importUserWarningLogs) {
     await Instructor.insertMany(instructorDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importUserWarningLogs, "instructor");
+    handleInsertManyError(error, userImportErrors, "instructor");
     return 1;
   }
 }
 
-async function importAcademicAdvisors(advisors, importUserWarningLogs) {
+async function importAcademicAdvisors(advisors, userImportErrors) {
   try {
     const advisorDocs = advisors.map((advisor) => {
       const { SBU_ID, first_name, last_name, email, level, academic_unit } = advisor;
@@ -127,12 +158,12 @@ async function importAcademicAdvisors(advisors, importUserWarningLogs) {
     await AcademicAdvisor.insertMany(advisorDocs, { ordered: false });
     return 0;
   } catch (error) {
-    handleInsertManyError(error, importUserWarningLogs, "academic_advisor");
+    handleInsertManyError(error, userImportErrors, "academic_advisor");
     return 1;
   }
 }
 
-async function importStudents(students, importUserWarningLogs, classScheduleWarningLogs) {
+async function importStudents(students, userImportErrors, classScheduleErrors) {
   // Attempt to import one student at a time
   let errorFlag = 0;
   for (const student of students) {
@@ -166,7 +197,6 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
 
     try {
       const unknownClasses = []; // The imported student's classes that are not found in the database
-      const newClassScheduleWarningLogs = [];
 
       const classQueryObjects = []; // Queries for imported student's classes
       const studentClassMap = {}; // Map: `${class_id} ${semester} ${year}` => Imported student's class
@@ -203,6 +233,7 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
       }
 
       // Collect the imported student's classes that are unknown
+      const unknownClassStrObjects = []; // String representations of unknown classes
       for (const sbuClass of classes) {
         const { class_id, department, course_num, section, semester, year } = sbuClass;
 
@@ -211,9 +242,9 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
           unknownClasses.push(sbuClass);
 
           // Log the class inconsistency
-          newClassScheduleWarningLogs.push(
-            `[${first_name} ${last_name} (ID: ${SBU_ID}) (${email})]: { class_id:${class_id}, department:${department}, course_num:${course_num}, section:${section}, semester:${semester}, year:${year} }`
-          );
+          unknownClassStrObjects.push({
+            classStr: `{ class_id: ${class_id}, department: ${department}, course_num: ${course_num}, section: ${section}, semester: ${semester}, year: ${year} }`,
+          });
         }
       }
 
@@ -400,11 +431,22 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
       await session.commitTransaction();
 
       // Confirm class schedule inconsistencies after successful Student import
-      classScheduleWarningLogs.push(...newClassScheduleWarningLogs);
+      classScheduleErrors.push({
+        user: {
+          name: {
+            first: first_name,
+            last: last_name,
+          },
+          sbuId: SBU_ID,
+          email,
+          role: "student",
+        },
+        unknownClasses: unknownClassStrObjects,
+      });
     } catch (error) {
       logger.error(error);
       await session.abortTransaction();
-      handleCreateError(error, importUserWarningLogs, {
+      handleCreateError(error, userImportErrors, {
         first_name,
         last_name,
         SBU_ID,
@@ -421,27 +463,13 @@ async function importStudents(students, importUserWarningLogs, classScheduleWarn
 }
 
 /**
- * Evaluates the error for functions that call .insertMany() and adds to the importUserWarningLogs,
+ * Evaluates the error for functions that call .insertMany() and adds to the userImportErrors,
  * if applicable.
  */
-function handleInsertManyError(error, importUserWarningLogs, role) {
+function handleInsertManyError(error, userImportErrors, role) {
   const logs = error.writeErrors?.map((writeError) => {
-    // Evaluate if there was a unique key violation
-    if (writeError.err?.code === 11000) {
-      return {
-        type: "duplicate",
-        name: writeError.err?.op?.name ?? {
-          first: "UNKNOWN_FIRST_NAME",
-          last: "UNKNOWN_LAST_NAME",
-        },
-        sbuId: writeError.err?.op?.sbuId ?? "UNKNOWN_SBU_ID",
-        email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
-        role,
-      };
-    }
-
-    return {
-      type: "unknown",
+    // User who was failed to be imported
+    const user = {
       name: writeError.err?.op?.name ?? {
         first: "UNKNOWN_FIRST_NAME",
         last: "UNKNOWN_LAST_NAME",
@@ -450,24 +478,44 @@ function handleInsertManyError(error, importUserWarningLogs, role) {
       email: writeError.err?.op?.email ?? "UNKNOWN_EMAIL",
       role,
     };
+
+    let errorType;
+
+    // Evaluate if there was a unique key violation
+    if (writeError.err?.code === 11000) {
+      errorType = "duplicate";
+    } else {
+      errorType = "unknown";
+    }
+
+    return { errorType, user };
   });
 
   if (logs) {
-    importUserWarningLogs.push(...logs);
+    userImportErrors.push(...logs);
   }
 }
 
 /**
- * Evaluates the error for functions that call .create() and adds to the importUserWarningLogs, if
+ * Evaluates the error for functions that call .create() and adds to the userImportErrors, if
  * applicable.
  */
-function handleCreateError(error, importUserWarningLogs, user) {
+function handleCreateError(error, userImportErrors, user) {
+  // User who was failed to be imported
   const { first_name, last_name, SBU_ID, email, role } = user;
 
+  let errorType;
+
+  // Evaluate if there was a unique key violation
   if (error.code === 11000) {
-    // Duplicate key error code
-    importUserWarningLogs.push({
-      type: "duplicate",
+    errorType = "duplicate";
+  } else {
+    errorType = "unknown";
+  }
+
+  userImportErrors.push({
+    errorType,
+    user: {
       name: {
         first: first_name,
         last: last_name,
@@ -475,19 +523,6 @@ function handleCreateError(error, importUserWarningLogs, user) {
       sbuId: SBU_ID,
       email,
       role,
-    });
-
-    return;
-  }
-
-  importUserWarningLogs.push({
-    type: "unknown",
-    name: {
-      first: first_name,
-      last: last_name,
     },
-    sbuId: SBU_ID,
-    email,
-    role,
   });
 }

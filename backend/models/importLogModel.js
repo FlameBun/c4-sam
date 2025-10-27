@@ -16,7 +16,7 @@ const importLogSchema = new Schema(
      *
      * "warning": There were issues with some of the items imported due to constraints set by SAM
      * (e.g., no two users with the same SBU ID), but the import process executed successfully and
-     * properly as intended.
+     * properly as intended, processing all items in the import.
      *
      * "failure": The server sent back an error response to the client during the import due to an
      * unexpected internal server failure/error. Not all items may have been processed. The status
@@ -46,6 +46,8 @@ const importLogSchema = new Schema(
   }
 );
 
+importLogSchema.index({ registrar: 1, createdAt: -1 });
+
 // Base ImportLog model
 export const ImportLog = mongoose.model("ImportLog", importLogSchema);
 
@@ -65,6 +67,11 @@ const userSubschema = new Schema(
     },
     email: {
       type: String,
+      required: true,
+    },
+    role: {
+      type: String,
+      enum: ["student", "instructor", "academic_advisor", "registrar"],
       required: true,
     },
   },
@@ -99,15 +106,23 @@ export const UserImportLog = ImportLog.discriminator(
     classScheduleErrors: {
       type: [
         new Schema({
-          // User who was failed to be imported
+          // User with the unknown classes
           user: {
             type: userSubschema,
             required: true,
           },
-          // String representation of class in YAML file that was failed to be found in SAM
-          classStr: {
-            type: String,
+          // String representations of unknown classes in YAML file
+          unknownClasses: {
+            type: [
+              new Schema({
+                classStr: {
+                  type: String,
+                  required: true,
+                },
+              }),
+            ],
             required: true,
+            default: [],
           },
         }),
       ],
