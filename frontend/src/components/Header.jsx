@@ -41,8 +41,6 @@ export default function Header() {
     },
   });
 
-  console.log(currentDate);
-
   const displayDate = currentDate?.data
     ? new Date(currentDate.data).toLocaleString()
     : "Loading date...";
