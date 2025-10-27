@@ -74,11 +74,11 @@ export default function ImportHistory({ activeTabRoute }) {
 
             return (
               <Dialog.Trigger key={importLog._id} asChild disabled={!canTriggerModal}>
-                <div
+                <button
                   className={`flex items-center justify-between rounded-lg border p-2 transition-colors hover:bg-gray-100 ${canTriggerModal && "cursor-pointer"}`}
                   onClick={canTriggerModal ? () => setSelectedImportLog(importLog) : null}
                 >
-                  <div className="flex flex-col gap-0.5">
+                  <div className="flex flex-col items-start gap-0.5">
                     <div className="text-[9px] text-[#6B000D]">
                       {formatDate(importLog.createdAt)}
                     </div>
@@ -98,7 +98,7 @@ export default function ImportHistory({ activeTabRoute }) {
                   {importLog.status === "failure" && (
                     <PiWarningFill className="text-3xl text-red-700" />
                   )}
-                </div>
+                </button>
               </Dialog.Trigger>
             );
           })}
