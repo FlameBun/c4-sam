@@ -34,8 +34,12 @@ const courseSetSchema = new Schema({
     type: String,
     required: true,
   },
-  // Number of courses required to fulfill in "courses" array or "courseRanges";
-  // -1 if all courses are required in both "courses" and "courseRanges".
+  /**
+   * Number of courses required to fulfill in "courses" array or "courseRanges"; -1 if all courses
+   * are required in "courses".
+   *
+   * If numCoursesRequired === -1, "courseRanges" and "excludedCourses" should be empty.
+   */
   numCoursesRequired: {
     type: Number,
     required: true,

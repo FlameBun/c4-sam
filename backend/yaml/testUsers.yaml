@@ -144,18 +144,19 @@ students:
   college: CEAS
   majors: [CSE,AMS]
   degrees: [BS,BS]
-  major_requirement_versions: [{semester: Fall, year: 2022}, {semester: Spring, year: 2024}]
-  minors: []
-  minor_requirement_versions: []
+  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
+  minors: [BIO]
+  minor_requirement_versions: [{semester: Fall, year: 2025}]
   planned_majors: []
   planned_major_requirement_versions: []
   planned_degrees: []
-  planned_minors: [ARS]
-  planned_minor_requirement_versions: [{semester: Fall, year: 2024}]
+  planned_minors: [POL]
+  planned_minor_requirement_versions: [{semester: Fall, year: 2025}]
   graduation: {semester: Spring, year: 2028}
   transfer_courses:
     - {class: CSE420, university: BING, credits: 3, department: CSE, course_num: 316, grade: A}
     - {class: MEC111, university: BING, credits: 4, department: MEC, course_num: 416, grade: C}
+    - {class: CSE666, university: CORNELL, credits: 3, department: null, course_num: null, grade: null}
   classes:
     # ----- UNKNOWN CLASSES -----
     # Fall 2025

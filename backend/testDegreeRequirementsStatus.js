@@ -1,0 +1,243 @@
+import { connectDb } from "./config/connectDb.js";
+import { logger } from "./config/logger.js";
+import ClassModel from "./models/classModel.js";
+import {
+  MajorDegreeRequirements,
+  MinorDegreeRequirements,
+} from "./models/degreeRequirementsModel.js";
+import { Student } from "./models/userModel.js";
+import { gradeToPointValueMap } from "./services/gradeToPointValueMap.js";
+import { semesterToOrderMap } from "./models/shared/termSchema.js";
+
+await connectDb();
+
+const studentId = "690118b303738e6385e0e8e1";
+
+const student = await Student.findById(studentId)
+  .select("majors plannedMajors minors plannedMinors unknownClasses transferCourses")
+  .lean();
+const { majors, plannedMajors, minors, plannedMinors, unknownClasses, transferCourses } = student;
+
+// Create query object for student's known classes
+const knownClassesQuery = ClassModel.find(
+  { "enrolledStudents.student": studentId },
+  {
+    _id: -1,
+    "course.subject": 1,
+    "course.courseNum": 1,
+    "term.semester": 1,
+    "term.year": 1,
+    // Include only one matching subdocument, not the whole array
+    enrolledStudents: { $elemMatch: { student: studentId } },
+  }
+).lean();
+
+// Create query object for major degree requirements
+const allMajors = [...majors, ...plannedMajors];
+const majorDegreeRequirementsFilters = allMajors.map((major) => ({
+  "major.majorName": major.majorName,
+  "major.degree": major.degree,
+  "version.semester": major.degreeRequirementsVersion.semester,
+  "version.year": major.degreeRequirementsVersion.year,
+}));
+const majorDegreeRequirementsQuery = MajorDegreeRequirements.find({
+  $or: majorDegreeRequirementsFilters,
+}).lean();
+
+// Create query object for minor degree requirements
+const allMinors = [...minors, ...plannedMinors];
+const minorDegreeRequirementsFilters = allMinors.map((minor) => ({
+  "minor.minorName": minor.minorName,
+  "version.semester": minor.degreeRequirementsVersion.semester,
+  "version.year": minor.degreeRequirementsVersion.year,
+}));
+const minorDegreeRequirementsQuery = MinorDegreeRequirements.find({
+  $or: minorDegreeRequirementsFilters,
+}).lean();
+
+// Execute queries
+const [knownClasses, majorDegreeRequirements, minorDegreeRequirements] = await Promise.all([
+  knownClassesQuery,
+  majorDegreeRequirementsQuery,
+  minorDegreeRequirementsQuery,
+]);
+
+// Build list of classes to use for degree requirement evaluation
+const classes = knownClasses.map((knownClass) => ({
+  type: "sbuClass",
+  course: knownClass.course,
+  grade: knownClass.enrolledStudents[0].grade,
+  credits: knownClass.enrolledStudents[0].credits,
+  term: {
+    semester: knownClass.term.semester,
+    year: knownClass.term.year,
+  },
+}));
+classes.push(
+  ...unknownClasses.map((unknownClass) => ({
+    type: "sbuClass",
+    course: unknownClass.course,
+    grade: unknownClass.grade,
+    credits: unknownClass.credits,
+    term: {
+      semester: unknownClass.term.semester,
+      year: unknownClass.term.year,
+    },
+  }))
+);
+classes.push(
+  ...transferCourses
+    .filter((transferCourse) => transferCourse.equivalentCourse !== null)
+    .map((transferCourse) => ({
+      type: "transferCourse",
+      university: transferCourse.university,
+      universityClass: transferCourse.class,
+      course: transferCourse.equivalentCourse, // Equivalent SBU course
+      grade: transferCourse.grade,
+      credits: transferCourse.credits,
+    }))
+);
+
+evaluateRequirementsStatus(majorDegreeRequirements[0].requirements, classes);
+logger.debug(majorDegreeRequirements[0]);
+
+// logger.debug(classes);
+// logger.debug(majorDegreeRequirements);
+// logger.debug(minorDegreeRequirements);
+
+process.exit(0);
+
+function evaluateRequirementsStatus(requirements, classes) {
+  let classPool = [...classes];
+
+  for (const requirement of requirements) {
+    if (requirement.type === "courseSet") {
+      // Filter the current class pool by classes in "courses" and classes in any "courseRange"
+      let applicableClasses = classPool.filter(
+        (cls) =>
+          requirement.courses.some(
+            (course) =>
+              cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+          ) ||
+          requirement.courseRanges.some(
+            (courseRange) =>
+              cls.course.subject === courseRange.subject &&
+              cls.course.courseNum >= courseRange.courseNumRange[0] &&
+              cls.course.courseNum <= courseRange.courseNumRange[1]
+          )
+      );
+
+      // Filter applicable classes by classes that are NOT in excludedCourses
+      applicableClasses = applicableClasses.filter(
+        (cls) =>
+          !requirement.excludedCourses.some(
+            (excludedCourse) =>
+              excludedCourse.subject === cls.course.subject &&
+              excludedCourse.courseNum === cls.course.courseNum
+          )
+      );
+
+      let inProgressClasses = Object.values(
+        applicableClasses
+          // Filter by in-progress classes
+          .filter((cls) => cls.grade === null)
+          // If there are somehow two in-progress classes associated with the same course, choose the
+          // class from the latest term
+          .reduce((uniqueClassMap, cls) => {
+            const key = `${cls.course.subject} ${cls.course.courseNum}`;
+
+            if (key in uniqueClassMap) {
+              const existingClass = uniqueClassMap[key];
+              if (
+                cls.term.year > existingClass.term.year ||
+                (cls.term.year === existingClass.term.year &&
+                  semesterToOrderMap[cls.term.semester] >
+                    semesterToOrderMap[existingClass.term.semester])
+              ) {
+                uniqueClassMap[key] = cls;
+              }
+            } else {
+              uniqueClassMap[key] = cls;
+            }
+
+            return uniqueClassMap;
+          }, {})
+      );
+
+      const passedClasses = Object.values(
+        applicableClasses
+          // Filter by classes the student has passed (at least a C)
+          .filter((cls) => gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"])
+          // If there are two passed classes associated with the same course, choose the class with
+          // the highest grade.
+          .reduce((uniqueClassMap, cls) => {
+            const key = `${cls.course.subject} ${cls.course.courseNum}`;
+
+            if (key in uniqueClassMap) {
+              const existingClass = uniqueClassMap[key];
+              if (gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]) {
+                uniqueClassMap[key] = cls;
+              }
+            } else {
+              uniqueClassMap[key] = cls;
+            }
+
+            return uniqueClassMap;
+          }, {})
+      );
+
+      // requirement.numCoursesRequired === -1 means that all the courses in requirement.courses
+      // are required (courseRanges and excludedCourses are empty in this case).
+      if (requirement.numCoursesRequired === -1) {
+        requirement.numCoursesRequired = requirement.courses.length;
+      }
+
+      /**
+       * A courseSet requirement is "satisfied" if there are at least numCoursesRequired
+       * passedClasses.
+       *
+       * A courseSet requirement is "pending" if the completion of the in-progress classes results in
+       * the courseSet requirement being "satisfied".
+       *
+       * A courseSet requirement is "unsatisfied" if it's not "satisfied" or "pending".
+       */
+      if (passedClasses.length >= requirement.numCoursesRequired) {
+        requirement.status = "satisfied";
+        requirement.passedClasses = passedClasses;
+        requirement.inProgressClasses = [];
+      } else if (
+        passedClasses.length + inProgressClasses.length >=
+        requirement.numCoursesRequired
+      ) {
+        requirement.status = "pending";
+        requirement.passedClasses = passedClasses;
+
+        inProgressClasses = requirement.inProgressClasses = inProgressClasses.slice(
+          0,
+          requirement.numCoursesRequired - passedClasses.length
+        );
+        requirement.inProgressClasses = inProgressClasses;
+      } else {
+        requirement.status = "unsatisfied";
+        requirement.passedClasses = passedClasses;
+        requirement.inProgressClasses = inProgressClasses;
+      }
+
+      // Remove all classes that are associated with the same courses as the classes used for this
+      // courseSet requirement from the class pool
+      classPool = classPool.filter(
+        (cls) =>
+          !passedClasses.some(
+            (passedClass) =>
+              passedClass.course.subject === cls.course.subject &&
+              passedClass.course.courseNum === cls.course.courseNum
+          ) &&
+          !inProgressClasses.some(
+            (inProgressClass) =>
+              inProgressClass.course.subject === cls.course.subject &&
+              inProgressClass.course.courseNum === cls.course.courseNum
+          )
+      );
+    }
+  }
+}
