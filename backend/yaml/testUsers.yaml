@@ -22,55 +22,55 @@ academic_advisors:
   last_name: Alda
   email: alan.alda@stonybrook.edu
   level: university
-  academic_unit: SBU
+  academic_unit: [SBU]
 - SBU_ID: 100765429
   first_name: Jennifer
   last_name: Jackson
   email: jennifer.jackson@stonybrook.edu
   level: college
-  academic_unit: CEAS
+  academic_unit: [CEAS]
 - SBU_ID: 100765421
   first_name: Vincent
   last_name: Hayes
   email: vincent.hayes@stonybrook.edu
   level: college
-  academic_unit: CAS
+  academic_unit: [CAS]
 - SBU_ID: 100765439
   first_name: Kevin
   last_name: Kamper
   email: kevin.kamper@stonybrook.edu
   level: department
-  academic_unit: CSE
+  academic_unit: [CSE]
 - SBU_ID: 100765430
   first_name: Lebron
   last_name: James
   email: lebron.james@stonybrook.edu
   level: department
-  academic_unit: AMS
+  academic_unit: [AMS]
 - SBU_ID: 100765427
   first_name: Lisa
   last_name: Lewis
   email: lisa.lewis@stonybrook.edu
   level: department
-  academic_unit: BIO
+  academic_unit: [BIO]
 - SBU_ID: 100265429
   first_name: Stephen
   last_name: Curry
   email: stephen.curry@stonybrook.edu
   level: department
-  academic_unit: POL
+  academic_unit: [POL]
 - SBU_ID: 102765421
   first_name: Hansen
   last_name: Yang
   email: hansen.yang@stonybrook.edu
   level: department
-  academic_unit: ECO
+  academic_unit: [ECO]
 - SBU_ID: 100765428
   first_name: David
   last_name: Dennis
   email: david.dennis@stonybrook.edu
   level: department
-  academic_unit: PSY
+  academic_unit: [PSY]
 
 instructors:
 - SBU_ID: 100987654
@@ -127,7 +127,7 @@ students:
     - {class_id: 14903, department: AMS, course_num: 151, section: 01, semester: Spring, year: 2020, credits: 3, GPNC: null, grade: B+}
     - {class_id: 34567, department: CSE, course_num: 214, section: 02, semester: SummerI, year: 2020, credits: 4, GPNC: B, grade: P}
     - {class_id: 45678, department: AMS, course_num: 261, section: 01, semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
-    - {class_id: 56789, department: CSE, course_num: 220, section: R01, semester: Spring, year: 2025, credits: 4, GPNC: null, grade: null}
+    - {class_id: 56789, department: CSE, course_num: 220, section: R01, semester: Spring, year: 2026, credits: 4, GPNC: null, grade: null}
     - {class_id: 85429, department: AAS, course_num: 110, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: C+}
     - {class_id: 93729, department: AAS, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: D}
     - {class_id: 90572, department: CSE, course_num: 333, section: "01", semester: Fall, year: 2023, credits: 2, GPNC: null, grade: A}
