@@ -5,9 +5,9 @@ import Result from "../../models/result.js";
 export async function getAcademicAdvisorSearchCriteria(req, res) {
   try {
     // Create queries for search criteria
-    const departmentsQuery = AcademicAdvisor.distinct("subject", { subject: { $ne: null } });
-    const collegeAcronymsQuery = AcademicAdvisor.distinct("collegeAcronym", {
-      collegeAcronym: { $ne: null },
+    const departmentsQuery = AcademicAdvisor.distinct("subjects", { subjects: { $ne: null } });
+    const collegeAcronymsQuery = AcademicAdvisor.distinct("collegeAcronyms", {
+      collegeAcronyms: { $ne: null },
     });
 
     const [departments, collegeAcronyms] = await Promise.all([

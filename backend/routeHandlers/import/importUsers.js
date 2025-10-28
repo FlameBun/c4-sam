@@ -150,8 +150,8 @@ async function importAcademicAdvisors(advisors, userImportErrors) {
         },
         email,
         level,
-        collegeAcronym: level === "college" ? academic_unit : undefined,
-        subject: level === "department" ? academic_unit : undefined,
+        collegeAcronyms: level === "college" ? academic_unit : undefined,
+        subjects: level === "department" ? academic_unit : undefined,
       };
     });
 

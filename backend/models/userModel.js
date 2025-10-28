@@ -309,11 +309,11 @@ const academicAdvisorSchema = new Schema({
     enum: ["department", "college", "university"],
     required: true,
   },
-  collegeAcronym: {
-    type: String,
+  collegeAcronyms: {
+    type: [String],
   },
-  subject: {
-    type: String,
+  subjects: {
+    type: [String],
   },
 });
 
@@ -330,8 +330,8 @@ userSchema.index({ "minors.minorName": 1 });
 userSchema.index({ collegeAcronym: 1, role: 1 });
 
 // Indices for querying specific levels of academic advisors
-userSchema.index({ role: 1, level: 1, collegeAcronym: 1 });
-userSchema.index({ role: 1, level: 1, subject: 1 });
+userSchema.index({ role: 1, level: 1, collegeAcronyms: 1 });
+userSchema.index({ role: 1, level: 1, subjects: 1 });
 
 // Enforce partial unique index on instructor name
 userSchema.index(

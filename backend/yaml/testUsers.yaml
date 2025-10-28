@@ -40,7 +40,7 @@ academic_advisors:
   last_name: Kamper
   email: kevin.kamper@stonybrook.edu
   level: department
-  academic_unit: [CSE]
+  academic_unit: [CSE,ISE]
 - SBU_ID: 100765430
   first_name: Lebron
   last_name: James
