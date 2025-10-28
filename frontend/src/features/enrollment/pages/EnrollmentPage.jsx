@@ -2,8 +2,8 @@ import Tab from "../../../components/Tab";
 import { useParams } from "react-router-dom";
 import ClassSearchPage from "../../classSearch/pages/ClassSearchPage";
 import CourseCatalogPage from "../../courseCatalog/pages/CourseCatalogPage";
-import EnrollmentSection from "../components/EnrollmentSection";
 import ShoppingCart from "../components/ShoppingCart";
+import { Outlet } from "react-router-dom";
 
 export default function EnrollmentPage() {
   const { tab } = useParams();
@@ -32,7 +32,7 @@ export default function EnrollmentPage() {
       </div>
 
       <div className="overflow-y-auto">
-        {activeTab === "ENROLLMENT" && <EnrollmentSection />}
+        {activeTab === "ENROLLMENT" && <Outlet />}
         {activeTab === "COURSE CATALOG" && <CourseCatalogPage />}
         {activeTab === "CLASS SEARCH" && <ClassSearchPage />}
         {activeTab === "SHOPPING CART" && <ShoppingCart />}

@@ -74,9 +74,7 @@ export default function ClassSearchPage() {
 
   return (
     <div className={` ${authUser.role !== "student" && "mr-8 ml-15"} w-full`}>
-      <div
-        className={` ${authUser.role === "student" ? "mt-2" : "mt-10"} mb-3 flex border-b text-xs`}
-      >
+      <div className={` ${authUser.role !== "student" && "mt-10"} mb-3 flex border-b text-xs`}>
         <div className="text-[15px]">CLASS SEARCH</div>
       </div>
       <div>

@@ -56,7 +56,7 @@ function Navbar({ role }) {
       {
         label: "ENROLLMENT",
         icon: EnrollmentIcon,
-        path: "/enrollment/enrollment",
+        path: "/enrollment",
         pathPrefix: "/enrollment",
       },
       {

@@ -11,6 +11,9 @@ import ClassSearchPage from "../features/classSearch/pages/ClassSearchPage";
 import UsersPage from "../features/userSearch/pages/UsersPage";
 import EnrollmentPage from "../features/enrollment/pages/EnrollmentPage";
 import AcademicHistoryPage from "../features/academicHistory/pages/academicHistoryPage";
+import EnrollmentSection from "../features/enrollment/components/EnrollmentSection";
+import EditClassSection from "../features/enrollment/components/EditClassSection";
+import WithdrawClassSection from "../features/enrollment/components/WithdrawClassSection";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -40,7 +43,12 @@ export default function AppRoutes() {
               <EnrollmentPage />
             </Layout>
           }
-        />
+        >
+          <Route index element={<EnrollmentSection />} />
+          <Route path="edit-class" element={<EditClassSection />} />
+          <Route path="withdraw-class" element={<WithdrawClassSection />} />
+        </Route>
+
         <Route
           path="/enrollment/:tab"
           element={
