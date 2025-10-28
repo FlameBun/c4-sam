@@ -1,6 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 import Result from "../../models/result.js";
-import ShareMessages from "../../models/shareMessages";
+import ShareMessages from "../../models/shareMessages.js";
 
 export function registerClasses(req, res) {
   try {
