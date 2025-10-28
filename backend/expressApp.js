@@ -15,6 +15,7 @@ import dashboardRouter from "./routers/dashboardRouter.js";
 import academicHistoryRouter from "./routers/academicHistoryRouter.js";
 import { authenticate } from "./middleware/authenticate.js";
 import currentDateRouter from "./routers/currentDateRouter.js";
+import registrationRouter from "./routers/registrationRouter.js";
 
 export const app = express();
 
@@ -50,6 +51,7 @@ app.use("/api/courses", courseCatalogRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/academic-history", academicHistoryRouter);
 app.use("/api/current-date", currentDateRouter);
+app.use("/api/registration", registrationRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes
