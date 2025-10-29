@@ -137,10 +137,44 @@ function evaluateRequirementsStatus(requirements, classes) {
           )
       );
 
+      const passedClasses = Object.values(
+        applicableClasses
+          // Filter by classes the student has passed (at least a C)
+          .filter(
+            (cls) =>
+              cls.grade !== null && gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"]
+          )
+          // If there are two passed classes associated with the same course, choose the class with
+          // the highest grade.
+          .reduce((uniqueClassMap, cls) => {
+            const key = `${cls.course.subject} ${cls.course.courseNum}`;
+
+            if (key in uniqueClassMap) {
+              const existingClass = uniqueClassMap[key];
+              if (gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]) {
+                uniqueClassMap[key] = cls;
+              }
+            } else {
+              uniqueClassMap[key] = cls;
+            }
+
+            return uniqueClassMap;
+          }, {})
+      );
+
       let inProgressClasses = Object.values(
         applicableClasses
-          // Filter by in-progress classes
-          .filter((cls) => cls.grade === null)
+          // Filter by in-progress classes that are not associated with any of the same courses as
+          // the passedClasses (in case a student is just retaking a course)
+          .filter(
+            (applicableClass) =>
+              applicableClass.grade === null &&
+              !passedClasses.some(
+                (passedClass) =>
+                  applicableClass.course.subject === passedClass.course.subject &&
+                  applicableClass.course.courseNum === passedClass.course.courseNum
+              )
+          )
           // If there are somehow two in-progress classes associated with the same course, choose the
           // class from the latest term
           .reduce((uniqueClassMap, cls) => {
@@ -154,28 +188,6 @@ function evaluateRequirementsStatus(requirements, classes) {
                   semesterToOrderMap[cls.term.semester] >
                     semesterToOrderMap[existingClass.term.semester])
               ) {
-                uniqueClassMap[key] = cls;
-              }
-            } else {
-              uniqueClassMap[key] = cls;
-            }
-
-            return uniqueClassMap;
-          }, {})
-      );
-
-      const passedClasses = Object.values(
-        applicableClasses
-          // Filter by classes the student has passed (at least a C)
-          .filter((cls) => gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"])
-          // If there are two passed classes associated with the same course, choose the class with
-          // the highest grade.
-          .reduce((uniqueClassMap, cls) => {
-            const key = `${cls.course.subject} ${cls.course.courseNum}`;
-
-            if (key in uniqueClassMap) {
-              const existingClass = uniqueClassMap[key];
-              if (gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]) {
                 uniqueClassMap[key] = cls;
               }
             } else {
