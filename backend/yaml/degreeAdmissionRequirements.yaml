@@ -15,14 +15,6 @@ majorDegreeRequirements:
 
     # List of requirements
     requirements:
-      - name: "Foundations of Computer Science"
-        type: "courseSet"
-        numCoursesRequired: 1
-        courses:
-          - subject: CSE
-            courseNum: 113
-          - subject: CSE
-            courseNum: 150
       - name: Introductory Sequence
         type: "courseSetCollection"
         numCourseSetsRequired: 1
@@ -36,7 +28,7 @@ majorDegreeRequirements:
               - subject: CSE
                 courseNum: 214
               - subject: CSE
-                courseNum: 307
+                courseNum: 216
           - name: Honors Sequence
             type: "courseSet"
             numCoursesRequired: -1
@@ -49,14 +41,30 @@ majorDegreeRequirements:
                 courseNum: 260
               - subject: CSE
                 courseNum: 261
-      - name: Foundations of Computer Science II
+      - name: Foundations of Computer Science
         type: "courseSet"
-        numCoursesRequired: -1
-        courses: [{ subject: CSE, courseNum: 213 }]
+        numCoursesRequired: 1
+        courses:
+          - subject: CSE
+            courseNum: 215
+          - subject: CSE
+            courseNum: 150
       - name: Systems Fundamentals I
         type: "courseSet"
         numCoursesRequired: -1
         courses: [{ subject: CSE, courseNum: 220 }]
+      - name: Theory of Computation
+        type: "courseSet"
+        numCoursesRequired: 1
+        courses:
+          - subject: CSE
+            courseNum: 303
+          - subject: CSE
+            courseNum: 350
+      - name: Computer Networks
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 310 }]
       - name: Fundamentals of Software Development
         type: "courseSet"
         numCoursesRequired: -1
@@ -73,17 +81,13 @@ majorDegreeRequirements:
             courseNum: 373
           - subject: CSE
             courseNum: 385
-      - name: Cloud Computing or Software Engineering
+      - name: Software Engineering
         type: "courseSet"
-        numCoursesRequired: 1
-        courses:
-          - subject: CSE
-            courseNum: 356
-          - subject: CSE
-            courseNum: 416
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 416 }]
       - name: Computer Science Electives
         type: "courseSet"
-        numCoursesRequired: 6
+        numCoursesRequired: 4
         courseRanges:
           - subject: CSE
             courseNumRange: [300, 499]
@@ -93,25 +97,13 @@ majorDegreeRequirements:
           - subject: CSE
             courseNum: 301
           - subject: CSE
-            courseNum: 307
-          - subject: CSE
             courseNum: 312
-          - subject: CSE
-            courseNum: 316
-          - subject: CSE
-            courseNum: 320
-          - subject: CSE
-            courseNum: 356
-          - subject: CSE
-            courseNum: 373
-          - subject: CSE
-            courseNum: 385
-          - subject: CSE
-            courseNum: 416
           - subject: CSE
             courseNum: 475
           - subject: CSE
             courseNum: 495
+          - subject: CSE
+            courseNum: 496
       - name: Calculus
         type: "courseSetCollection"
         numCourseSetsRequired: 1
@@ -150,12 +142,18 @@ majorDegreeRequirements:
             courseNum: 211
           - subject: AMS
             courseNum: 210
-      - name: Statistics
+      - name: Finite Mathematical Structures
         type: "courseSet"
         numCoursesRequired: -1
+        courses: [{ subject: AMS, courseNum: 301 }]
+      - name: Probability Course
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: AMS
             courseNum: 310
+          - subject: AMS
+            courseNum: 311
       - name: Science Lecture/Laboratory
         type: "courseSetCollection"
         numCourseSetsRequired: 1
@@ -238,12 +236,18 @@ majorDegreeRequirements:
             courseNum: 202
           - subject: BIO
             courseNum: 203
+          - subject: BIO
+            courseNum: 204
           - subject: CHE
             courseNum: 131
           - subject: CHE
             courseNum: 132
           - subject: CHE
+            courseNum: 133
+          - subject: CHE
             courseNum: 152
+          - subject: CHE
+            courseNum: 154
           - subject: CHE
             courseNum: 321
           - subject: CHE
@@ -252,6 +256,16 @@ majorDegreeRequirements:
             courseNum: 331
           - subject: CHE
             courseNum: 332
+          - subject: GEO
+            courseNum: 102
+          - subject: GEO
+            courseNum: 103
+          - subject: GEO
+            courseNum: 112
+          - subject: GEO
+            courseNum: 113
+          - subject: GEO
+            courseNum: 122
           - subject: PHY
             courseNum: 125
           - subject: PHY
@@ -263,17 +277,25 @@ majorDegreeRequirements:
           - subject: PHY
             courseNum: 132
           - subject: PHY
+            courseNum: 133
+          - subject: PHY
+            courseNum: 134
+          - subject: PHY
+            courseNum: 141
+          - subject: PHY
             courseNum: 142
           - subject: PHY
             courseNum: 251
-      - name: Technical Communications
-        type: "courseSet"
-        numCoursesRequired: -1
-        courses: [{ subject: CSE, courseNum: 300 }]
-      - name: Social, Legal, and Ethical Issues in Computing
+          - subject: PHY
+            courseNum: 252
+      - name: Professional Ethics
         type: "courseSet"
         numCoursesRequired: -1
         courses: [{ subject: CSE, courseNum: 312 }]
+      - name: Upper-Division Writing Requirement
+        type: "courseSet"
+        numCoursesRequired: -1
+        courses: [{ subject: CSE, courseNum: 300 }]
 
   - major: AMS
     degree: BS
@@ -1494,7 +1516,10 @@ minorDegreeRequirements:
         numCoursesRequired: 2
         courseRanges:
           - subject: POL
-            courseNumRange: [100, 499]
+            courseNumRange: [200, 499]
+        excludedCourses:
+          - subject: POL
+            courseNum: 201
 
 majorAdmissionRequirements:
   - major: CSE
