@@ -1285,22 +1285,42 @@ minorDegreeRequirements:
     minCredits: null
     associatedCollege: CEAS
     requirements:
-      - name: OOP and Data Structures
-        type: "courseSet"
-        numCoursesRequired: -1
-        courses:
-          - subject: CSE
-            courseNum: 114
-          - subject: CSE
-            courseNum: 214
-      - name: CS Course
-        type: "courseSet"
-        numCoursesRequired: -1
-        courses:
-          - subject: CSE
-            courseNum: 307
-          - subject: CSE
-            courseNum: 220
+      - name: Introductory Sequence
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
+          - name: Regular Sequence 1
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CSE
+                courseNum: 114
+              - subject: CSE
+                courseNum: 214
+              - subject: CSE
+                courseNum: 216
+          - name: Regular Sequence 2
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CSE
+                courseNum: 114
+              - subject: CSE
+                courseNum: 214
+              - subject: CSE
+                courseNum: 220
+          - name: Honors Sequence
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CSE
+                courseNum: 160
+              - subject: CSE
+                courseNum: 161
+              - subject: CSE
+                courseNum: 260
+              - subject: CSE
+                courseNum: 261
       - name: Three Upper Division Courses
         type: "courseSet"
         numCoursesRequired: 3
