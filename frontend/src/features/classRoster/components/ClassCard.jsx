@@ -9,9 +9,7 @@ export default function ClassCard({ cls }) {
   }
 
   function handleSelect() {
-    navigate(`/my-classes/${cls._id}`, {
-      state: { cls },
-    });
+    navigate(`/my-classes/${cls._id}`);
   }
 
   return (

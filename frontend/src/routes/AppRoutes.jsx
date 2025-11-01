@@ -77,7 +77,7 @@ export default function AppRoutes() {
         />
 
         <Route
-          path="/my-classes/:classNum"
+          path="/my-classes/:classId"
           element={
             <Layout>
               <ClassRosterPage />
