@@ -117,7 +117,14 @@ function transformInput(query) {
     }
   }
   if (query.instructor) filter.push({ instructors: { $regex: query.instructor, $options: "i" } });
-  return query.keyword && query.keyword.trim().length > 0 ? { conditions: { $and: filter }, keyword: query.keyword.trim() } : { conditions: { $and: filter }, keyword: null };
+  let ret = { conditions: { $and: filter }, keyword: null, sbcs: [] };
+  if (query.keyword && query.keyword.trim().length > 0) 
+    ret.keyword = query.keyword.trim();
+  if (query.sbcs) {
+    const sbcsArray = Array.isArray(query.sbcs) ? query.sbcs : [query.sbcs];
+    ret.sbcs = sbcsArray;
+  }
+  return ret;
 }
 
 /**

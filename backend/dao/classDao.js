@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import ClassModel from "../models/classModel.js";
+import CourseModel from "../models/courseModel.js";
 import { CourseDao } from "./courseDao.js";
 import ShareMessages from "../models/shareMessages.js";
 
@@ -109,46 +110,106 @@ export class ClassDao {
    * @returns {Promise<Object>} The search results, including the classes and total count.
    */
   static async searchClasses(filters, page = 1, pageSize = 10) {
-    const { conditions = {}, keyword } = filters || {};
+    const { conditions = {}, keyword, sbcs, sbcMatch = "all", requireFull = false } = filters || {};
+
     const session = await mongoose.startSession();
+    const skip = (page - 1) * pageSize;
 
     try {
-      // 1) Build base class filters (clone to avoid mutating caller's object)
       const baseFilters = { ...conditions };
 
-      // 2) If keyword is present, fetch matching courses -> build OR pairs
-      let courseOr = [];
-      if (typeof keyword === "string" && keyword.trim().length) {
+      // ---- 1) Collect candidate (subject, courseNum) pairs from KEYWORD ----
+      let keywordPairs = null;
+      if (typeof keyword === "string" && keyword.trim()) {
         const courseSearchResult = await CourseDao.searchCoursesByKeyword(keyword.trim());
-        if (!courseSearchResult.success) 
+        if (!courseSearchResult.success) {
           return { success: false, code: courseSearchResult.code, message: courseSearchResult.message };
-        const dedup = new Set();
+        }
+        const set = new Set();
+        keywordPairs = [];
         for (const c of courseSearchResult.data || []) {
           const subj = (c.subject || "").toString();
           const num = Number(c.courseNum);
           const k = `${subj.toUpperCase()}#${num}`;
-          if (!dedup.has(k)) {
-            dedup.add(k);
-            courseOr.push({ "course.subject": subj, "course.courseNum": num });
+          if (!set.has(k)) {
+            set.add(k);
+            keywordPairs.push({ subject: subj, courseNum: num });
           }
         }
-
-        // If no courses matched the keyword, short-circuit with empty result
-        if (courseOr.length === 0) {
+        if (keywordPairs.length === 0) {
+          // Nothing matches the keyword → overall empty result
           return { success: true, code: 200, message: ShareMessages.SUCCESS, data: [] };
         }
       }
 
-      // 3) Compose final $match:
-      //    - if courseOr exists, require BOTH (baseFilters) AND (ANY of course pairs)
-      //    - else just baseFilters
-      const finalMatch =
-        courseOr.length > 0
-          ? { $and: [baseFilters, { $or: courseOr }] }
-          : baseFilters;
+      // ---- 2) Collect candidate pairs from SBCs ----
+      let sbcPairs = null;
+      const sbcList = Array.isArray(sbcs) ? sbcs.filter(Boolean) : [];
+      if (sbcList.length > 0) {
+        // Build a course query that matches sbcsSatisfied
+        // "all": require presence of EACH sbc; "any": presence of at least one
+        const elem = (sbc) => requireFull
+          ? { sbc, partialFulfillment: false }
+          : { sbc };
 
-      const skip = (page - 1) * pageSize;
+        const courseSbcQuery =
+          sbcMatch === "any"
+            ? { sbcsSatisfied: { $elemMatch: { $or: sbcList.map(elem) } } }
+            : {
+                sbcsSatisfied: {
+                  $all: sbcList.map((s) => ({ $elemMatch: elem(s) })),
+                },
+              };
 
+        // Pull minimal fields
+        const coursesBySbc = await CourseModel.find(
+          courseSbcQuery,
+          { subject: 1, courseNum: 1, _id: 0 }
+        ).lean();
+
+        const set = new Set();
+        sbcPairs = [];
+        for (const c of coursesBySbc) {
+          const subj = (c.subject || "").toString();
+          const num = Number(c.courseNum);
+          const k = `${subj.toUpperCase()}#${num}`;
+          if (!set.has(k)) {
+            set.add(k);
+            sbcPairs.push({ subject: subj, courseNum: num });
+          }
+        }
+        if (sbcPairs.length === 0) {
+          // No courses satisfy the sbc filter → overall empty result
+          return { success: true, code: 200, message: ShareMessages.SUCCESS, data: [] };
+        }
+      }
+
+      // ---- 3) Combine course sets (intersection if both provided, else whichever exists) ----
+      let finalPairs = null;
+      if (keywordPairs && sbcPairs) {
+        const bset = new Set(sbcPairs.map(p => `${p.subject.toUpperCase()}#${p.courseNum}`));
+        finalPairs = keywordPairs.filter(p => bset.has(`${p.subject.toUpperCase()}#${p.courseNum}`));
+      } else {
+        finalPairs = keywordPairs || sbcPairs; // may be null if neither filter provided
+      }
+
+      // If both filters were present but intersection is empty → no results
+      if ((keywordPairs || sbcPairs) && finalPairs.length === 0) {
+        return { success: true, code: 200, message: ShareMessages.SUCCESS, data: [] };
+      }
+
+      // Convert to a single $or for Class match
+      let courseOr = null;
+      if (finalPairs && finalPairs.length > 0) {
+        courseOr = finalPairs.map(p => ({
+          "course.subject": p.subject,
+          "course.courseNum": Number(p.courseNum),
+        }));
+      }
+
+      const finalMatch = courseOr ? { $and: [baseFilters, { $or: courseOr }] } : baseFilters;
+
+      // ---- 4) Your original aggregation, unchanged except the dynamic $match ----
       const groupsPipeline = [
         { $match: finalMatch },
 
@@ -249,13 +310,7 @@ export class ClassDao {
       ];
 
       const classesGrouped = await ClassModel.aggregate(groupsPipeline, { session }).exec();
-
-      return {
-        success: true,
-        code: 200,
-        message: ShareMessages.SUCCESS,
-        data: classesGrouped,
-      };
+      return { success: true, code: 200, message: ShareMessages.SUCCESS, data: classesGrouped };
     } catch (error) {
       console.error("Error getting classes grouped:", error);
       return { success: false, code: 500, message: ShareMessages.DATABASE_ERROR };
@@ -263,6 +318,7 @@ export class ClassDao {
       await session.endSession();
     }
   }
+
 
   /**
    * Gets a class by its class number for a specific term.
