@@ -9,7 +9,7 @@ majorDegreeRequirements:
     minCredits: null # null if minimum credits are not specified; number otherwise
 
     minorRequired: false # Boolean indicating whether having a minor is mandatory to satisfy degree
-    minorCollege: null # College the required minor must be in; null if minor is not required or if no such constaint exists
+    minorCollege: null # College the required minor must be in; null if minor is not required or if no such constraint exists
 
     associatedCollege: CEAS # College the major is associated with
 
@@ -222,9 +222,83 @@ majorDegreeRequirements:
                 courseNum: 141
               - subject: PHY
                 courseNum: 133
-      - name: One Additional Natural Science Course
-        type: "courseSet"
-        numCoursesRequired: 1
+      - name: 9+ Credits in All Natural Science Courses
+        type: "courseSetCreditFulfillment"
+
+        # `courseReuseEnabled` is true only if this requirement can be satisfied with courses that were used to satisfy previous top-level requirements in the requirements list.
+        # If `courseReuseEnabled` is not explicitly present as a field, by default, `courseReuseEnabled` is false for the requirement.
+        # NOTE: A requirement of any type can have this field, but they must be a top-level requirement, not one that is nested.
+        courseReuseEnabled: true
+
+        numCreditsRequired: 9
+        courses:
+          - subject: AST
+            courseNum: 203
+          - subject: AST
+            courseNum: 205
+          - subject: BIO
+            courseNum: 201
+          - subject: BIO
+            courseNum: 202
+          - subject: BIO
+            courseNum: 203
+          - subject: BIO
+            courseNum: 204
+          - subject: CHE
+            courseNum: 131
+          - subject: CHE
+            courseNum: 132
+          - subject: CHE
+            courseNum: 133
+          - subject: CHE
+            courseNum: 152
+          - subject: CHE
+            courseNum: 154
+          - subject: CHE
+            courseNum: 321
+          - subject: CHE
+            courseNum: 322
+          - subject: CHE
+            courseNum: 331
+          - subject: CHE
+            courseNum: 332
+          - subject: GEO
+            courseNum: 102
+          - subject: GEO
+            courseNum: 103
+          - subject: GEO
+            courseNum: 112
+          - subject: GEO
+            courseNum: 113
+          - subject: GEO
+            courseNum: 122
+          - subject: PHY
+            courseNum: 125
+          - subject: PHY
+            courseNum: 126
+          - subject: PHY
+            courseNum: 127
+          - subject: PHY
+            courseNum: 131
+          - subject: PHY
+            courseNum: 132
+          - subject: PHY
+            courseNum: 133
+          - subject: PHY
+            courseNum: 134
+          - subject: PHY
+            courseNum: 141
+          - subject: PHY
+            courseNum: 142
+          - subject: PHY
+            courseNum: 251
+          - subject: PHY
+            courseNum: 252
+        # The courses the student chooses to take below must accumulate at least a `minGpaRequired` GPA
+      - name: 2.00+ GPA in All Natural Science Courses
+        type: "courseSetGpaFulfillment"
+        minGpaRequired: 2.00
+        courseReuseEnabled: true
         courses:
           - subject: AST
             courseNum: 203
@@ -395,9 +469,14 @@ majorDegreeRequirements:
           - subject: AMS
             courseNum: 303
       - name: Additional Upper Division Electives
-        type: "courseCreditFulfillment"
+        type: "courseSetCreditFulfillment"
         numCreditsRequired: 18
-        courseExceptionsMaxCredit: 6
+
+        # `courseExceptionsMaxCredits` has a one-to-one correspondence with `courseExceptions`.
+        # `courseExceptionsMaxCredits[i]` is the maximum number of credits that can be used among the courses in `courseExceptions[i]` to satisfy this courseSetCreditFulfillment.
+        # If `courseExceptionsMaxCredits` or `courseExceptions` are not explicitly present as fields, by default, they are equal to [] for the courseSetCreditFulfillment.
+        courseExceptionsMaxCredits: [6]
+
         courses:
           - subject: ECO
             courseNum: 321
@@ -411,14 +490,14 @@ majorDegreeRequirements:
           - subject: MAT
             courseNumRange: [310, 499]
         courseExceptions:
-          - subject: AMS
-            courseNum: 475
-          - subject: AMS
-            courseNum: 476
-          - subject: AMS
-            courseNum: 487
-          - subject: AMS
-            courseNum: 488
+          - - subject: AMS
+              courseNum: 475
+            - subject: AMS
+              courseNum: 476
+            - subject: AMS
+              courseNum: 487
+            - subject: AMS
+              courseNum: 488
         excludedCourses:
           - subject: CSE
             courseNum: 312
@@ -439,7 +518,19 @@ majorDegreeRequirements:
         type: "courseSetCollection"
         numCourseSetsRequired: 1
         courseSets:
-          - name: "Sequence 1"
+          - name: "General Chemistry IA/II (At Least D in CHE 129/130)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CHE
+                courseNum: 129
+                minGradeRequired: D # If not specified for a course, C by default
+              - subject: CHE
+                courseNum: 130
+                minGradeRequired: D
+              - subject: CHE
+                courseNum: 132
+          - name: "General Chemistry IA/II (At Least D in CHE 132)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -449,7 +540,17 @@ majorDegreeRequirements:
                 courseNum: 130
               - subject: CHE
                 courseNum: 132
-          - name: "Sequence 2"
+                minGradeRequired: D
+          - name: "General Chemistry IB/II (At Least D in CHE 131)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CHE
+                courseNum: 131
+                minGradeRequired: D
+              - subject: CHE
+                courseNum: 132
+          - name: "General Chemistry IB/II (At Least D in CHE 132)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -457,7 +558,8 @@ majorDegreeRequirements:
                 courseNum: 131
               - subject: CHE
                 courseNum: 132
-          - name: "Sequence 3"
+                minGradeRequired: D
+          - name: "Molecular Science I"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -485,7 +587,16 @@ majorDegreeRequirements:
         type: "courseSetCollection"
         numCourseSetsRequired: 1
         courseSets:
-          - name: "Organic Chemistry I/IIA"
+          - name: "Organic Chemistry I/IIA (At Least D in CHE 321)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CHE
+                courseNum: 321
+                minGradeRequired: D
+              - subject: CHE
+                courseNum: 322
+          - name: "Organic Chemistry I/IIA (At Least D in CHE 322)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -493,7 +604,17 @@ majorDegreeRequirements:
                 courseNum: 321
               - subject: CHE
                 courseNum: 322
-          - name: "Organic Chemistry I/IIB"
+                minGradeRequired: D
+          - name: "Organic Chemistry I/IIB (At Least D in CHE 321)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CHE
+                courseNum: 321
+                minGradeRequired: D
+              - subject: CHE
+                courseNum: 326
+          - name: "Organic Chemistry I/IIB (At Least D in CHE 326)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -501,7 +622,17 @@ majorDegreeRequirements:
                 courseNum: 321
               - subject: CHE
                 courseNum: 326
-          - name: "Molecular Science II/III"
+                minGradeRequired: D
+          - name: "Molecular Science II/III (At Least D in CHE 331)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CHE
+                courseNum: 331
+                minGradeRequired: D
+              - subject: CHE
+                courseNum: 332
+          - name: "Molecular Science II/III (At Least D in CHE 332)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -509,6 +640,7 @@ majorDegreeRequirements:
                 courseNum: 331
               - subject: CHE
                 courseNum: 332
+                minGradeRequired: D
       - name: Organic Chemistry Laboratory
         type: "courseSet"
         numCoursesRequired: 1
@@ -535,7 +667,16 @@ majorDegreeRequirements:
         type: "courseSetCollection"
         numCourseSetsRequired: 1
         courseSets:
-          - name: "Physics for the Life Sciences"
+          - name: "Physics for the Life Sciences I/II (At Least D in PHY 121)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: PHY
+                courseNum: 121
+                minGradeRequired: D
+              - subject: PHY
+                courseNum: 122
+          - name: "Physics for the Life Sciences I/II (At Least D in PHY 122)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -543,7 +684,24 @@ majorDegreeRequirements:
                 courseNum: 121
               - subject: PHY
                 courseNum: 122
-          - name: "Classical Physics A/B/C"
+                minGradeRequired: D
+          - name: "Classical Physics A/B/C (At Least D in PHY 125/133)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: PHY
+                courseNum: 125
+                minGradeRequired: D
+              - subject: PHY
+                courseNum: 126
+              - subject: PHY
+                courseNum: 127
+              - subject: PHY
+                courseNum: 133
+                minGradeRequired: D
+              - subject: PHY
+                courseNum: 134
+          - name: "Classical Physics A/B/C (At Least D in PHY 126/127/134)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -551,13 +709,30 @@ majorDegreeRequirements:
                 courseNum: 125
               - subject: PHY
                 courseNum: 126
+                minGradeRequired: D
               - subject: PHY
                 courseNum: 127
+                minGradeRequired: D
               - subject: PHY
                 courseNum: 133
               - subject: PHY
                 courseNum: 134
-          - name: "Classical Physics I/II"
+                minGradeRequired: D
+          - name: "Classical Physics I/II (At Least D in PHY 131/133)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: PHY
+                courseNum: 131
+                minGradeRequired: D
+              - subject: PHY
+                courseNum: 132
+              - subject: PHY
+                courseNum: 133
+                minGradeRequired: D
+              - subject: PHY
+                courseNum: 134
+          - name: "Classical Physics I/II (At Least D in PHY 132/134)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -565,11 +740,22 @@ majorDegreeRequirements:
                 courseNum: 131
               - subject: PHY
                 courseNum: 132
+                minGradeRequired: D
               - subject: PHY
                 courseNum: 133
               - subject: PHY
                 courseNum: 134
-          - name: "Classical Physics I/II Honors"
+                minGradeRequired: D
+          - name: "Classical Physics I/II Honors (At Least D in PHY 141)"
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: PHY
+                courseNum: 141
+                minGradeRequired: D
+              - subject: PHY
+                courseNum: 142
+          - name: "Classical Physics I/II Honors (At Least D in PHY 142)"
             type: "courseSet"
             numCoursesRequired: -1
             courses:
@@ -577,18 +763,23 @@ majorDegreeRequirements:
                 courseNum: 141
               - subject: PHY
                 courseNum: 142
-      - name: Statistics
+                minGradeRequired: D
+      - name: Statistics (At Least D)
         type: "courseSet"
         numCoursesRequired: 1
         courses:
           - subject: BIO
             courseNum: 211
+            minGradeRequired: D
           - subject: AMS
             courseNum: 110
+            minGradeRequired: D
           - subject: AMS
             courseNum: 310
+            minGradeRequired: D
           - subject: EBH
             courseNum: 230
+            minGradeRequired: D
       - name: Fundamentals of Biology
         type: "courseSet"
         numCoursesRequired: -1
@@ -654,8 +845,6 @@ majorDegreeRequirements:
             courseNum: 476
           - subject: BIO
             courseNum: 477
-          - subject: BIO
-            courseNum: 480
           - subject: BIO
             courseNum: 484
           - subject: BIO
@@ -862,13 +1051,28 @@ majorDegreeRequirements:
               - subject: POL
                 courseNum: 401
       - name: Electives
-        type: "courseCreditFulfillment"
+        type: "courseSetCreditFulfillment"
         numCreditsRequired: 12
-        courseExceptionsMaxCredit: 0
+        courseRanges:
+          - subject: POL
+            courseNumRange: [200, 499]
+        excludedCourses:
+          - subject: POL
+            courseNum: 201
+          - subject: POL
+            courseNum: 475
+          - subject: POL
+            courseNum: 476
+      - name: 12+ Credits in 300 or Above Courses for Concentration/Electives
+        type: "courseSetCreditFulfillment"
+        courseReuseEnabled: true
+        numCreditsRequired: 12
         courseRanges:
           - subject: POL
             courseNumRange: [300, 499]
         excludedCourses:
+          - subject: POL
+            courseNum: 201
           - subject: POL
             courseNum: 475
           - subject: POL
@@ -921,8 +1125,10 @@ majorDegreeRequirements:
             courseNum: 201
           - subject: SOC
             courseNum: 202
+      # Unlike most other majors, the writing courses below can be used to fulfill POL's Elective requirements as well
       - name: Upper-Division Writing Requirement
         type: "courseSet"
+        courseReuseEnabled: true
         numCoursesRequired: 1
         courses:
           - subject: POL
@@ -1078,6 +1284,8 @@ majorDegreeRequirements:
         type: "courseSet"
         numCoursesRequired: 1
         courses:
+          - subject: ANT
+            courseNum: 101
           - subject: HAN
             courseNum: 200
           - subject: HAN
@@ -1103,81 +1311,940 @@ majorDegreeRequirements:
             courseNumRange: [100, 499]
           - subject: SOC
             courseNumRange: [100, 499]
-        courseExceptions:
+        excludedCourses:
           - subject: SOC
             courseNum: 201
           - subject: SOC
             courseNum: 202
           - subject: POL
             courseNum: 201
-      - name: Concentration (2 Upper-Division Courses)
-        type: "courseSet"
-        numCoursesRequired: 2
-        courseRanges:
-          - subject: AFS
-            courseNumRange: [300, 499]
-          - subject: ANT
-            courseNumRange: [300, 499]
-          - subject: AMS
-            courseNumRange: [300, 499]
-          - subject: BIO
-            courseNumRange: [300, 499]
-          - subject: CSE
-            courseNumRange: [300, 499]
-          - subject: ECO
-            courseNumRange: [300, 499]
-          - subject: HIS
-            courseNumRange: [300, 499]
-          - subject: LIN
-            courseNumRange: [300, 499]
-          - subject: MKT
-            courseNumRange: [300, 499]
-          - subject: MAT
-            courseNumRange: [300, 499]
-          - subject: PHI
-            courseNumRange: [300, 499]
-          - subject: POL
-            courseNumRange: [300, 499]
-          - subject: SOC
-            courseNumRange: [300, 499]
-          - subject: WST
-            courseNumRange: [300, 499]
-          - subject: WRT
-            courseNumRange: [300, 499]
-      - name: Concentration (2 Upper-Division Courses)
-        type: "courseSet"
-        numCoursesRequired: 2
-        courseRanges:
-          - subject: AFS
-            courseNumRange: [100, 499]
-          - subject: ANT
-            courseNumRange: [100, 499]
-          - subject: AMS
-            courseNumRange: [100, 499]
-          - subject: BIO
-            courseNumRange: [100, 499]
-          - subject: CSE
-            courseNumRange: [100, 499]
-          - subject: ECO
-            courseNumRange: [100, 499]
-          - subject: HIS
-            courseNumRange: [100, 499]
-          - subject: LIN
-            courseNumRange: [100, 499]
-          - subject: MKT
-            courseNumRange: [100, 499]
-          - subject: MAT
-            courseNumRange: [100, 499]
-          - subject: PHI
-            courseNumRange: [100, 499]
-          - subject: POL
-            courseNumRange: [100, 499]
-          - subject: SOC
-            courseNumRange: [100, 499]
-          - subject: WST
-            courseNumRange: [100, 499]
-          - subject: WRT
-            courseNumRange: [100, 499]
+      - name: Concentration
+        type: "courseSetCollectionGroup"
+        courseReuseEnabled: true
+        numCourseSetCollectionsRequired: 1
+        courseSetCollections:
+          - name: Africana Studies (AFS)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: AFS
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: AFS
+                    courseNum: 444
+                  - subject: AFS
+                    courseNum: 475
+                  - subject: AFS
+                    courseNum: 476
+                  - subject: AFS
+                    courseNum: 477
+                  - subject: AFS
+                    courseNum: 487
+                  - subject: AFS
+                    courseNum: 488
+                  - subject: AFS
+                    courseNum: 491
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: AFS
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: AFS
+                    courseNum: 444
+                  - subject: AFS
+                    courseNum: 475
+                  - subject: AFS
+                    courseNum: 476
+                  - subject: AFS
+                    courseNum: 477
+                  - subject: AFS
+                    courseNum: 487
+                  - subject: AFS
+                    courseNum: 488
+                  - subject: AFS
+                    courseNum: 491
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: AFS
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: AFS
+                    courseNum: 444
+                  - subject: AFS
+                    courseNum: 475
+                  - subject: AFS
+                    courseNum: 476
+                  - subject: AFS
+                    courseNum: 477
+                  - subject: AFS
+                    courseNum: 487
+                  - subject: AFS
+                    courseNum: 488
+                  - subject: AFS
+                    courseNum: 491
+          - name: Anthropology (ANT)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: ANT
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: ANT
+                    courseNum: 307
+                  - subject: ANT
+                    courseNum: 321
+                  - subject: ANT
+                    courseNum: 387
+                  - subject: ANT
+                    courseNum: 399
+                  - subject: ANT
+                    courseNum: 401
+                  - subject: ANT
+                    courseNum: 402
+                  - subject: ANT
+                    courseNum: 416
+                  - subject: ANT
+                    courseNum: 444
+                  - subject: ANT
+                    courseNum: 475
+                  - subject: ANT
+                    courseNum: 476
+                  - subject: ANT
+                    courseNum: 487
+                  - subject: ANT
+                    courseNum: 488
+                  - subject: ANT
+                    courseNum: 495
+                  - subject: ANT
+                    courseNum: 496
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: ANT
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: ANT
+                    courseNum: 307
+                  - subject: ANT
+                    courseNum: 321
+                  - subject: ANT
+                    courseNum: 387
+                  - subject: ANT
+                    courseNum: 399
+                  - subject: ANT
+                    courseNum: 401
+                  - subject: ANT
+                    courseNum: 402
+                  - subject: ANT
+                    courseNum: 416
+                  - subject: ANT
+                    courseNum: 444
+                  - subject: ANT
+                    courseNum: 475
+                  - subject: ANT
+                    courseNum: 476
+                  - subject: ANT
+                    courseNum: 487
+                  - subject: ANT
+                    courseNum: 488
+                  - subject: ANT
+                    courseNum: 495
+                  - subject: ANT
+                    courseNum: 496
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: ANT
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: ANT
+                    courseNum: 307
+                  - subject: ANT
+                    courseNum: 321
+                  - subject: ANT
+                    courseNum: 387
+                  - subject: ANT
+                    courseNum: 399
+                  - subject: ANT
+                    courseNum: 401
+                  - subject: ANT
+                    courseNum: 402
+                  - subject: ANT
+                    courseNum: 416
+                  - subject: ANT
+                    courseNum: 444
+                  - subject: ANT
+                    courseNum: 475
+                  - subject: ANT
+                    courseNum: 476
+                  - subject: ANT
+                    courseNum: 487
+                  - subject: ANT
+                    courseNum: 488
+                  - subject: ANT
+                    courseNum: 495
+                  - subject: ANT
+                    courseNum: 496
+          - name: Applied Mathematics and Statistics (AMS)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: AMS
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: AMS
+                    courseNum: 475
+                  - subject: AMS
+                    courseNum: 476
+                  - subject: AMS
+                    courseNum: 487
+                  - subject: AMS
+                    courseNum: 492
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: AMS
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: AMS
+                    courseNum: 475
+                  - subject: AMS
+                    courseNum: 476
+                  - subject: AMS
+                    courseNum: 487
+                  - subject: AMS
+                    courseNum: 492
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: AMS
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: AMS
+                    courseNum: 475
+                  - subject: AMS
+                    courseNum: 476
+                  - subject: AMS
+                    courseNum: 487
+                  - subject: AMS
+                    courseNum: 492
+          - name: Biology (BIO)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: BIO
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: BIO
+                    courseNum: 444
+                  - subject: BIO
+                    courseNum: 475
+                  - subject: BIO
+                    courseNum: 476
+                  - subject: BIO
+                    courseNum: 477
+                  - subject: BIO
+                    courseNum: 484
+                  - subject: BIO
+                    courseNum: 486
+                  - subject: BIO
+                    courseNum: 487
+                  - subject: BIO
+                    courseNum: 488
+                  - subject: BIO
+                    courseNum: 489
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: BIO
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: BIO
+                    courseNum: 444
+                  - subject: BIO
+                    courseNum: 475
+                  - subject: BIO
+                    courseNum: 476
+                  - subject: BIO
+                    courseNum: 477
+                  - subject: BIO
+                    courseNum: 484
+                  - subject: BIO
+                    courseNum: 486
+                  - subject: BIO
+                    courseNum: 487
+                  - subject: BIO
+                    courseNum: 488
+                  - subject: BIO
+                    courseNum: 489
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: BIO
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: BIO
+                    courseNum: 444
+                  - subject: BIO
+                    courseNum: 475
+                  - subject: BIO
+                    courseNum: 476
+                  - subject: BIO
+                    courseNum: 477
+                  - subject: BIO
+                    courseNum: 484
+                  - subject: BIO
+                    courseNum: 486
+                  - subject: BIO
+                    courseNum: 487
+                  - subject: BIO
+                    courseNum: 488
+                  - subject: BIO
+                    courseNum: 489
+          - name: Computer Science (CSE)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: CSE
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: CSE
+                    courseNum: 475
+                  - subject: CSE
+                    courseNum: 487
+                  - subject: CSE
+                    courseNum: 488
+                  - subject: CSE
+                    courseNum: 495
+                  - subject: CSE
+                    courseNum: 496
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: CSE
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: CSE
+                    courseNum: 475
+                  - subject: CSE
+                    courseNum: 487
+                  - subject: CSE
+                    courseNum: 488
+                  - subject: CSE
+                    courseNum: 495
+                  - subject: CSE
+                    courseNum: 496
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: CSE
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: CSE
+                    courseNum: 475
+                  - subject: CSE
+                    courseNum: 487
+                  - subject: CSE
+                    courseNum: 488
+                  - subject: CSE
+                    courseNum: 495
+                  - subject: CSE
+                    courseNum: 496
+          - name: Economics (ECO)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: ECO
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: ECO
+                    courseNum: 444
+                  - subject: ECO
+                    courseNum: 475
+                  - subject: ECO
+                    courseNum: 476
+                  - subject: ECO
+                    courseNum: 487
+                  - subject: ECO
+                    courseNum: 488
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: ECO
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: ECO
+                    courseNum: 444
+                  - subject: ECO
+                    courseNum: 475
+                  - subject: ECO
+                    courseNum: 476
+                  - subject: ECO
+                    courseNum: 487
+                  - subject: ECO
+                    courseNum: 488
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: ECO
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: ECO
+                    courseNum: 444
+                  - subject: ECO
+                    courseNum: 475
+                  - subject: ECO
+                    courseNum: 476
+                  - subject: ECO
+                    courseNum: 487
+                  - subject: ECO
+                    courseNum: 488
+          - name: History (HIS)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: HIS
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: HIS
+                    courseNum: 401
+                  - subject: HIS
+                    courseNum: 444
+                  - subject: HIS
+                    courseNum: 487
+                  - subject: HIS
+                    courseNum: 488
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: HIS
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: HIS
+                    courseNum: 401
+                  - subject: HIS
+                    courseNum: 444
+                  - subject: HIS
+                    courseNum: 487
+                  - subject: HIS
+                    courseNum: 488
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: HIS
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: HIS
+                    courseNum: 401
+                  - subject: HIS
+                    courseNum: 444
+                  - subject: HIS
+                    courseNum: 487
+                  - subject: HIS
+                    courseNum: 488
+          - name: Linguistics (LIN)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: LIN
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: LIN
+                    courseNum: 444
+                  - subject: LIN
+                    courseNum: 475
+                  - subject: LIN
+                    courseNum: 476
+                  - subject: LIN
+                    courseNum: 487
+                  - subject: LIN
+                    courseNum: 488
+                  - subject: LIN
+                    courseNum: 495
+                  - subject: LIN
+                    courseNum: 496
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: LIN
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: LIN
+                    courseNum: 444
+                  - subject: LIN
+                    courseNum: 475
+                  - subject: LIN
+                    courseNum: 476
+                  - subject: LIN
+                    courseNum: 487
+                  - subject: LIN
+                    courseNum: 488
+                  - subject: LIN
+                    courseNum: 495
+                  - subject: LIN
+                    courseNum: 496
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: LIN
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: LIN
+                    courseNum: 444
+                  - subject: LIN
+                    courseNum: 475
+                  - subject: LIN
+                    courseNum: 476
+                  - subject: LIN
+                    courseNum: 487
+                  - subject: LIN
+                    courseNum: 488
+                  - subject: LIN
+                    courseNum: 495
+                  - subject: LIN
+                    courseNum: 496
+          - name: Marketing (MKT)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "BUS 348/448"
+                type: "courseSet"
+                numCoursesRequired: -1
+                courses:
+                  - subject: BUS
+                    courseNum: 348
+                  - subject: BUS
+                    courseNum: 448
+              - name: "One Elective"
+                type: "courseSet"
+                numCoursesRequired: 1
+                courses:
+                  - subject: BUS
+                    courseNum: 334
+                  - subject: BUS
+                    courseNum: 302
+                  - subject: BUS
+                    courseNum: 378
+              - name: "One Additional Elective"
+                type: "courseSet"
+                numCoursesRequired: 1
+                courses:
+                  - subject: BUS
+                    courseNum: 359
+                  - subject: BUS
+                    courseNum: 358
+                  - subject: BUS
+                    courseNum: 487
+          - name: Mathematics (MAT)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: MAT
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: MAT
+                    courseNum: 444
+                  - subject: MAT
+                    courseNum: 475
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: MAT
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: MAT
+                    courseNum: 444
+                  - subject: MAT
+                    courseNum: 475
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: MAT
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: MAT
+                    courseNum: 444
+                  - subject: MAT
+                    courseNum: 475
+          - name: Philosophy (PHI)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: PHI
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: PHI
+                    courseNum: 444
+                  - subject: PHI
+                    courseNum: 475
+                  - subject: PHI
+                    courseNum: 476
+                  - subject: PHI
+                    courseNum: 487
+                  - subject: PHI
+                    courseNum: 489
+                  - subject: PHI
+                    courseNum: 490
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: PHI
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: PHI
+                    courseNum: 444
+                  - subject: PHI
+                    courseNum: 475
+                  - subject: PHI
+                    courseNum: 476
+                  - subject: PHI
+                    courseNum: 487
+                  - subject: PHI
+                    courseNum: 489
+                  - subject: PHI
+                    courseNum: 490
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: PHI
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: PHI
+                    courseNum: 444
+                  - subject: PHI
+                    courseNum: 475
+                  - subject: PHI
+                    courseNum: 476
+                  - subject: PHI
+                    courseNum: 487
+                  - subject: PHI
+                    courseNum: 489
+                  - subject: PHI
+                    courseNum: 490
+          - name: Political Science (POL)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: POL
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: POL
+                    courseNum: 287
+                  - subject: POL
+                    courseNum: 444
+                  - subject: POL
+                    courseNum: 475
+                  - subject: POL
+                    courseNum: 476
+                  - subject: POL
+                    courseNum: 477
+                  - subject: POL
+                    courseNum: 487
+                  - subject: POL
+                    courseNum: 488
+                  - subject: POL
+                    courseNum: 489
+                  - subject: POL
+                    courseNum: 490
+                  - subject: POL
+                    courseNum: 495
+                  - subject: POL
+                    courseNum: 496
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: POL
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: POL
+                    courseNum: 444
+                  - subject: POL
+                    courseNum: 475
+                  - subject: POL
+                    courseNum: 476
+                  - subject: POL
+                    courseNum: 477
+                  - subject: POL
+                    courseNum: 487
+                  - subject: POL
+                    courseNum: 488
+                  - subject: POL
+                    courseNum: 489
+                  - subject: POL
+                    courseNum: 490
+                  - subject: POL
+                    courseNum: 495
+                  - subject: POL
+                    courseNum: 496
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: POL
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: POL
+                    courseNum: 287
+                  - subject: POL
+                    courseNum: 444
+                  - subject: POL
+                    courseNum: 475
+                  - subject: POL
+                    courseNum: 476
+                  - subject: POL
+                    courseNum: 477
+                  - subject: POL
+                    courseNum: 487
+                  - subject: POL
+                    courseNum: 488
+                  - subject: POL
+                    courseNum: 489
+                  - subject: POL
+                    courseNum: 490
+                  - subject: POL
+                    courseNum: 495
+                  - subject: POL
+                    courseNum: 496
+          - name: Sociology (SOC)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: SOC
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: SOC
+                    courseNum: 444
+                  - subject: SOC
+                    courseNum: 475
+                  - subject: SOC
+                    courseNum: 476
+                  - subject: SOC
+                    courseNum: 487
+                  - subject: SOC
+                    courseNum: 488
+                  - subject: SOC
+                    courseNum: 495
+                  - subject: SOC
+                    courseNum: 496
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: SOC
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: SOC
+                    courseNum: 444
+                  - subject: SOC
+                    courseNum: 475
+                  - subject: SOC
+                    courseNum: 476
+                  - subject: SOC
+                    courseNum: 487
+                  - subject: SOC
+                    courseNum: 488
+                  - subject: SOC
+                    courseNum: 495
+                  - subject: SOC
+                    courseNum: 496
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: SOC
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: SOC
+                    courseNum: 444
+                  - subject: SOC
+                    courseNum: 475
+                  - subject: SOC
+                    courseNum: 476
+                  - subject: SOC
+                    courseNum: 487
+                  - subject: SOC
+                    courseNum: 488
+                  - subject: SOC
+                    courseNum: 495
+                  - subject: SOC
+                    courseNum: 496
+          - name: Women’s, Gender, and Sexuality Studies (WST)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Four Courses"
+                type: "courseSet"
+                numCoursesRequired: 4
+                courseRanges:
+                  - subject: WST
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: WST
+                    courseNum: 287
+                  - subject: WST
+                    courseNum: 407
+                  - subject: WST
+                    courseNum: 408
+                  - subject: WST
+                    courseNum: 444
+                  - subject: WST
+                    courseNum: 475
+                  - subject: WST
+                    courseNum: 476
+                  - subject: WST
+                    courseNum: 487
+                  - subject: WST
+                    courseNum: 488
+                  - subject: WST
+                    courseNum: 495
+                  - subject: WST
+                    courseNum: 496
+              - name: "Minimum of Two Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courseRanges:
+                  - subject: WST
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: WST
+                    courseNum: 407
+                  - subject: WST
+                    courseNum: 408
+                  - subject: WST
+                    courseNum: 444
+                  - subject: WST
+                    courseNum: 475
+                  - subject: WST
+                    courseNum: 476
+                  - subject: WST
+                    courseNum: 487
+                  - subject: WST
+                    courseNum: 488
+                  - subject: WST
+                    courseNum: 495
+                  - subject: WST
+                    courseNum: 496
+              - name: "Minimum of 12 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 12
+                courseRanges:
+                  - subject: WST
+                    courseNumRange: [100, 499]
+                excludedCourses:
+                  - subject: WST
+                    courseNum: 287
+                  - subject: WST
+                    courseNum: 407
+                  - subject: WST
+                    courseNum: 408
+                  - subject: WST
+                    courseNum: 444
+                  - subject: WST
+                    courseNum: 475
+                  - subject: WST
+                    courseNum: 476
+                  - subject: WST
+                    courseNum: 487
+                  - subject: WST
+                    courseNum: 488
+                  - subject: WST
+                    courseNum: 495
+                  - subject: WST
+                    courseNum: 496
+          - name: Writing (WRT)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "WRT 305 or 380"
+                type: "courseSet"
+                numCoursesRequired: 1
+                courses:
+                  - subject: WRT
+                    courseNum: 305
+                  - subject: WRT
+                    courseNum: 380
+              - name: "Three Other Upper-Division Courses"
+                type: "courseSet"
+                numCoursesRequired: 3
+                courseRanges:
+                  - subject: WRT
+                    courseNumRange: [300, 499]
+                excludedCourses:
+                  - subject: WRT
+                    courseNum: 305
+                  - subject: WRT
+                    courseNum: 380
   - major: ECO
     degree: BA
     version: { semester: Fall, year: 2025 }
@@ -1465,24 +2532,168 @@ minorDegreeRequirements:
             courseNum: 205
           - subject: BIO
             courseNum: 207
+      - name: Advanced Lecture/Laboratory or Lecture/Laboratory Courses
+        type: "courseSetCollection"
+        numCourseSetsRequired: 2
+        courseSets:
+          - name: "Area I: Biochemistry, Molecular and Cellular Biology"
+            type: "courseSet"
+            numCoursesRequired: 1
+            courses:
+              - subject: BIO
+                courseNum: 306
+              - subject: BIO
+                courseNum: 310
+              - subject: BIO
+                courseNum: 312
+              - subject: BIO
+                courseNum: 314
+              - subject: BIO
+                courseNum: 316
+              - subject: BIO
+                courseNum: 320
+              - subject: BIO
+                courseNum: 361
+              - subject: BIO
+                courseNum: 362
+              - subject: BIO
+                courseNum: 364
+              - subject: BIO
+                courseNum: 365
+              - subject: BIO
+                courseNum: 368
+              - subject: BIO
+                courseNum: 520
+              - subject: EBH
+                courseNum: 302
+              - subject: EBH
+                courseNum: 370
+          - name: "Area II: Neurobiology and Physiology"
+            type: "courseSet"
+            numCoursesRequired: 1
+            courses:
+              - subject: BIO
+                courseNum: 317
+              - subject: BIO
+                courseNum: 328
+              - subject: BIO
+                courseNum: 332
+              - subject: BIO
+                courseNum: 334
+              - subject: BIO
+                courseNum: 335
+              - subject: BIO
+                courseNum: 337
+              - subject: BIO
+                courseNum: 338
+              - subject: BIO
+                courseNum: 339
+              - subject: BIO
+                courseNum: 347
+              - subject: BIO
+                courseNum: 369
+          - name: "Area III: Organisms"
+            type: "courseSet"
+            numCoursesRequired: 1
+            courses:
+              - subject: BIO
+                courseNum: 315
+              - subject: BIO
+                courseNum: 325
+              - subject: BIO
+                courseNum: 327
+              - subject: BIO
+                courseNum: 341
+              - subject: BIO
+                courseNum: 342
+              - subject: BIO
+                courseNum: 343
+              - subject: BIO
+                courseNum: 344
+              - subject: BIO
+                courseNum: 348
+              - subject: BIO
+                courseNum: 366
+          - name: "Area IV: Ecology and Evolution"
+            type: "courseSet"
+            numCoursesRequired: 1
+            courses:
+              - subject: BIO
+                courseNum: 319
+              - subject: BIO
+                courseNum: 321
+              - subject: BIO
+                courseNum: 336
+              - subject: BIO
+                courseNum: 350
+              - subject: BIO
+                courseNum: 351
+              - subject: BIO
+                courseNum: 352
+              - subject: BIO
+                courseNum: 353
+              - subject: BIO
+                courseNum: 354
+              - subject: BIO
+                courseNum: 356
+              - subject: BIO
+                courseNum: 358
+              - subject: BIO
+                courseNum: 367
+              - subject: BIO
+                courseNum: 371
+              - subject: BIO
+                courseNum: 383
+              - subject: BIO
+                courseNum: 385
+              - subject: BIO
+                courseNum: 386
+              - subject: BIO
+                courseNum: 558
+              - subject: EBH
+                courseNum: 359
+              - subject: EBH
+                courseNum: 380
+              - subject: EBH
+                courseNum: 381
       - name: Additional Upper Division Electives
-        type: "courseCreditFulfillment"
+        type: "courseSetCreditFulfillment"
         numCreditsRequired: 9
-        courseExceptionsMaxCredit: 1
+
+        # At most 2 credits in BIO 484, BIO 486, BIO 487, BIO 489
+        # At most 1 credit in BIO 444, BIO 446, BIO 447, BIO 449
+        courseExceptionsMaxCredits: [2, 1]
+
         courseRanges:
           - subject: BIO
             courseNumRange: [300, 499]
           - subject: EBH
             courseNumRange: [300, 499]
         courseExceptions:
-          - subject: BIO
-            courseNum: 444
-          - subject: BIO
-            courseNum: 446
-          - subject: BIO
-            courseNum: 447
-          - subject: BIO
-            courseNum: 449
+          - - subject: BIO
+              courseNum: 484
+              minGradeRequired: "S"
+            - subject: BIO
+              courseNum: 486
+              minGradeRequired: "S"
+            - subject: BIO
+              courseNum: 487
+              minGradeRequired: "S"
+            - subject: BIO
+              courseNum: 489
+              minGradeRequired: "S"
+          - - subject: BIO
+              courseNum: 444
+              minGradeRequired: "S"
+            - subject: BIO
+              courseNum: 446
+              minGradeRequired: "S"
+            - subject: BIO
+              courseNum: 447
+              minGradeRequired: "S"
+            - subject: BIO
+              courseNum: 449
+              minGradeRequired: "S"
   - minor: POL
     version: { semester: Fall, year: 2025 }
     restricted: false
@@ -1531,7 +2742,183 @@ minorDegreeRequirements:
                 courseNum: 201
               - subject: SOC
                 courseNum: 202
-      - name: Political Science Electives
+      - name: Concentration
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
+          - name: "Comparative Politics and International Relations"
+            type: "courseSet"
+            numCoursesRequired: 3
+            courses:
+              - subject: POL
+                courseNum: 214
+              - subject: POL
+                courseNum: 216
+              - subject: POL
+                courseNum: 302
+              - subject: POL
+                courseNum: 303
+              - subject: POL
+                courseNum: 304
+              - subject: POL
+                courseNum: 305
+              - subject: POL
+                courseNum: 308
+              - subject: POL
+                courseNum: 309
+              - subject: POL
+                courseNum: 310
+              - subject: POL
+                courseNum: 311
+              - subject: POL
+                courseNum: 313
+              - subject: POL
+                courseNum: 334
+              - subject: POL
+                courseNum: 336
+              - subject: POL
+                courseNum: 337
+              - subject: POL
+                courseNum: 338
+              - subject: POL
+                courseNum: 339
+              - subject: POL
+                courseNum: 350
+              - subject: POL
+                courseNum: 365
+              - subject: POL
+                courseNum: 371
+              - subject: POL
+                courseNum: 374
+              - subject: POL
+                courseNum: 380
+              - subject: PHI
+                courseNum: 367
+              - subject: POL
+                courseNum: 390
+              - subject: POL
+                courseNum: 401
+          - name: "American Government, Law, and Public Policy"
+            type: "courseSet"
+            numCoursesRequired: 3
+            courses:
+              - subject: POL
+                courseNum: 317
+              - subject: POL
+                courseNum: 318
+              - subject: POL
+                courseNum: 319
+              - subject: POL
+                courseNum: 320
+              - subject: POL
+                courseNum: 322
+              - subject: POL
+                courseNum: 323
+              - subject: POL
+                courseNum: 324
+              - subject: POL
+                courseNum: 325
+              - subject: POL
+                courseNum: 327
+              - subject: POL
+                courseNum: 328
+              - subject: POL
+                courseNum: 330
+              - subject: POL
+                courseNum: 332
+              - subject: POL
+                courseNum: 333
+              - subject: POL
+                courseNum: 336
+              - subject: POL
+                courseNum: 344
+              - subject: POL
+                courseNum: 347
+              - subject: POL
+                courseNum: 349
+              - subject: POL
+                courseNum: 350
+              - subject: POL
+                courseNum: 351
+              - subject: POL
+                courseNum: 352
+              - subject: POL
+                courseNum: 353
+              - subject: POL
+                courseNum: 359
+              - subject: POL
+                courseNum: 365
+              - subject: POL
+                courseNum: 366
+              - subject: POL
+                courseNum: 367
+              - subject: POL
+                courseNum: 368
+              - subject: POL
+                courseNum: 369
+              - subject: POL
+                courseNum: 371
+              - subject: PHI
+                courseNum: 277
+              - subject: PHI
+                courseNum: 375
+              - subject: PHI
+                courseNum: 377
+              - subject: POL
+                courseNum: 390
+              - subject: POL
+                courseNum: 401
+          - name: "Political Behavior and Political Psychology"
+            type: "courseSet"
+            numCoursesRequired: 3
+            courses:
+              - subject: POL
+                courseNum: 270
+              - subject: POL
+                courseNum: 303
+              - subject: POL
+                courseNum: 317
+              - subject: POL
+                courseNum: 318
+              - subject: POL
+                courseNum: 323
+              - subject: POL
+                courseNum: 344
+              - subject: POL
+                courseNum: 346
+              - subject: POL
+                courseNum: 347
+              - subject: POL
+                courseNum: 348
+              - subject: POL
+                courseNum: 349
+              - subject: POL
+                courseNum: 350
+              - subject: POL
+                courseNum: 351
+              - subject: POL
+                courseNum: 352
+              - subject: POL
+                courseNum: 353
+              - subject: POL
+                courseNum: 367
+              - subject: POL
+                courseNum: 368
+              - subject: POL
+                courseNum: 369
+              - subject: POL
+                courseNum: 371
+              - subject: POL
+                courseNum: 373
+              - subject: POL
+                courseNum: 375
+              - subject: PHI
+                courseNum: 379
+              - subject: POL
+                courseNum: 390
+              - subject: POL
+                courseNum: 401
+      - name: Electives
         type: "courseSet"
         numCoursesRequired: 2
         courseRanges:
@@ -1540,6 +2927,24 @@ minorDegreeRequirements:
         excludedCourses:
           - subject: POL
             courseNum: 201
+          - subject: POL
+            courseNum: 475
+          - subject: POL
+            courseNum: 476
+      - name: 9+ Credits in 300 or Above Courses for Concentration/Electives
+        type: "courseSetCreditFulfillment"
+        courseReuseEnabled: true
+        numCreditsRequired: 9
+        courseRanges:
+          - subject: POL
+            courseNumRange: [300, 499]
+        excludedCourses:
+          - subject: POL
+            courseNum: 201
+          - subject: POL
+            courseNum: 475
+          - subject: POL
+            courseNum: 476
 
 majorAdmissionRequirements:
   - major: CSE

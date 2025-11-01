@@ -2,6 +2,31 @@ import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
 import { courseSubschema } from "./shared/courseSubschema.js";
 
+/**
+ * Unlike courseSubschema, courseWithGradeSubschema specifies the minimum grade that must be met for
+ * the course.
+ */
+const courseWithGradeSubschema = new Schema(
+  {
+    subject: {
+      type: String,
+      required: true,
+    },
+    courseNum: {
+      type: Number,
+      required: true,
+    },
+    minGradeRequired: {
+      type: String,
+      // Only letters grades or "S"
+      enum: ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "S"],
+      required: true,
+      default: "C",
+    },
+  },
+  { _id: false }
+);
+
 const courseRangeSubschema = new Schema(
   {
     subject: {
@@ -16,31 +41,105 @@ const courseRangeSubschema = new Schema(
   { _id: false }
 );
 
-// Base schema for all requirement types (for the "requirements" field in DegreeRequirements)
-const baseRequirementSchema = new Schema(
-  {
-    type: {
-      type: String,
-      required: true,
-      enum: ["courseSet", "courseSetCollection", "courseCreditFulfillment"],
-    },
-  },
-  { discriminatorKey: "type", _id: false }
-);
-
-// Represents a set of courses to be fulfilled/partially fulfilled
+/**
+ * A regular courseSet; specifies the number of courses required to be completed among a given set
+ * of courses.
+ */
 const courseSetSchema = new Schema({
   name: {
     type: String,
     required: true,
   },
   /**
-   * Number of courses required to fulfill in "courses" array or "courseRanges"; -1 if all courses
-   * are required in "courses".
+   * Minimum number of courses required in `courses` or `courseRanges`; -1 if all courses are
+   * required in "courses".
    *
-   * If numCoursesRequired === -1, "courseRanges" and "excludedCourses" should be empty.
+   * If `numCoursesRequired` === -1, `courseRanges` and `excludedCourses` should be empty.
    */
   numCoursesRequired: {
+    type: Number,
+    required: true,
+  },
+  courses: {
+    type: [courseWithGradeSubschema],
+    required: true,
+    default: [],
+  },
+  courseRanges: {
+    type: [courseRangeSubschema],
+    required: true,
+    default: [],
+  },
+  // Courses that cannot be used to satisfy this courseSet
+  excludedCourses: {
+    type: [courseSubschema],
+    required: true,
+    default: [],
+  },
+});
+
+/**
+ * Specifies the number of credits required to be fulfilled among a given set of courses.
+ */
+const courseSetCreditFulfillmentSchema = new Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  // Minimum number of credits required among the courses in `courses` and `courseRanges`.
+  numCreditsRequired: {
+    type: Number,
+    required: true,
+  },
+  /**
+   * `courseExceptionsMaxCredits` has a one-to-one correspondence with `courseExceptions`.
+   *
+   * `courseExceptionsMaxCredits[i]` is the maximum number of credits that can be used among the
+   * courses in `courseExceptions[i]` to satisfy this courseSetCreditFulfillment.
+   */
+  courseExceptionsMaxCredits: {
+    type: [Number],
+    required: true,
+    default: [],
+  },
+  courses: {
+    type: [courseWithGradeSubschema],
+    required: true,
+    default: [],
+  },
+  courseRanges: {
+    type: [courseRangeSubschema],
+    required: true,
+    default: [],
+  },
+  /**
+   * `courseExceptions` has a one-to-one correspondence with `courseExceptionsMaxCredits`.
+   *
+   * See comment on `courseExceptionsMaxCredits`.
+   */
+  courseExceptions: {
+    type: [[courseWithGradeSubschema]],
+    required: true,
+    default: [],
+  },
+  // Courses that cannot be used to satisfy this courseSetCreditFulfillment
+  excludedCourses: {
+    type: [courseSubschema],
+    required: true,
+    default: [],
+  },
+});
+
+/**
+ * Specifies the minimum GPA required to be fulfilled among all attempts of a given set of courses.
+ */
+const courseSetGpaFulfillmentSchema = new Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  // Minimum GPA required among the courses in `courses` and `courseRanges`.
+  minGpaRequired: {
     type: Number,
     required: true,
   },
@@ -54,7 +153,7 @@ const courseSetSchema = new Schema({
     required: true,
     default: [],
   },
-  // Courses that cannot satisfy this courseSet
+  // Courses that cannot be used to satisfy this courseSetGpaFulfillment
   excludedCourses: {
     type: [courseSubschema],
     required: true,
@@ -62,7 +161,10 @@ const courseSetSchema = new Schema({
   },
 });
 
-// Represents a collection of courseSets
+/**
+ * A collection of courseSets of any type (e.g., `courseSet`, `courseSetCreditFulfillment`,
+ * `courseSetGpaFulfillment`).
+ */
 const courseSetCollectionSchema = new Schema({
   name: {
     type: String,
@@ -74,44 +176,55 @@ const courseSetCollectionSchema = new Schema({
     required: true,
   },
   courseSets: {
-    type: [courseSetSchema],
+    type: [
+      new Schema(
+        {
+          type: {
+            type: String,
+            required: true,
+            enum: ["courseSet", "courseSetCreditFulfillment", "courseSetGpaFulfillment"],
+          },
+        },
+        { discriminatorKey: "type", _id: false }
+      ),
+    ],
     required: true,
   },
 });
 
-const courseCreditFulfillmentSchema = new Schema({
+/**
+ * A collection of courseSetCollections (only used for PSY major requirements, so far).
+ */
+const courseSetCollectionGroupSchema = new Schema({
   name: {
     type: String,
     required: true,
   },
-  // Minimum number of credits required in "courses" and "courseRanges"
-  numCreditsRequired: {
+  // Number of courseSetCollections required to fulfill; -1 if all courseSetCollections are required.
+  numCourseSetCollectionsRequired: {
     type: Number,
     required: true,
   },
-  courses: {
-    type: [courseSubschema],
+  courseSetCollections: {
+    type: [courseSetCollectionSchema],
     required: true,
-    default: [],
-  },
-  courseRanges: {
-    type: [courseRangeSubschema],
-    required: true,
-    default: [],
-  },
-  // Courses that cannot satisfy this courseCreditFulfillment
-  excludedCourses: {
-    type: [courseSubschema],
-    required: true,
-    default: [],
   },
 });
+
+// Embedded discriminators for courseSetCollectionSchema
+courseSetCollectionSchema.path("courseSets").discriminator("courseSet", courseSetSchema);
+courseSetCollectionSchema
+  .path("courseSets")
+  .discriminator("courseSetCreditFulfillment", courseSetCreditFulfillmentSchema);
+courseSetCollectionSchema
+  .path("courseSets")
+  .discriminator("courseSetGpaFulfillment", courseSetGpaFulfillmentSchema);
 
 // Degree requirements; also can be considered Program requirements
 const degreeRequirementsSchema = new Schema(
   {
-    // DO NOT NEED TO SPECIFY TYPE; if using MajorDegreeRequirements/MinorDegreeRequirements model, appropriate
-    // type is set automatically.
+    // DO NOT NEED TO SPECIFY TYPE; if using MajorDegreeRequirements/MinorDegreeRequirements model,
+    // appropriate type is set automatically.
     type: {
       type: String,
       enum: ["majorDegreeRequirements", "minorDegreeRequirements"],
@@ -121,27 +234,63 @@ const degreeRequirementsSchema = new Schema(
       type: termSchema,
       required: true,
     },
-    // Minimum number of credits required to fulfill Program requirements; sometimes, it is not specified.
+    // Minimum number of credits required to fulfill Program requirements; sometimes, it is not
+    // specified.
     minCredits: {
       type: Number,
       default: null,
     },
     requirements: {
-      type: [baseRequirementSchema],
+      type: [
+        new Schema(
+          {
+            type: {
+              type: String,
+              required: true,
+              enum: [
+                "courseSet",
+                "courseSetCreditFulfillment",
+                "courseSetGpaFulfillment",
+                "courseSetCollection",
+                "courseSetCollectionGroup",
+              ],
+            },
+            /**
+             * `courseReuseEnabled` is true only if this requirement can be satisfied with courses that were
+             * used to satisfy previous top-level requirements in the requirements list.
+             *
+             * NOTE: A requirement of any type can have this field, but they must be a top-level
+             * requirement, not one that is nested.
+             */
+            courseReuseEnabled: {
+              type: Boolean,
+              required: true,
+              default: false,
+            },
+          },
+          { discriminatorKey: "type", _id: false }
+        ),
+      ],
       required: true,
     },
   },
   { discriminatorKey: "type", collection: "degreerequirements" }
 );
 
-// Embedded discriminators
+// Embedded discriminators for degreeRequirementsSchema
 degreeRequirementsSchema.path("requirements").discriminator("courseSet", courseSetSchema);
+degreeRequirementsSchema
+  .path("requirements")
+  .discriminator("courseSetCreditFulfillment", courseSetCreditFulfillmentSchema);
+degreeRequirementsSchema
+  .path("requirements")
+  .discriminator("courseSetGpaFulfillment", courseSetGpaFulfillmentSchema);
 degreeRequirementsSchema
   .path("requirements")
   .discriminator("courseSetCollection", courseSetCollectionSchema);
 degreeRequirementsSchema
   .path("requirements")
-  .discriminator("courseCreditFulfillment", courseCreditFulfillmentSchema);
+  .discriminator("courseSetCollectionGroup", courseSetCollectionGroupSchema);
 
 // Indexes
 degreeRequirementsSchema.index({ "major.majorRef": 1 });
