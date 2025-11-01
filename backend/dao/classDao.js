@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import ClassModel from "../models/classModel.js";
+import { CourseDao } from "./courseDao.js";
 import ShareMessages from "../models/shareMessages.js";
 
 export class ClassDao {
@@ -108,116 +109,147 @@ export class ClassDao {
    * @returns {Promise<Object>} The search results, including the classes and total count.
    */
   static async searchClasses(filters, page = 1, pageSize = 10) {
+    const { conditions = {}, keyword } = filters || {};
     const session = await mongoose.startSession();
 
-    const skip = (page - 1) * pageSize;
+    try {
+      // 1) Build base class filters (clone to avoid mutating caller's object)
+      const baseFilters = { ...conditions };
 
-    // Pipeline to produce paged grouped course objects with nested labs under each lecture section
-    const groupsPipeline = [
-      { $match: filters },
+      // 2) If keyword is present, fetch matching courses -> build OR pairs
+      let courseOr = [];
+      if (typeof keyword === "string" && keyword.trim().length) {
+        const courseSearchResult = await CourseDao.searchCoursesByKeyword(keyword.trim());
+        if (!courseSearchResult.success) 
+          return { success: false, code: courseSearchResult.code, message: courseSearchResult.message };
+        const dedup = new Set();
+        for (const c of courseSearchResult.data || []) {
+          const subj = (c.subject || "").toString();
+          const num = Number(c.courseNum);
+          const k = `${subj.toUpperCase()}#${num}`;
+          if (!dedup.has(k)) {
+            dedup.add(k);
+            courseOr.push({ "course.subject": subj, "course.courseNum": num });
+          }
+        }
 
-      {
-        $sort: {
-          "course.subject": 1,
-          "course.courseNum": 1,
-          "term.year": -1,
-          "term.semesterOrder": -1,
-          component: 1,
-          section: 1,
+        // If no courses matched the keyword, short-circuit with empty result
+        if (courseOr.length === 0) {
+          return { success: true, code: 200, message: ShareMessages.SUCCESS, data: [] };
+        }
+      }
+
+      // 3) Compose final $match:
+      //    - if courseOr exists, require BOTH (baseFilters) AND (ANY of course pairs)
+      //    - else just baseFilters
+      const finalMatch =
+        courseOr.length > 0
+          ? { $and: [baseFilters, { $or: courseOr }] }
+          : baseFilters;
+
+      const skip = (page - 1) * pageSize;
+
+      const groupsPipeline = [
+        { $match: finalMatch },
+
+        {
+          $sort: {
+            "course.subject": 1,
+            "course.courseNum": 1,
+            "term.year": -1,
+            "term.semesterOrder": -1,
+            component: 1,
+            section: 1,
+          },
         },
-      },
 
-      {
-        $group: {
-          _id: { subject: "$course.subject", courseNum: "$course.courseNum" },
-          sectionsAll: { $push: "$$ROOT" },
+        {
+          $group: {
+            _id: { subject: "$course.subject", courseNum: "$course.courseNum" },
+            sectionsAll: { $push: "$$ROOT" },
+          },
         },
-      },
 
-      {
-        $sort: { "_id.subject": 1, "_id.courseNum": 1 },
-      },
+        { $sort: { "_id.subject": 1, "_id.courseNum": 1 } },
 
-      { $skip: skip },
-      { $limit: pageSize },
+        { $skip: skip },
+        { $limit: pageSize },
 
-      {
-        $project: {
-          _id: 0,
-          subject: "$_id.subject",
-          courseNum: "$_id.courseNum",
-          sectionsAll: 1,
-          lectures: {
-            $filter: {
-              input: "$sectionsAll",
-              as: "s",
-              cond: {
-                $or: [
-                  { $eq: ["$$s.parentClassSection", null] },
-                  { $eq: ["$$s.parentClassSection", ""] },
-                ],
+        {
+          $project: {
+            _id: 0,
+            subject: "$_id.subject",
+            courseNum: "$_id.courseNum",
+            sectionsAll: 1,
+            lectures: {
+              $filter: {
+                input: "$sectionsAll",
+                as: "s",
+                cond: {
+                  $or: [
+                    { $eq: ["$$s.parentClassSection", null] },
+                    { $eq: ["$$s.parentClassSection", ""] },
+                  ],
+                },
+              },
+            },
+            labs: {
+              $filter: {
+                input: "$sectionsAll",
+                as: "s",
+                cond: {
+                  $and: [
+                    { $ne: ["$$s.parentClassSection", null] },
+                    { $ne: ["$$s.parentClassSection", ""] },
+                  ],
+                },
               },
             },
           },
-          labs: {
-            $filter: {
-              input: "$sectionsAll",
-              as: "s",
-              cond: {
-                $and: [
-                  { $ne: ["$$s.parentClassSection", null] },
-                  { $ne: ["$$s.parentClassSection", ""] },
-                ],
-              },
-            },
-          },
         },
-      },
 
-      // Map each lecture to the final shape and attach matching labs
-      {
-        $project: {
-          subject: 1,
-          courseNum: 1,
-          sections: {
-            $map: {
-              input: "$lectures",
-              as: "lec",
-              in: {
-                classNum: "$$lec.classNum",
-                component: "$$lec.component",
-                section: "$$lec.section",
-                parentClassSection: "$$lec.parentClassSection",
-                hasLab: "$$lec.hasLab",
-                days: "$$lec.days",
-                startTime: "$$lec.startTime",
-                endTime: "$$lec.endTime",
-                startDate: "$$lec.startDate",
-                endDate: "$$lec.endDate",
-                location: "$$lec.location",
-                instructors: "$$lec.instructors",
-                enrolledStudents: "$$lec.enrolledStudents",
-                enrolledCapacity: "$$lec.enrolledCapacity",
-                waitlist: "$$lec.waitlist",
-                waitlistCapacity: "$$lec.waitlistCapacity",
-                _id: "$$lec._id",
-                // nested labs matching this lecture's section (each lab doc still contains its own _id)
-                associatedSections: {
-                  $filter: {
-                    input: "$labs",
-                    as: "lab",
-                    cond: { $eq: ["$$lab.parentClassSection", "$$lec.section"] },
+        {
+          $project: {
+            subject: 1,
+            courseNum: 1,
+            sections: {
+              $map: {
+                input: "$lectures",
+                as: "lec",
+                in: {
+                  classNum: "$$lec.classNum",
+                  component: "$$lec.component",
+                  section: "$$lec.section",
+                  parentClassSection: "$$lec.parentClassSection",
+                  hasLab: "$$lec.hasLab",
+                  days: "$$lec.days",
+                  startTime: "$$lec.startTime",
+                  endTime: "$$lec.endTime",
+                  startDate: "$$lec.startDate",
+                  endDate: "$$lec.endDate",
+                  location: "$$lec.location",
+                  instructors: "$$lec.instructors",
+                  enrolledStudents: "$$lec.enrolledStudents",
+                  enrolledCapacity: "$$lec.enrolledCapacity",
+                  waitlist: "$$lec.waitlist",
+                  waitlistCapacity: "$$lec.waitlistCapacity",
+                  _id: "$$lec._id",
+                  associatedSections: {
+                    $filter: {
+                      input: "$labs",
+                      as: "lab",
+                      cond: { $eq: ["$$lab.parentClassSection", "$$lec.section"] },
+                    },
                   },
                 },
               },
             },
           },
         },
-      },
-    ];
+      ];
 
-    try {
       const classesGrouped = await ClassModel.aggregate(groupsPipeline, { session }).exec();
+
       return {
         success: true,
         code: 200,
@@ -226,11 +258,9 @@ export class ClassDao {
       };
     } catch (error) {
       console.error("Error getting classes grouped:", error);
-      return {
-        success: false,
-        code: 500,
-        message: ShareMessages.DATABASE_ERROR,
-      };
+      return { success: false, code: 500, message: ShareMessages.DATABASE_ERROR };
+    } finally {
+      await session.endSession();
     }
   }
 
