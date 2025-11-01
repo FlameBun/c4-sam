@@ -10,7 +10,7 @@ import {
 import {
   MajorAdmissionRequirements,
   MinorAdmissionRequirements,
-} from "../../models/admissionRequirementModel.js";
+} from "../../models/admissionRequirementsModel.js";
 
 export async function importDegreeRequirements(req, res) {
   try {

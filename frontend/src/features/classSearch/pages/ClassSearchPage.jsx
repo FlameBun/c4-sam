@@ -8,8 +8,12 @@ import { getClasses } from "../api/getClasses";
 import ClassCard from "../components/ClassCard";
 import Pagination from "@mui/material/Pagination";
 import api from "../../../api/axios";
+import { AuthContext } from "../../../contexts/AuthContext";
+import { useContext } from "react";
 
 export default function ClassSearchPage() {
+  const { authUser } = useContext(AuthContext);
+
   const filterConfigs = [
     { name: "classNum", label: "CLASS NUMBER", type: "input" },
     { name: "subject", label: "SUBJECT", type: "input" },
@@ -52,8 +56,6 @@ export default function ClassSearchPage() {
   const { data, isFetching, refetch } = useQuery({
     queryKey: ["classSearch", JSON.stringify(filters), page],
     queryFn: async () => getClasses(filters, { semester: "Fall", year: 2025 }, page),
-    initialData: [],
-    enabled: false,
   });
 
   console.log(data);
@@ -71,8 +73,10 @@ export default function ClassSearchPage() {
   }
 
   return (
-    <div className="mr-8 ml-15 w-full">
-      <div className="mt-10 mb-3 flex border-b text-xs">
+    <div className={` ${authUser.role !== "student" && "mr-8 ml-15"} w-full`}>
+      <div
+        className={` ${authUser.role === "student" ? "mt-2" : "mt-10"} mb-3 flex border-b text-xs`}
+      >
         <div className="text-[15px]">CLASS SEARCH</div>
       </div>
       <div>
@@ -162,13 +166,13 @@ export default function ClassSearchPage() {
           <div>Loading...</div>
         ) : (
           <>
-            {data.classes?.map((sbuClass) => (
+            {data?.classes?.map((sbuClass) => (
               <>
                 <div className="rounded-full bg-[#6b000d] pl-2 text-xs text-white">
                   {sbuClass.subject} {sbuClass.courseNum}
                 </div>
 
-                {sbuClass.sections.map((section) => (
+                {sbuClass.sections?.map((section) => (
                   <>
                     <ClassCard sbuClass={section} onUpdateCapacity={handleUpdateCapacity} />
 

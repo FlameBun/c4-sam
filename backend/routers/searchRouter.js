@@ -6,7 +6,6 @@ import { getStudents } from "../routeHandlers/search/getStudents.js";
 import { getRegistrars } from "../routeHandlers/search/getRegistrars.js";
 import { getAcademicAdvisors } from "../routeHandlers/search/getAcademicAdvisors.js";
 import { getInstructors } from "../routeHandlers/search/getInstructors.js";
-import getCurrentDate from "../routeHandlers/search/getCurrentDate.js";
 import { authorize } from "../middleware/authorize.js";
 
 const searchRouter = express.Router();
@@ -31,8 +30,5 @@ searchRouter.get("/registrars", authorize(["registrar"]), getRegistrars);
 
 // Fetching classes for class search
 searchRouter.get("/classes", getClasses);
-
-// Fetching current date with offset
-searchRouter.get("/currentDate", getCurrentDate);
 
 export default searchRouter;

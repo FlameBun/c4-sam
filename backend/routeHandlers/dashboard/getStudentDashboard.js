@@ -143,7 +143,7 @@ export async function getStudentDashboard(req, res) {
       );
 
       if (matchingCourses.length === 0) {
-        sbuClass.courseTitle = null;
+        sbuClass.course.title = null;
         continue;
       }
 

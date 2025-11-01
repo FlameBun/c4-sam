@@ -1,5 +1,5 @@
 import toast from "react-hot-toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 
@@ -17,8 +17,6 @@ import { uploadFile } from "../api/uploadFile";
 import { scrapeCourseCatalog } from "../api/scrapeCourseCatalog";
 
 export default function ImportPage() {
-  const removeFile = () => handleTabDataChange({ file: null });
-
   const { tab } = useParams();
 
   const activeTabRoute = tab || "user-data";
@@ -31,14 +29,12 @@ export default function ImportPage() {
   const [noFileError, setNoFileError] = useState("");
 
   // Errors if user data or degree/admission requirements import partially goes wrong
-  const [userImportErrors, setUserImportErrors] = useState({
-    importUserWarningLogs: [],
-    classScheduleWarningLogs: [],
-  });
   const [degreeReqErrors, setDegreeReqErrors] = useState({
     degreeReqImportErrorLogs: [],
     admissionReqImportErrorLogs: [],
   });
+
+  const queryClient = useQueryClient();
 
   // mutations
   const scrapeCourseCatalogMutation = useMutation({
@@ -56,10 +52,12 @@ export default function ImportPage() {
     onSuccess: (data) => {
       console.log("Upload successful:", data);
       handleTabDataChange({ file: null });
-      setUserImportErrors(data.data);
     },
     onError: (error) => {
       console.error("Upload error:", error);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["importLogs", "user"] });
     },
   });
 
@@ -160,6 +158,7 @@ export default function ImportPage() {
       [activeTabRoute]: { ...prevData[activeTabRoute], ...newData },
     }));
   };
+  const removeFile = () => handleTabDataChange({ file: null });
 
   // resets errors when tab changes
   useEffect(() => {
@@ -168,7 +167,7 @@ export default function ImportPage() {
   }, [activeTabRoute]);
 
   return (
-    <div className="mr-8 ml-15 flex w-full flex-col">
+    <div className="flex w-full flex-col overflow-y-auto pr-8 pl-15">
       <div className="mt-10 mb-6 flex border-b text-[12px]">
         <Tab route="/import/user-data" activeTab={activeTab}>
           USER DATA
@@ -242,32 +241,6 @@ export default function ImportPage() {
             <ImportIcon />
             <h3 className="text-[13.5px] text-white">IMPORT</h3>
           </button>
-          {activeTabRoute === "user-data" && userImportErrors.importUserWarningLogs.length > 0 && (
-            <>
-              <div className="mt-4 text-xl font-extrabold text-red-500">
-                User Import Errors (Duplicate sbuId or email)
-              </div>
-              {userImportErrors.importUserWarningLogs.map((error, i) => (
-                <div className="mt-4 text-lg text-red-500">
-                  {i + 1}. [Error: {error.type}]: ({error?.name?.first} {error?.name?.last},{" "}
-                  {error.sbuId}, {error.email})
-                </div>
-              ))}
-            </>
-          )}
-          {activeTabRoute === "user-data" &&
-            userImportErrors.classScheduleWarningLogs.length > 0 && (
-              <>
-                <div className="mt-4 text-xl font-extrabold text-red-500">
-                  Class Schedule Inconsistencies (Match not found in SAM)
-                </div>
-                {userImportErrors.classScheduleWarningLogs.map((error, i) => (
-                  <div className="mt-4 text-lg text-red-500">
-                    {i + 1}. {error}
-                  </div>
-                ))}
-              </>
-            )}
           {activeTabRoute === "degree-requirements" &&
             degreeReqErrors.degreeReqImportErrorLogs.length > 0 && (
               <>
@@ -302,7 +275,7 @@ export default function ImportPage() {
             )}
         </div>
 
-        <ImportHistory />
+        <ImportHistory activeTabRoute={activeTabRoute} />
       </div>
     </div>
   );
