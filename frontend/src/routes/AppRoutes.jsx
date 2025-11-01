@@ -11,6 +11,7 @@ import ClassSearchPage from "../features/classSearch/pages/ClassSearchPage";
 import UsersPage from "../features/userSearch/pages/UsersPage";
 import EnrollmentPage from "../features/enrollment/pages/EnrollmentPage";
 import AcademicHistoryPage from "../features/academicHistory/pages/academicHistoryPage";
+import ClassRosterPage from "../features/classRoster/pages/ClassRosterPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -74,6 +75,15 @@ export default function AppRoutes() {
             </Layout>
           }
         />
+
+        <Route
+          path="/my-classes/:classId"
+          element={
+            <Layout>
+              <ClassRosterPage />
+            </Layout>
+          }
+        />
       </Route>
       {/*
       <Route path="/waivers/time-conflict" element={<WaiverTimeConflictPage />} />
@@ -93,24 +103,7 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        <Route
-          path="/course-catalog"
-          element={
-            <Layout>
-              <CourseCatalogPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/class-search"
-          element={
-            <Layout>
-              <div className="flex grow overflow-x-auto">
-                <ClassSearchPage />
-              </div>
-            </Layout>
-          }
-        />
+
         <Route
           path="/import/:tab"
           element={
@@ -139,8 +132,24 @@ export default function AppRoutes() {
       </Route>
 
       {/* shared routes */}
-      {/* <Route path="/course-catalog" element={<CourseCatalogPage />} />
-      <Route path="/class-search" element={<ClassSearchPage />} /> */}
+      <Route
+        path="/course-catalog"
+        element={
+          <Layout>
+            <CourseCatalogPage />
+          </Layout>
+        }
+      />
+      <Route
+        path="/class-search"
+        element={
+          <Layout>
+            <div className="flex grow overflow-x-auto">
+              <ClassSearchPage />
+            </div>
+          </Layout>
+        }
+      />
 
       <Route path="/unauthorized" element={<h1>403 - Forbidden</h1>} />
       <Route path="/404" element={<h1>404 - Page Not Found</h1>} />

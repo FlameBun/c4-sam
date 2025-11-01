@@ -1,0 +1,48 @@
+import Result from "../../models/result.js";
+import ClassModel from "../../models/classModel.js";
+import { StatusCodes } from "http-status-codes";
+import { logger } from "../../config/logger.js";
+import ShareMessages from "../../models/shareMessages.js";
+import { gradeToPointValueMap } from "../../services/gradeToPointValueMap.js";
+
+export async function editGrades(req, res) {
+  try {
+    const classId = req.params.classId;
+    const grades = req.body;
+
+    const sbuClass = await ClassModel.findById(classId);
+
+    // update grades for enrolled students
+    sbuClass.enrolledStudents.forEach((student) => {
+      const studentId = student.student._id.toString();
+      const submittedGrade = grades.grades?.[studentId];
+      const gpnc = student.gpnc;
+
+      if (submittedGrade) {
+        student.instructorSubmittedGrade = submittedGrade;
+
+        if (gpnc && submittedGrade === "F") {
+          student.grade = "NC";
+        } else if (gpnc && gradeToPointValueMap[submittedGrade] < gradeToPointValueMap[gpnc]) {
+          student.grade = "P";
+        } else {
+          student.grade = submittedGrade;
+        }
+      } else {
+        student.instructorSubmittedGrade = null;
+        student.grade = null;
+      }
+    });
+
+    await sbuClass.save();
+
+    return Result.success(res, 200, ShareMessages.SUCCESS, sbuClass);
+  } catch (error) {
+    logger.error(error);
+    return Result.failure(
+      res,
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Internal server error. Could not fetch student dashboard info."
+    );
+  }
+}
