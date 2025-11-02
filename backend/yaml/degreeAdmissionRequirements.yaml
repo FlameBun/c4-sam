@@ -518,12 +518,6 @@ majorDegreeRequirements:
       - name: Additional Upper Division Electives
         type: "courseSetCreditFulfillment"
         numCreditsRequired: 18
-
-        # `courseExceptionsMaxCredits` has a one-to-one correspondence with `courseExceptions`.
-        # `courseExceptionsMaxCredits[i]` is the maximum number of credits that can be used among the courses in `courseExceptions[i]` to satisfy this courseSetCreditFulfillment.
-        # If `courseExceptionsMaxCredits` or `courseExceptions` are not explicitly present as fields, by default, they are equal to [] for the courseSetCreditFulfillment.
-        courseExceptionsMaxCredits: [6]
-
         courses:
           - subject: ECO
             courseNum: 321
@@ -536,15 +530,17 @@ majorDegreeRequirements:
             courseNumRange: [302, 499]
           - subject: MAT
             courseNumRange: [310, 499]
-        courseExceptions:
-          - - subject: AMS
-              courseNum: 475
-            - subject: AMS
-              courseNum: 476
-            - subject: AMS
-              courseNum: 487
-            - subject: AMS
-              courseNum: 488
+        courseExceptionSets:
+          - maxCredits: 6 # The maximum number of credits that can be used among the courses below to satisfy this courseSetCreditFulfillment
+            courses:
+              - subject: AMS
+                courseNum: 475
+              - subject: AMS
+                courseNum: 476
+              - subject: AMS
+                courseNum: 487
+              - subject: AMS
+                courseNum: 488
         excludedCourses:
           - subject: CSE
             courseNum: 312
@@ -2705,41 +2701,40 @@ minorDegreeRequirements:
       - name: Additional Upper Division Electives
         type: "courseSetCreditFulfillment"
         numCreditsRequired: 9
-
-        # At most 2 credits in BIO 484, BIO 486, BIO 487, BIO 489
-        # At most 1 credit in BIO 444, BIO 446, BIO 447, BIO 449
-        courseExceptionsMaxCredits: [2, 1]
-
         courseRanges:
           - subject: BIO
             courseNumRange: [300, 499]
           - subject: EBH
             courseNumRange: [300, 499]
-        courseExceptions:
-          - - subject: BIO
-              courseNum: 484
-              minGradeRequired: "S"
-            - subject: BIO
-              courseNum: 486
-              minGradeRequired: "S"
-            - subject: BIO
-              courseNum: 487
-              minGradeRequired: "S"
-            - subject: BIO
-              courseNum: 489
-              minGradeRequired: "S"
-          - - subject: BIO
-              courseNum: 444
-              minGradeRequired: "S"
-            - subject: BIO
-              courseNum: 446
-              minGradeRequired: "S"
-            - subject: BIO
-              courseNum: 447
-              minGradeRequired: "S"
-            - subject: BIO
-              courseNum: 449
-              minGradeRequired: "S"
+        courseExceptionSets:
+          - maxCredits: 2
+            courses:
+              - subject: BIO
+                courseNum: 484
+                minGradeRequired: "S"
+              - subject: BIO
+                courseNum: 486
+                minGradeRequired: "S"
+              - subject: BIO
+                courseNum: 487
+                minGradeRequired: "S"
+              - subject: BIO
+                courseNum: 489
+                minGradeRequired: "S"
+          - maxCredits: 1
+            courses:
+              - subject: BIO
+                courseNum: 444
+                minGradeRequired: "S"
+              - subject: BIO
+                courseNum: 446
+                minGradeRequired: "S"
+              - subject: BIO
+                courseNum: 447
+                minGradeRequired: "S"
+              - subject: BIO
+                courseNum: 449
+                minGradeRequired: "S"
   - minor: POL
     version: { semester: Fall, year: 2025 }
     restricted: false

@@ -115,17 +115,6 @@ const courseSetCreditFulfillmentSchema = new Schema({
     type: Number,
     required: true,
   },
-  /**
-   * `courseExceptionsMaxCredits` has a one-to-one correspondence with `courseExceptions`.
-   *
-   * `courseExceptionsMaxCredits[i]` is the maximum number of credits that can be used among the
-   * courses in `courseExceptions[i]` to satisfy this courseSetCreditFulfillment.
-   */
-  courseExceptionsMaxCredits: {
-    type: [Number],
-    required: true,
-    default: [],
-  },
   courses: {
     type: [courseWithGradeSubschema],
     required: true,
@@ -137,14 +126,34 @@ const courseSetCreditFulfillmentSchema = new Schema({
     default: [],
   },
   /**
-   * `courseExceptions` has a one-to-one correspondence with `courseExceptionsMaxCredits` (see
-   * comment on `courseExceptionsMaxCredits`).
+   * Specifies particular courses that can be used to satisfy this courseSetCreditFulfillment but
+   * with a credit limit.
    *
-   * The courses in `courseExceptions` are expected to overlap with the courses in `courseRanges`
-   * but be disjoint from the courses in `courses`.
+   * The courses in `courseExceptionSets` are expected to overlap with the courses in `courseRanges`
+   * but be disjoint from the courses in `courses`. The `minGradeRequired` for the courses in
+   * `courseExceptionSets` is evaluated over the `minGradeRequired` for the courses in
+   * `courseRanges`.
    */
-  courseExceptions: {
-    type: [[courseWithGradeSubschema]],
+  courseExceptionSets: {
+    type: [
+      new Schema(
+        {
+          /**
+           * Maximum number of credits that can be used among the specified courses to satisfy this
+           * courseSetCreditFulfillment.
+           */
+          maxCredits: {
+            type: Number,
+            required: true,
+          },
+          courses: {
+            type: [courseWithGradeSubschema],
+            required: true,
+          },
+        },
+        { _id: false }
+      ),
+    ],
     required: true,
     default: [],
   },

@@ -229,10 +229,107 @@ function evaluateRequirementsStatus(requirements, classes) {
 }
 
 function evaluateCourseSetStatus(requirement, classes) {
-  let satisfiedClasses = classes.filter((cls) => {
+  const { satisfiedClasses, inProgressClasses } = getSatisfiedAndInProgressClasses(
+    requirement,
+    classes
+  );
+
+  /**
+   * `requirement.numCoursesRequired` === -1 means that all the courses in `requirement.courses`
+   * are required (courseRanges and excludedCourses should be empty in this case).
+   */
+  if (requirement.numCoursesRequired === -1) {
+    requirement.numCoursesRequired = requirement.courses.length;
+  }
+
+  /**
+   * A courseSet requirement is "satisfied" if there are at least numCoursesRequired
+   * satisfiedClasses.
+   *
+   * A courseSet requirement is "pending" if the completion of the in-progress classes results in
+   * the courseSet requirement being "satisfied".
+   *
+   * A courseSet requirement is "unsatisfied" if it's not "satisfied" nor "pending".
+   */
+  if (satisfiedClasses.length >= requirement.numCoursesRequired) {
+    requirement.status = "satisfied";
+
+    // Only retain the minimum satisfied classes necessary to satisfy the courseSet
+    requirement.satisfiedClasses = satisfiedClasses.slice(0, requirement.numCoursesRequired);
+
+    requirement.inProgressClasses = [];
+  } else if (satisfiedClasses.length + inProgressClasses.length >= requirement.numCoursesRequired) {
+    requirement.status = "pending";
+    requirement.satisfiedClasses = satisfiedClasses;
+
+    // Only retain the minimum in-progress classes necessary to make the courseSet "pending"
+    requirement.inProgressClasses = inProgressClasses.slice(
+      0,
+      requirement.numCoursesRequired - satisfiedClasses.length
+    );
+  } else {
+    requirement.status = "unsatisfied";
+    requirement.satisfiedClasses = satisfiedClasses;
+    requirement.inProgressClasses = inProgressClasses;
+  }
+}
+
+function evaluateCourseSetCreditFulfillmentStatus(requirement, classes) {
+  const { satisfiedClasses, inProgressClasses, classExceptions } = getSatisfiedAndInProgressClasses(
+    requirement,
+    classes
+  );
+}
+
+/**
+ * Get classes from `classes` that can satisfy `requirement`, classes that are in-progress with
+ * respect to `requirement`, and classes that are exceptions with respect to `requirement`.
+ *
+ * @param {*} requirement Requirement of type courseSet or courseSetCreditFulfillment
+ * @param {[*]} classes Classes to consider when determining satisfied classes, in-progress
+ * classes, or class exceptions.
+ * @returns {{
+ *  satisfiedClasses: [*];
+ *  inProgressClasses: [*];
+ *  classExceptions: [*];
+ * }}
+ */
+function getSatisfiedAndInProgressClasses(requirement, classes) {
+  // Exclude any classes associated with `excludedCourses` from consideration
+  const applicableClasses = classes.filter(
+    (cls) =>
+      !requirement.excludedCourses.some(
+        (excludedCourse) =>
+          excludedCourse.subject === cls.course.subject &&
+          excludedCourse.courseNum === cls.course.courseNum
+      )
+  );
+
+  /**
+   * Classes that can satisfy this requirement.
+   *
+   * Caveats:
+   * - Classes pertaining to course exceptions are excluded in this list.
+   * - Limits on the number of transfer courses or S/U courses that can be applied to the major are
+   * not considered. Postprocessing must be done outside of this function to account for that.
+   */
+  let satisfiedClasses = applicableClasses.filter((cls) => {
     // Ensure the class is graded with a letter grade or "S"
     if (cls.grade === null || !applicableMinGrades.includes(cls.grade)) {
       return false;
+    }
+
+    // Ensure the class is not associated with a course exception
+    if (requirement.type === "courseSetCreditFulfillment") {
+      const isCourseException = requirement.courseExceptionSets.some((courseExceptionSet) =>
+        courseExceptionSet.courses.some(
+          (course) =>
+            cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+        )
+      );
+      if (isCourseException) {
+        return false;
+      }
     }
 
     /**
@@ -298,7 +395,15 @@ function evaluateCourseSetStatus(requirement, classes) {
     }, {})
   );
 
-  let inProgressClasses = classes.filter((cls) => {
+  /**
+   * Classes that are in-progress but can satisfy this requirement if the adequate grade is met.
+   *
+   * Caveats:
+   * - Classes pertaining to course exceptions are excluded in this list.
+   * - Limits on the number of transfer courses or S/U courses that can be applied to the major are
+   * not considered. Postprocessing must be done outside of this function to account for that.
+   */
+  let inProgressClasses = applicableClasses.filter((cls) => {
     // Ensure the class is in-progress
     if (cls.grade !== null) {
       return false;
@@ -318,6 +423,19 @@ function evaluateCourseSetStatus(requirement, classes) {
       )
     ) {
       return false;
+    }
+
+    // Ensure the class is not associated with a course exception
+    if (requirement.type === "courseSetCreditFulfillment") {
+      const isCourseException = requirement.courseExceptionSets.some((courseExceptionSet) =>
+        courseExceptionSet.courses.some(
+          (course) =>
+            cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+        )
+      );
+      if (isCourseException) {
+        return false;
+      }
     }
 
     // Check that the class is associated with a course in `courses` or `courseRanges`.
@@ -361,41 +479,11 @@ function evaluateCourseSetStatus(requirement, classes) {
   );
 
   /**
-   * `requirement.numCoursesRequired` === -1 means that all the courses in `requirement.courses`
-   * are required (courseRanges and excludedCourses should be empty in this case).
-   */
-  if (requirement.numCoursesRequired === -1) {
-    requirement.numCoursesRequired = requirement.courses.length;
-  }
-
-  /**
-   * A courseSet requirement is "satisfied" if there are at least numCoursesRequired
-   * satisfiedClasses.
+   * Classes that pertain to the courses in `courseExceptionSets`.
    *
-   * A courseSet requirement is "pending" if the completion of the in-progress classes results in
-   * the courseSet requirement being "satisfied".
-   *
-   * A courseSet requirement is "unsatisfied" if it's not "satisfied" nor "pending".
+   * TO BE WORKED ON LATER.
    */
-  if (satisfiedClasses.length >= requirement.numCoursesRequired) {
-    requirement.status = "satisfied";
+  const classExceptions = [];
 
-    // Only retain the minimum satisfied classes necessary to satisfy the courseSet
-    requirement.satisfiedClasses = satisfiedClasses.slice(0, requirement.numCoursesRequired);
-
-    requirement.inProgressClasses = [];
-  } else if (satisfiedClasses.length + inProgressClasses.length >= requirement.numCoursesRequired) {
-    requirement.status = "pending";
-    requirement.satisfiedClasses = satisfiedClasses;
-
-    // Only retain the minimum in-progress classes necessary to make the courseSet "pending"
-    requirement.inProgressClasses = inProgressClasses.slice(
-      0,
-      requirement.numCoursesRequired - satisfiedClasses.length
-    );
-  } else {
-    requirement.status = "unsatisfied";
-    requirement.satisfiedClasses = satisfiedClasses;
-    requirement.inProgressClasses = inProgressClasses;
-  }
+  return { satisfiedClasses, inProgressClasses, classExceptions };
 }
