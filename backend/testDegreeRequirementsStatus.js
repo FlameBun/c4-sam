@@ -12,7 +12,7 @@ import { semesterToOrderMap } from "./models/shared/termSchema.js";
 
 await connectDb();
 
-const studentId = "6902ae46d8fa8bdabceb7651";
+const studentId = "6907eebd11603cd82f4cedb0";
 
 const student = await Student.findById(studentId)
   .select("majors plannedMajors minors plannedMinors unknownClasses transferCourses")
@@ -136,12 +136,30 @@ function evaluateRequirementsStatus(requirements, classes) {
               inProgressClass.course.courseNum === cls.course.courseNum
           )
       );
+    } else if (requirement.type === "courseSetCreditFulfillment") {
+      evaluateCourseSetCreditFulfillmentStatus(requirement, selectedClasses);
+
+      // Remove all classes that are associated with the same courses as the classes used for this
+      // courseSetCreditFulfillment requirement from the `classPool`.
+      classPool = classPool.filter(
+        (cls) =>
+          !requirement.satisfiedClasses.some(
+            (satisfiedClass) =>
+              satisfiedClass.course.subject === cls.course.subject &&
+              satisfiedClass.course.courseNum === cls.course.courseNum
+          ) &&
+          !requirement.inProgressClasses.some(
+            (inProgressClass) =>
+              inProgressClass.course.subject === cls.course.subject &&
+              inProgressClass.course.courseNum === cls.course.courseNum
+          )
+      );
     } else if (requirement.type === "courseSetCollection") {
       for (const courseSet of requirement.courseSets) {
         if (courseSet.type === "courseSet") {
           evaluateCourseSetStatus(courseSet, selectedClasses);
         } else if (courseSet.type === "courseSetCreditFulfillment") {
-          // evaluateCourseSetCreditFulfillmentStatus(courseSet, selectedClasses);
+          evaluateCourseSetCreditFulfillmentStatus(courseSet, selectedClasses);
         } else if (courseSet.type === "courseSetGpaFulfillment") {
           // evaluateCourseSetGpaFulfillment(courseSet, selectedClasses);
         } else {
@@ -279,6 +297,56 @@ function evaluateCourseSetCreditFulfillmentStatus(requirement, classes) {
     requirement,
     classes
   );
+
+  // Sort `satisfiedClasses` and `inProgressClasses` by credits in descending order
+  satisfiedClasses.sort((classA, classB) => classB.credits - classA.credits);
+  inProgressClasses.sort((classA, classB) => classB.credits - classA.credits);
+
+  requirement.satisfiedClasses = [];
+  requirement.inProgressClasses = [];
+
+  let totalCredits = 0;
+
+  // Get minimum number of classes in `satisfiedClasses` that satisfy the courseSetCreditFulfillment
+  for (const satisfiedClass of satisfiedClasses) {
+    if (totalCredits >= requirement.numCreditsRequired) {
+      break;
+    }
+    totalCredits += satisfiedClass.credits;
+    requirement.satisfiedClasses.push(satisfiedClass);
+  }
+
+  /**
+   * A courseSetCreditFulfillment requirement is "satisfied" if the sum of the credits of required
+   * classes taken is greater than numCreditsRequired.
+   */
+  if (totalCredits >= requirement.numCreditsRequired) {
+    requirement.status = "satisfied";
+    return;
+  }
+
+  /**
+   * Get minimum number of classes in `inProgressClasses` that be used to satisfy the
+   * courseSetCreditFulfillment in addition to `satisfiedClasses`.
+   */
+  for (const inProgressClass of inProgressClasses) {
+    if (totalCredits >= requirement.numCreditsRequired) {
+      break;
+    }
+    totalCredits += inProgressClass.credits;
+    requirement.inProgressClasses.push(inProgressClass);
+  }
+
+  /**
+   * A courseSetCreditFulfillment requirement is "pending" if the sum of the credits of required
+   * classes taken and in-progress is greater than numCreditsRequired.
+   */
+  if (totalCredits >= requirement.numCreditsRequired) {
+    requirement.status = "pending";
+    return;
+  }
+
+  requirement.status = "unsatisfied";
 }
 
 /**
