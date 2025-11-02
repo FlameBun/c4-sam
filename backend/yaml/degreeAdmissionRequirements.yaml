@@ -225,7 +225,7 @@ majorDegreeRequirements:
       - name: 9+ Credits in All Natural Science Courses
         type: "courseSetCreditFulfillment"
 
-        # `courseReuseEnabled` is true only if this requirement can be satisfied with courses that were used to satisfy previous top-level requirements in the requirements list.
+        # `courseReuseEnabled` is true only if this requirement is allowed to be satisfied using any of the student's courses, including courses that may have been used to satisfy previous top-level requirements in `requirements`.
         # If `courseReuseEnabled` is not explicitly present as a field, by default, `courseReuseEnabled` is false for the requirement.
         # NOTE: A requirement of any type can have this field, but they must be a top-level requirement, not one that is nested.
         courseReuseEnabled: true
@@ -504,7 +504,7 @@ majorDegreeRequirements:
       - name: Upper Division Writing Requirement
         type: "courseSet"
         numCoursesRequired: -1
-        courses: [{ subject: AMS, courseNum: 300 }]
+        courses: [{ subject: AMS, courseNum: 300, minGradeRequired: "S" }]
   - major: BIO
     degree: BA
     version: { semester: Fall, year: 2025 }
@@ -1135,6 +1135,7 @@ majorDegreeRequirements:
             courseNum: 368
           - subject: POL
             courseNum: 459
+            minGradeRequired: "S"
           - subject: POL
             courseNum: 496
   - major: PSY
@@ -2339,10 +2340,8 @@ majorDegreeRequirements:
             courseNum: 151
       - name: Upper-Division Writing Requirement
         type: "courseSet"
-        numCoursesRequired: 1
-        courses:
-          - subject: ECO
-            courseNum: 359
+        numCoursesRequired: -1
+        courses: [{ subject: ECO, courseNum: 359, minGradeRequired: "S" }]
 
 # Degree requirements for each minor, identified by a three letter code
 minorDegreeRequirements:

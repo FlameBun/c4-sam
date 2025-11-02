@@ -2,6 +2,7 @@ import { connectDb } from "./config/connectDb.js";
 import { logger } from "./config/logger.js";
 import ClassModel from "./models/classModel.js";
 import {
+  applicableMinGrades,
   MajorDegreeRequirements,
   MinorDegreeRequirements,
 } from "./models/degreeRequirementsModel.js";
@@ -111,17 +112,23 @@ function evaluateRequirementsStatus(requirements, classes) {
   let classPool = [...classes];
 
   for (const requirement of requirements) {
+    /**
+     * If the `courseReuseEnabled` flag is set, use all of the student's classes in evaluating the
+     * requirement. Otherwise, only use the current classes remaining in `classPool`.
+     */
+    let selectedClasses = requirement.courseReuseEnabled ? classes : classPool;
+
     if (requirement.type === "courseSet") {
-      evaluateCourseSetStatus(requirement, classPool);
+      evaluateCourseSetStatus(requirement, selectedClasses);
 
       // Remove all classes that are associated with the same courses as the classes used for this
-      // courseSet requirement from the class pool
+      // courseSet requirement from the `classPool`.
       classPool = classPool.filter(
         (cls) =>
-          !requirement.passedClasses.some(
-            (passedClass) =>
-              passedClass.course.subject === cls.course.subject &&
-              passedClass.course.courseNum === cls.course.courseNum
+          !requirement.satisfiedClasses.some(
+            (satisfiedClass) =>
+              satisfiedClass.course.subject === cls.course.subject &&
+              satisfiedClass.course.courseNum === cls.course.courseNum
           ) &&
           !requirement.inProgressClasses.some(
             (inProgressClass) =>
@@ -131,7 +138,15 @@ function evaluateRequirementsStatus(requirements, classes) {
       );
     } else if (requirement.type === "courseSetCollection") {
       for (const courseSet of requirement.courseSets) {
-        evaluateCourseSetStatus(courseSet, classPool);
+        if (courseSet.type === "courseSet") {
+          evaluateCourseSetStatus(courseSet, selectedClasses);
+        } else if (courseSet.type === "courseSetCreditFulfillment") {
+          // evaluateCourseSetCreditFulfillmentStatus(courseSet, selectedClasses);
+        } else if (courseSet.type === "courseSetGpaFulfillment") {
+          // evaluateCourseSetGpaFulfillment(courseSet, selectedClasses);
+        } else {
+          logger.warn(`Course set found with an unrecognized type: "${courseSet.type}"`);
+        }
       }
 
       const satisfiedCourseSets = requirement.courseSets.filter(
@@ -154,7 +169,7 @@ function evaluateRequirementsStatus(requirements, classes) {
        * A courseSetCollection requirement is "pending" if the completion of the in-progress
        * courseSets results in the courseSetCollection requirement being "satisfied".
        *
-       * A courseSetCollection requirement is "unsatisfied" if it's not "satisfied" or "pending".
+       * A courseSetCollection requirement is "unsatisfied" if it's not "satisfied" nor "pending".
        */
       if (satisfiedCourseSets.length >= requirement.numCourseSetsRequired) {
         requirement.status = "satisfied";
@@ -185,17 +200,22 @@ function evaluateRequirementsStatus(requirements, classes) {
       }
 
       // Remove all classes that are associated with the same courses as the classes used for this
-      // courseSetCollection requirement from the class pool
+      // courseSetCollection requirement from the class pool.
       for (const courseSet of [
         ...requirement.satisfiedCourseSets,
         ...requirement.inProgressCourseSets,
       ]) {
+        // courseSetGpaFulfillment does not log satisfied or in-progress classes
+        if (courseSet.type === "courseSetGpaFulfillment") {
+          continue;
+        }
+
         classPool = classPool.filter(
           (cls) =>
-            !courseSet.passedClasses.some(
-              (passedClass) =>
-                passedClass.course.subject === cls.course.subject &&
-                passedClass.course.courseNum === cls.course.courseNum
+            !courseSet.satisfiedClasses.some(
+              (satisfiedClass) =>
+                satisfiedClass.course.subject === cls.course.subject &&
+                satisfiedClass.course.courseNum === cls.course.courseNum
             ) &&
             !courseSet.inProgressClasses.some(
               (inProgressClass) =>
@@ -209,9 +229,99 @@ function evaluateRequirementsStatus(requirements, classes) {
 }
 
 function evaluateCourseSetStatus(requirement, classes) {
-  // Filter the current class pool by classes in "courses" and classes in any "courseRange"
-  let applicableClasses = classes.filter(
-    (cls) =>
+  let satisfiedClasses = classes.filter((cls) => {
+    // Ensure the class is graded with a letter grade or "S"
+    if (cls.grade === null || !applicableMinGrades.includes(cls.grade)) {
+      return false;
+    }
+
+    /**
+     * Check that the class is associated with a course in `courses` or `courseRanges` and that the
+     * class satisfies that course.
+     */
+    return (
+      requirement.courses.some((course) => {
+        // Ensure the class matches the course
+        if (cls.course.subject !== course.subject || cls.course.courseNum !== course.courseNum) {
+          return false;
+        }
+
+        /**
+         * Ensure the class' grade satisfies the course's minimum grade required.
+         *
+         * If the specified minimum grade required is "S", assume the course can only be satisfied
+         * with a grade of "S".
+         */
+        if (cls.grade === "S" && course.minGradeRequired === "S") {
+          return true;
+        } else if (
+          cls.grade !== "S" &&
+          course.minGradeRequired !== "S" &&
+          gradeToPointValueMap[cls.grade] >= gradeToPointValueMap[course.minGradeRequired]
+        ) {
+          return true;
+        } else {
+          return false;
+        }
+      }) ||
+      requirement.courseRanges.some(
+        (courseRange) =>
+          cls.course.subject === courseRange.subject &&
+          cls.course.courseNum >= courseRange.courseNumRange[0] &&
+          cls.course.courseNum <= courseRange.courseNumRange[1] &&
+          cls.grade !== "S" &&
+          gradeToPointValueMap[cls.grade] > gradeToPointValueMap["C"]
+      )
+    );
+  });
+
+  // If there are two satisfied classes associated with the same course, choose the class with
+  // the highest grade. If the course can only be satisfied with a grade of "S", just choose any
+  // one of the classes.
+  satisfiedClasses = Object.values(
+    satisfiedClasses.reduce((uniqueClassMap, cls) => {
+      const key = `${cls.course.subject} ${cls.course.courseNum}`;
+
+      if (key in uniqueClassMap) {
+        const existingClass = uniqueClassMap[key];
+        if (
+          cls.grade !== "S" &&
+          gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]
+        ) {
+          uniqueClassMap[key] = cls;
+        }
+      } else {
+        uniqueClassMap[key] = cls;
+      }
+
+      return uniqueClassMap;
+    }, {})
+  );
+
+  let inProgressClasses = classes.filter((cls) => {
+    // Ensure the class is in-progress
+    if (cls.grade !== null) {
+      return false;
+    }
+
+    /**
+     * `inProgressClasses` and `satisfiedClasses` should be disjoint.
+     *
+     * Ensure the in-progress class is not associated with any of the same courses as the
+     * `satisfiedClasses` (in case a student is just retaking a course).
+     */
+    if (
+      satisfiedClasses.some(
+        (satisfiedClass) =>
+          cls.course.subject === satisfiedClass.course.subject &&
+          cls.course.courseNum === satisfiedClass.course.courseNum
+      )
+    ) {
+      return false;
+    }
+
+    // Check that the class is associated with a course in `courses` or `courseRanges`.
+    return (
       requirement.courses.some(
         (course) =>
           cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
@@ -222,112 +332,70 @@ function evaluateCourseSetStatus(requirement, classes) {
           cls.course.courseNum >= courseRange.courseNumRange[0] &&
           cls.course.courseNum <= courseRange.courseNumRange[1]
       )
-  );
+    );
+  });
 
-  // Filter applicable classes by classes that are NOT in excludedCourses
-  applicableClasses = applicableClasses.filter(
-    (cls) =>
-      !requirement.excludedCourses.some(
-        (excludedCourse) =>
-          excludedCourse.subject === cls.course.subject &&
-          excludedCourse.courseNum === cls.course.courseNum
-      )
-  );
+  /**
+   * If there are somehow two in-progress classes associated with the same course, choose the
+   * class from the latest term.
+   */
+  inProgressClasses = Object.values(
+    inProgressClasses.reduce((uniqueClassMap, cls) => {
+      const key = `${cls.course.subject} ${cls.course.courseNum}`;
 
-  const passedClasses = Object.values(
-    applicableClasses
-      // Filter by classes the student has passed (at least a C)
-      .filter(
-        (cls) => cls.grade !== null && gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"]
-      )
-      // If there are two passed classes associated with the same course, choose the class with
-      // the highest grade.
-      .reduce((uniqueClassMap, cls) => {
-        const key = `${cls.course.subject} ${cls.course.courseNum}`;
-
-        if (key in uniqueClassMap) {
-          const existingClass = uniqueClassMap[key];
-          if (gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]) {
-            uniqueClassMap[key] = cls;
-          }
-        } else {
+      if (key in uniqueClassMap) {
+        const existingClass = uniqueClassMap[key];
+        if (
+          cls.term.year > existingClass.term.year ||
+          (cls.term.year === existingClass.term.year &&
+            semesterToOrderMap[cls.term.semester] > semesterToOrderMap[existingClass.term.semester])
+        ) {
           uniqueClassMap[key] = cls;
         }
+      } else {
+        uniqueClassMap[key] = cls;
+      }
 
-        return uniqueClassMap;
-      }, {})
+      return uniqueClassMap;
+    }, {})
   );
 
-  let inProgressClasses = Object.values(
-    applicableClasses
-      // Filter by in-progress classes that are not associated with any of the same courses as
-      // the passedClasses (in case a student is just retaking a course)
-      .filter(
-        (applicableClass) =>
-          applicableClass.grade === null &&
-          !passedClasses.some(
-            (passedClass) =>
-              applicableClass.course.subject === passedClass.course.subject &&
-              applicableClass.course.courseNum === passedClass.course.courseNum
-          )
-      )
-      // If there are somehow two in-progress classes associated with the same course, choose the
-      // class from the latest term
-      .reduce((uniqueClassMap, cls) => {
-        const key = `${cls.course.subject} ${cls.course.courseNum}`;
-
-        if (key in uniqueClassMap) {
-          const existingClass = uniqueClassMap[key];
-          if (
-            cls.term.year > existingClass.term.year ||
-            (cls.term.year === existingClass.term.year &&
-              semesterToOrderMap[cls.term.semester] >
-                semesterToOrderMap[existingClass.term.semester])
-          ) {
-            uniqueClassMap[key] = cls;
-          }
-        } else {
-          uniqueClassMap[key] = cls;
-        }
-
-        return uniqueClassMap;
-      }, {})
-  );
-
-  // requirement.numCoursesRequired === -1 means that all the courses in requirement.courses
-  // are required (courseRanges and excludedCourses are empty in this case).
+  /**
+   * `requirement.numCoursesRequired` === -1 means that all the courses in `requirement.courses`
+   * are required (courseRanges and excludedCourses should be empty in this case).
+   */
   if (requirement.numCoursesRequired === -1) {
     requirement.numCoursesRequired = requirement.courses.length;
   }
 
   /**
    * A courseSet requirement is "satisfied" if there are at least numCoursesRequired
-   * passedClasses.
+   * satisfiedClasses.
    *
    * A courseSet requirement is "pending" if the completion of the in-progress classes results in
    * the courseSet requirement being "satisfied".
    *
-   * A courseSet requirement is "unsatisfied" if it's not "satisfied" or "pending".
+   * A courseSet requirement is "unsatisfied" if it's not "satisfied" nor "pending".
    */
-  if (passedClasses.length >= requirement.numCoursesRequired) {
+  if (satisfiedClasses.length >= requirement.numCoursesRequired) {
     requirement.status = "satisfied";
 
-    // Only retain the minimum passed classes necessary to satisfy the courseSet
-    requirement.passedClasses = passedClasses.slice(0, requirement.numCoursesRequired);
+    // Only retain the minimum satisfied classes necessary to satisfy the courseSet
+    requirement.satisfiedClasses = satisfiedClasses.slice(0, requirement.numCoursesRequired);
 
     requirement.inProgressClasses = [];
-  } else if (passedClasses.length + inProgressClasses.length >= requirement.numCoursesRequired) {
+  } else if (satisfiedClasses.length + inProgressClasses.length >= requirement.numCoursesRequired) {
     requirement.status = "pending";
-    requirement.passedClasses = passedClasses;
+    requirement.satisfiedClasses = satisfiedClasses;
 
     // Only retain the minimum in-progress classes necessary to make the courseSet "pending"
     requirement.inProgressClasses = inProgressClasses.slice(
       0,
-      requirement.numCoursesRequired - passedClasses.length
+      requirement.numCoursesRequired - satisfiedClasses.length
     );
   } else {
     requirement.status = "unsatisfied";
-    requirement.passedClasses = passedClasses;
+    requirement.satisfiedClasses = satisfiedClasses;
     requirement.inProgressClasses = inProgressClasses;
   }
 }

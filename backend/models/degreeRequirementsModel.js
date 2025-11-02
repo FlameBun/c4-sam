@@ -3,6 +3,24 @@ import { termSchema } from "./shared/termSchema.js";
 import { courseSubschema } from "./shared/courseSubschema.js";
 
 /**
+ * Only letters grades or "S".
+ */
+export const applicableMinGrades = [
+  "A",
+  "A-",
+  "B+",
+  "B",
+  "B-",
+  "C+",
+  "C",
+  "C-",
+  "D+",
+  "D",
+  "F",
+  "S",
+];
+
+/**
  * Unlike courseSubschema, courseWithGradeSubschema specifies the minimum grade that must be met for
  * the course.
  */
@@ -18,8 +36,7 @@ const courseWithGradeSubschema = new Schema(
     },
     minGradeRequired: {
       type: String,
-      // Only letters grades or "S"
-      enum: ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F", "S"],
+      enum: applicableMinGrades,
       required: true,
       default: "C",
     },
@@ -27,6 +44,7 @@ const courseWithGradeSubschema = new Schema(
   { _id: false }
 );
 
+// While not explicitly included, minimum grade required is a C for any course in a course range.
 const courseRangeSubschema = new Schema(
   {
     subject: {
@@ -44,6 +62,9 @@ const courseRangeSubschema = new Schema(
 /**
  * A regular courseSet; specifies the number of courses required to be completed among a given set
  * of courses.
+ *
+ * NOTE: `courses` and `courseRanges` are expected to be disjoint, meaning they have no course
+ * in common.
  */
 const courseSetSchema = new Schema({
   name: {
@@ -80,6 +101,9 @@ const courseSetSchema = new Schema({
 
 /**
  * Specifies the number of credits required to be fulfilled among a given set of courses.
+ *
+ * NOTE: `courses` and `courseRanges` are expected to be disjoint, meaning they have no course
+ * in common.
  */
 const courseSetCreditFulfillmentSchema = new Schema({
   name: {
@@ -113,9 +137,11 @@ const courseSetCreditFulfillmentSchema = new Schema({
     default: [],
   },
   /**
-   * `courseExceptions` has a one-to-one correspondence with `courseExceptionsMaxCredits`.
+   * `courseExceptions` has a one-to-one correspondence with `courseExceptionsMaxCredits` (see
+   * comment on `courseExceptionsMaxCredits`).
    *
-   * See comment on `courseExceptionsMaxCredits`.
+   * The courses in `courseExceptions` are expected to overlap with the courses in `courseRanges`
+   * but be disjoint from the courses in `courses`.
    */
   courseExceptions: {
     type: [[courseWithGradeSubschema]],
@@ -132,6 +158,9 @@ const courseSetCreditFulfillmentSchema = new Schema({
 
 /**
  * Specifies the minimum GPA required to be fulfilled among all attempts of a given set of courses.
+ *
+ * NOTE: `courses` and `courseRanges` are expected to be disjoint, meaning they have no course
+ * in common.
  */
 const courseSetGpaFulfillmentSchema = new Schema({
   name: {
@@ -256,8 +285,9 @@ const degreeRequirementsSchema = new Schema(
               ],
             },
             /**
-             * `courseReuseEnabled` is true only if this requirement can be satisfied with courses that were
-             * used to satisfy previous top-level requirements in the requirements list.
+             * `courseReuseEnabled` is true only if this requirement is allowed to be satisfied
+             * using any of the student's courses, including courses that may have been used to
+             * satisfy previous top-level requirements in `requirements`.
              *
              * NOTE: A requirement of any type can have this field, but they must be a top-level
              * requirement, not one that is nested.
