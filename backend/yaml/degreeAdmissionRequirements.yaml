@@ -154,7 +154,7 @@ majorDegreeRequirements:
             courseNum: 310
           - subject: AMS
             courseNum: 311
-      - name: Science Lecture/Laboratory
+      - name: Science Lecture/Laboratory (At Least D)
         type: "courseSetCollection"
         numCourseSetsRequired: 1
         courseSets:
@@ -164,65 +164,81 @@ majorDegreeRequirements:
             courses:
               - subject: BIO
                 courseNum: 201
+                minGradeRequired: D
               - subject: BIO
                 courseNum: 204
+                minGradeRequired: D
           - name: BIO 202/204
             type: "courseSet"
             numCoursesRequired: -1
             courses:
               - subject: BIO
                 courseNum: 202
+                minGradeRequired: D
               - subject: BIO
                 courseNum: 204
+                minGradeRequired: D
           - name: BIO 203/204
             type: "courseSet"
             numCoursesRequired: -1
             courses:
               - subject: BIO
                 courseNum: 203
+                minGradeRequired: D
               - subject: BIO
                 courseNum: 204
+                minGradeRequired: D
           - name: CHE 131/133
             type: "courseSet"
             numCoursesRequired: -1
             courses:
               - subject: CHE
                 courseNum: 131
+                minGradeRequired: D
               - subject: CHE
                 courseNum: 133
+                minGradeRequired: D
           - name: CHE 152/154
             type: "courseSet"
             numCoursesRequired: -1
             courses:
               - subject: CHE
                 courseNum: 152
+                minGradeRequired: D
               - subject: CHE
                 courseNum: 154
+                minGradeRequired: D
           - name: PHY 126/133
             type: "courseSet"
             numCoursesRequired: -1
             courses:
               - subject: PHY
                 courseNum: 126
+                minGradeRequired: D
               - subject: PHY
                 courseNum: 133
+                minGradeRequired: D
           - name: PHY 131/133
             type: "courseSet"
             numCoursesRequired: -1
             courses:
               - subject: PHY
                 courseNum: 131
+                minGradeRequired: D
               - subject: PHY
                 courseNum: 133
+                minGradeRequired: D
           - name: PHY 141/133
             type: "courseSet"
             numCoursesRequired: -1
             courses:
               - subject: PHY
                 courseNum: 141
+                minGradeRequired: D
               - subject: PHY
                 courseNum: 133
-      - name: 9+ Credits in All Natural Science Courses
+                minGradeRequired: D
+      - name: 9+ Credits in All Natural Science Courses Taken
         type: "courseSetCreditFulfillment"
 
         # `courseReuseEnabled` is true only if this requirement is allowed to be satisfied using any of the student's courses, including courses that may have been used to satisfy previous top-level requirements in `requirements`.
@@ -234,68 +250,99 @@ majorDegreeRequirements:
         courses:
           - subject: AST
             courseNum: 203
+            minGradeRequired: D
           - subject: AST
             courseNum: 205
+            minGradeRequired: D
           - subject: BIO
             courseNum: 201
+            minGradeRequired: D
           - subject: BIO
             courseNum: 202
+            minGradeRequired: D
           - subject: BIO
             courseNum: 203
+            minGradeRequired: D
           - subject: BIO
             courseNum: 204
+            minGradeRequired: D
           - subject: CHE
             courseNum: 131
+            minGradeRequired: D
           - subject: CHE
             courseNum: 132
+            minGradeRequired: D
           - subject: CHE
             courseNum: 133
+            minGradeRequired: D
           - subject: CHE
             courseNum: 152
+            minGradeRequired: D
           - subject: CHE
             courseNum: 154
+            minGradeRequired: D
           - subject: CHE
             courseNum: 321
+            minGradeRequired: D
           - subject: CHE
             courseNum: 322
+            minGradeRequired: D
           - subject: CHE
             courseNum: 331
+            minGradeRequired: D
           - subject: CHE
             courseNum: 332
+            minGradeRequired: D
           - subject: GEO
             courseNum: 102
+            minGradeRequired: D
           - subject: GEO
             courseNum: 103
+            minGradeRequired: D
           - subject: GEO
             courseNum: 112
+            minGradeRequired: D
           - subject: GEO
             courseNum: 113
+            minGradeRequired: D
           - subject: GEO
             courseNum: 122
+            minGradeRequired: D
           - subject: PHY
             courseNum: 125
+            minGradeRequired: D
           - subject: PHY
             courseNum: 126
+            minGradeRequired: D
           - subject: PHY
             courseNum: 127
+            minGradeRequired: D
           - subject: PHY
             courseNum: 131
+            minGradeRequired: D
           - subject: PHY
             courseNum: 132
+            minGradeRequired: D
           - subject: PHY
             courseNum: 133
+            minGradeRequired: D
           - subject: PHY
             courseNum: 134
+            minGradeRequired: D
           - subject: PHY
             courseNum: 141
+            minGradeRequired: D
           - subject: PHY
             courseNum: 142
+            minGradeRequired: D
           - subject: PHY
             courseNum: 251
+            minGradeRequired: D
           - subject: PHY
             courseNum: 252
+            minGradeRequired: D
         # The courses the student chooses to take below must accumulate at least a `minGpaRequired` GPA
-      - name: 2.00+ GPA in All Natural Science Courses
+      - name: 2.00+ GPA in All Natural Science Courses Taken
         type: "courseSetGpaFulfillment"
         minGpaRequired: 2.00
         courseReuseEnabled: true
