@@ -161,6 +161,77 @@ students:
     # Fall 2025
     - {class_id: 77777, department: BIO, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: C, grade: P}
     - {class_id: 76727, department: CSE, course_num: 351, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+    # Spring 2025
+    - {class_id: 66666, department: PHY, course_num: 131, section: "01", semester: Spring, year: 2025, credits: 3, GPNC: null, grade: D}
+    - {class_id: 66666, department: PHY, course_num: 133, section: "01", semester: Spring, year: 2025, credits: 1, GPNC: null, grade: C}
+    - {class_id: 66666, department: CHE, course_num: 152, section: "01", semester: Spring, year: 2025, credits: 4, GPNC: null, grade: C}
+    - {class_id: 66666, department: CHE, course_num: 154, section: "01", semester: Spring, year: 2025, credits: 2, GPNC: null, grade: null}
+    # Fall 2024
+    - {class_id: 12351, department: AAS, course_num: 110, section: "01", semester: Fall, year: 2024, credits: 3, GPNC: null, grade: C+}
+    # Spring 2024
+    - {class_id: 91136, department: CSE, course_num: 305, section: "01", semester: Spring, year: 2024, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91137, department: CSE, course_num: 361, section: "01", semester: Spring, year: 2024, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91138, department: WST, course_num: 102, section: "01", semester: Spring, year: 2024, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91139, department: AMS, course_num: 326, section: "01", semester: Spring, year: 2024, credits: 3, GPNC: null, grade: A}
+    # Fall 2023
+    - {class_id: 91132, department: CSE, course_num: 220, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: B}
+    - {class_id: 91133, department: AMS, course_num: 301, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91134, department: AMS, course_num: 361, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91135, department: LIN, course_num: 200, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+    # SummerI 2023
+    - {class_id: 91131, department: CSE, course_num: 216, section: "01", semester: SummerI, year: 2023, credits: 4, GPNC: null, grade: A}
+    # Spring 2023
+    - {class_id: 91835, department: CSE, course_num: 214, section: "01", semester: Spring, year: 2023, credits: 4, GPNC: null, grade: A-}
+    - {class_id: 91836, department: CSE, course_num: 215, section: "01", semester: Spring, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91837, department: AMS, course_num: 310, section: "01", semester: Spring, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91838, department: POL, course_num: 102, section: "01", semester: Spring, year: 2023, credits: 3, GPNC: null, grade: B-}
+    # Fall 2022
+    - {class_id: 91831, department: CSE, course_num: 114, section: "01", semester: Fall, year: 2022, credits: 4, GPNC: null, grade: B+}
+    - {class_id: 91832, department: AMS, course_num: 210, section: "01", semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91833, department: WRT, course_num: 102, section: "01", semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91834, department: MUS, course_num: 103, section: "01", semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
+    
+    # ----- KNOWN CLASSES -----
+    # Fall 2025
+    - {class_id: 85429, department: AAS, course_num: 110, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: A}
+    - {class_id: 93729, department: AAS, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+    - {class_id: 89908, department: CSE, course_num: 416, section: "02", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+  course_plan:
+    - {department: CSE, course_num: 356, semester: Spring, year: 2026, credits: 3}
+    - {department: CSE, course_num: 351, semester: Spring, year: 2026, credits: 3}
+- SBU_ID: 115938041
+  first_name: Justin3
+  last_name: Wu3
+  email: justin.wu.3@stonybrook.edu
+  university_entry: {semester: Fall, year: 2022}
+  direct_admit: CSE
+  AOI:
+  college: CEAS
+  majors: [CSE,AMS]
+  degrees: [BS,BS]
+  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
+  minors: [BIO]
+  minor_requirement_versions: [{semester: Fall, year: 2025}]
+  planned_majors: []
+  planned_major_requirement_versions: []
+  planned_degrees: []
+  planned_minors: [POL]
+  planned_minor_requirement_versions: [{semester: Fall, year: 2025}]
+  graduation: {semester: Spring, year: 2028}
+  transfer_courses:
+    - {class: CSE420, university: BING, credits: 3, department: CSE, course_num: 316, grade: A}
+    - {class: MEC111, university: BING, credits: 4, department: MEC, course_num: 416, grade: C}
+    - {class: CSE666, university: CORNELL, credits: 3, department: null, course_num: null, grade: null}
+  classes:
+    # ----- UNKNOWN CLASSES -----
+    # Fall 2025
+    - {class_id: 77777, department: BIO, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: C, grade: P}
+    - {class_id: 76727, department: CSE, course_num: 351, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+    # Spring 2025
+    - {class_id: 66666, department: PHY, course_num: 131, section: "01", semester: Spring, year: 2025, credits: 3, GPNC: null, grade: D}
+    - {class_id: 66666, department: PHY, course_num: 133, section: "01", semester: Spring, year: 2025, credits: 1, GPNC: null, grade: C}
+    - {class_id: 66666, department: CHE, course_num: 152, section: "01", semester: Spring, year: 2025, credits: 4, GPNC: null, grade: C}
+    - {class_id: 66666, department: CHE, course_num: 154, section: "01", semester: Spring, year: 2025, credits: 2, GPNC: null, grade: A}
     # Fall 2024
     - {class_id: 12351, department: AAS, course_num: 110, section: "01", semester: Fall, year: 2024, credits: 3, GPNC: null, grade: C+}
     # Spring 2024
@@ -216,11 +287,15 @@ students:
   transfer_courses:
     - {class: MAT151, university: SUNY, credits: 4, department: MAT, course_num: 131, grade: A}
   classes:
+    # ----- UNKNOWN CLASSES -----
     - {class_id: 11111, department: MAT, course_num: 131, section: 02, semester: Spring, year: 2021, credits: 4, GPNC: null, grade: A}
     - {class_id: 22222, department: MAT, course_num: 132, section: 01, semester: Fall, year: 2021, credits: 4, GPNC: null, grade: B+}
     - {class_id: 33333, department: PHY, course_num: 125, section: 03, semester: Spring, year: 2022, credits: 4, GPNC: null, grade: A-}
     - {class_id: 44444, department: MAT, course_num: 201, section: 01, semester: Fall, year: 2024, credits: 3, GPNC: null, grade: B}
     - {class_id: 55555, department: MAT, course_num: 305, section: 01, semester: Spring, year: 2025, credits: 3, GPNC: null, grade: null}
+
+    # ----- KNOWN CLASSES -----
+    - {class_id: 89908, department: CSE, course_num: 416, section: "02", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: B}
   course_plan:
     - {department: MAT, course_num: 317, semester: Fall, year: 2025, credits: 3}
     - {department: PHY, course_num: 251, semester: Spring, year: 2026, credits: 4}
@@ -245,12 +320,16 @@ students:
   graduation: {semester: Spring, year: 2028}
   transfer_courses: []
   classes:
+    # ----- UNKNOWN CLASSES -----
     - {class_id: 66666, department: BIO, course_num: 201, section: 01, semester: Fall, year: 2023, credits: 4, GPNC: null, grade: A}
     - {class_id: 77778, department: CHE, course_num: 131, section: 02, semester: Fall, year: 2023, credits: 4, GPNC: null, grade: A-}
     - {class_id: 88888, department: BIO, course_num: 202, section: 01, semester: Spring, year: 2024, credits: 4, GPNC: null, grade: B+}
     - {class_id: 99999, department: CHE, course_num: 132, section: 02, semester: Spring, year: 2024, credits: 4, GPNC: null, grade: B}
     - {class_id: 10101, department: ENV, course_num: 101, section: 01, semester: Fall, year: 2024, credits: 3, GPNC: null, grade: A}
     - {class_id: 11112, department: BIO, course_num: 311, section: 01, semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+
+    # ----- KNOWN CLASSES -----
+    - {class_id: 89908, department: CSE, course_num: 416, section: "02", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: A-}
   course_plan:
     - {department: CHE, course_num: 231, semester: Spring, year: 2026, credits: 4}
     - {department: BIO, course_num: 312, semester: Spring, year: 2026, credits: 3}
@@ -277,11 +356,15 @@ students:
     - {class: ENG101, university: CC, credits: 3, department: ENG, course_num: 101, grade: A}
     - {class: ENG102, university: CC, credits: 3, department: ENG, course_num: 102, grade: B+}
   classes:
+    # ----- UNKNOWN CLASSES -----
     - {class_id: 22223, department: ENG, course_num: 101, section: 03, semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
     - {class_id: 22224, department: ENG, course_num: 200, section: 02, semester: Spring, year: 2023, credits: 3, GPNC: null, grade: A-}
     - {class_id: 22225, department: HIS, course_num: 101, section: 01, semester: Spring, year: 2023, credits: 3, GPNC: null, grade: B+}
     - {class_id: 22226, department: ENG, course_num: 250, section: 01, semester: Fall, year: 2024, credits: 3, GPNC: null, grade: A}
     - {class_id: 22227, department: ENG, course_num: 320, section: 02, semester: Spring, year: 2025, credits: 3, GPNC: null, grade: null}
+
+    # ----- KNOWN CLASSES -----
+    - {class_id: 89908, department: CSE, course_num: 416, section: "02", semester: Fall, year: 2025, credits: 3, GPNC: B+, grade: null}
   course_plan:
     - {department: ENG, course_num: 350, semester: Fall, year: 2025, credits: 3}
     - {department: HIS, course_num: 200, semester: Spring, year: 2026, credits: 3}
