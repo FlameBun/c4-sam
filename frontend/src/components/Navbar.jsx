@@ -62,8 +62,8 @@ function Navbar({ role }) {
       {
         label: "SCHEDULE PLANNING",
         icon: SchedulePlanningIcon,
-        path: "/schedule-planner",
-        pathPrefix: "/schedule-planner",
+        path: "/schedule-planning",
+        pathPrefix: "/schedule-planning",
       },
       {
         label: "DEGREE REQUIREMENTS",
