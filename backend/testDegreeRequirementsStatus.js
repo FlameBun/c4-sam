@@ -156,67 +156,7 @@ function evaluateRequirementsStatus(requirements, classes) {
     } else if (requirement.type === "courseSetGpaFulfillment") {
       evaluateCourseSetGpaFulfillmentStatus(requirement, selectedClasses);
     } else if (requirement.type === "courseSetCollection") {
-      for (const courseSet of requirement.courseSets) {
-        if (courseSet.type === "courseSet") {
-          evaluateCourseSetStatus(courseSet, selectedClasses);
-        } else if (courseSet.type === "courseSetCreditFulfillment") {
-          evaluateCourseSetCreditFulfillmentStatus(courseSet, selectedClasses);
-        } else if (courseSet.type === "courseSetGpaFulfillment") {
-          evaluateCourseSetGpaFulfillmentStatus(courseSet, selectedClasses);
-        } else {
-          logger.warn(`Course set found with an unrecognized type: "${courseSet.type}"`);
-        }
-      }
-
-      const satisfiedCourseSets = requirement.courseSets.filter(
-        (courseSet) => courseSet.status === "satisfied"
-      );
-      const inProgressCourseSets = requirement.courseSets.filter(
-        (courseSet) => courseSet.status === "pending"
-      );
-
-      // requirement.numCourseSetsRequired === -1 means that all the courseSets in
-      // requirement.courseSets are required
-      if (requirement.numCourseSetsRequired === -1) {
-        requirement.numCourseSetsRequired = requirement.courseSets.length;
-      }
-
-      /**
-       * A courseSetCollection requirement is "satisfied" if there are at least
-       * numCourseSetsRequired satisfiedCourseSets.
-       *
-       * A courseSetCollection requirement is "pending" if the completion of the in-progress
-       * courseSets results in the courseSetCollection requirement being "satisfied".
-       *
-       * A courseSetCollection requirement is "unsatisfied" if it's not "satisfied" nor "pending".
-       */
-      if (satisfiedCourseSets.length >= requirement.numCourseSetsRequired) {
-        requirement.status = "satisfied";
-
-        // Only retain the minimum satisfied courseSets necessary to satisfy the courseSetCollection
-        requirement.satisfiedCourseSets = satisfiedCourseSets.slice(
-          0,
-          requirement.numCourseSetsRequired
-        );
-
-        requirement.inProgressCourseSets = [];
-      } else if (
-        satisfiedCourseSets.length + inProgressCourseSets.length >=
-        requirement.numCourseSetsRequired
-      ) {
-        requirement.status = "pending";
-        requirement.satisfiedCourseSets = satisfiedCourseSets;
-
-        // Only retain the minimum in-progress courseSets necessary to make the courseSetCollection "pending"
-        requirement.inProgressCourseSets = inProgressCourseSets.slice(
-          0,
-          requirement.numCourseSetsRequired - satisfiedCourseSets.length
-        );
-      } else {
-        requirement.status = "unsatisfied";
-        requirement.satisfiedCourseSets = satisfiedCourseSets;
-        requirement.inProgressCourseSets = inProgressCourseSets;
-      }
+      evaluateCourseSetCollectionFulfillmentStatus(requirement, selectedClasses);
 
       // Remove all classes that are associated with the same courses as the classes used for this
       // courseSetCollection requirement from the class pool.
@@ -409,6 +349,76 @@ function evaluateCourseSetGpaFulfillmentStatus(requirement, classes) {
     requirement.status = "satisfied";
   } else {
     requirement.status = "unsatisfied";
+  }
+}
+
+/**
+ * Evaluates the status of the specified courseSetCollection requirement.
+ *
+ * @param {*} requirement Requirement of type courseSetCollection
+ * @param {[*]} classes
+ */
+function evaluateCourseSetCollectionFulfillmentStatus(requirement, classes) {
+  for (const courseSet of requirement.courseSets) {
+    if (courseSet.type === "courseSet") {
+      evaluateCourseSetStatus(courseSet, classes);
+    } else if (courseSet.type === "courseSetCreditFulfillment") {
+      evaluateCourseSetCreditFulfillmentStatus(courseSet, classes);
+    } else if (courseSet.type === "courseSetGpaFulfillment") {
+      evaluateCourseSetGpaFulfillmentStatus(courseSet, classes);
+    } else {
+      logger.warn(`Course set found with an unrecognized type: "${courseSet.type}"`);
+    }
+  }
+
+  const satisfiedCourseSets = requirement.courseSets.filter(
+    (courseSet) => courseSet.status === "satisfied"
+  );
+  const inProgressCourseSets = requirement.courseSets.filter(
+    (courseSet) => courseSet.status === "pending"
+  );
+
+  // requirement.numCourseSetsRequired === -1 means that all the courseSets in
+  // requirement.courseSets are required
+  if (requirement.numCourseSetsRequired === -1) {
+    requirement.numCourseSetsRequired = requirement.courseSets.length;
+  }
+
+  /**
+   * A courseSetCollection requirement is "satisfied" if there are at least
+   * numCourseSetsRequired satisfiedCourseSets.
+   *
+   * A courseSetCollection requirement is "pending" if the completion of the in-progress
+   * courseSets results in the courseSetCollection requirement being "satisfied".
+   *
+   * A courseSetCollection requirement is "unsatisfied" if it's not "satisfied" nor "pending".
+   */
+  if (satisfiedCourseSets.length >= requirement.numCourseSetsRequired) {
+    requirement.status = "satisfied";
+
+    // Only retain the minimum satisfied courseSets necessary to satisfy the courseSetCollection
+    requirement.satisfiedCourseSets = satisfiedCourseSets.slice(
+      0,
+      requirement.numCourseSetsRequired
+    );
+
+    requirement.inProgressCourseSets = [];
+  } else if (
+    satisfiedCourseSets.length + inProgressCourseSets.length >=
+    requirement.numCourseSetsRequired
+  ) {
+    requirement.status = "pending";
+    requirement.satisfiedCourseSets = satisfiedCourseSets;
+
+    // Only retain the minimum in-progress courseSets necessary to make the courseSetCollection "pending"
+    requirement.inProgressCourseSets = inProgressCourseSets.slice(
+      0,
+      requirement.numCourseSetsRequired - satisfiedCourseSets.length
+    );
+  } else {
+    requirement.status = "unsatisfied";
+    requirement.satisfiedCourseSets = satisfiedCourseSets;
+    requirement.inProgressCourseSets = inProgressCourseSets;
   }
 }
 
