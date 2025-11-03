@@ -9,10 +9,11 @@ import {
 import { Student } from "./models/userModel.js";
 import { gradeToPointValueMap } from "./services/gradeToPointValueMap.js";
 import { semesterToOrderMap } from "./models/shared/termSchema.js";
+import { calculateCumGpa } from "./services/calculateCumGpa.js";
 
 await connectDb();
 
-const studentId = "6907eebd11603cd82f4cedb0";
+const studentId = "6907fe3333dabf6de3fcc323";
 
 const student = await Student.findById(studentId)
   .select("majors plannedMajors minors plannedMinors unknownClasses transferCourses")
@@ -112,10 +113,8 @@ function evaluateRequirementsStatus(requirements, classes) {
   let classPool = [...classes];
 
   for (const requirement of requirements) {
-    /**
-     * If the `courseReuseEnabled` flag is set, use all of the student's classes in evaluating the
-     * requirement. Otherwise, only use the current classes remaining in `classPool`.
-     */
+    // If the `courseReuseEnabled` flag is set, use all of the student's classes in evaluating the
+    // requirement. Otherwise, only use the current classes remaining in `classPool`.
     let selectedClasses = requirement.courseReuseEnabled ? classes : classPool;
 
     if (requirement.type === "courseSet") {
@@ -154,6 +153,8 @@ function evaluateRequirementsStatus(requirements, classes) {
               inProgressClass.course.courseNum === cls.course.courseNum
           )
       );
+    } else if (requirement.type === "courseSetGpaFulfillment") {
+      evaluateCourseSetGpaFulfillmentStatus(requirement, selectedClasses);
     } else if (requirement.type === "courseSetCollection") {
       for (const courseSet of requirement.courseSets) {
         if (courseSet.type === "courseSet") {
@@ -161,7 +162,7 @@ function evaluateRequirementsStatus(requirements, classes) {
         } else if (courseSet.type === "courseSetCreditFulfillment") {
           evaluateCourseSetCreditFulfillmentStatus(courseSet, selectedClasses);
         } else if (courseSet.type === "courseSetGpaFulfillment") {
-          // evaluateCourseSetGpaFulfillment(courseSet, selectedClasses);
+          evaluateCourseSetGpaFulfillmentStatus(courseSet, selectedClasses);
         } else {
           logger.warn(`Course set found with an unrecognized type: "${courseSet.type}"`);
         }
@@ -223,7 +224,7 @@ function evaluateRequirementsStatus(requirements, classes) {
         ...requirement.satisfiedCourseSets,
         ...requirement.inProgressCourseSets,
       ]) {
-        // courseSetGpaFulfillment does not log satisfied or in-progress classes
+        // courseSetGpaFulfillment will not affect the class pool
         if (courseSet.type === "courseSetGpaFulfillment") {
           continue;
         }
@@ -246,6 +247,12 @@ function evaluateRequirementsStatus(requirements, classes) {
   }
 }
 
+/**
+ * Evaluates the status of the specified courseSet requirement.
+ *
+ * @param {*} requirement Requirement of type courseSet
+ * @param {[*]} classes
+ */
 function evaluateCourseSetStatus(requirement, classes) {
   const { satisfiedClasses, inProgressClasses } = getSatisfiedAndInProgressClasses(
     requirement,
@@ -292,6 +299,12 @@ function evaluateCourseSetStatus(requirement, classes) {
   }
 }
 
+/**
+ * Evaluates the status of the specified courseSetCreditFulfillment requirement.
+ *
+ * @param {*} requirement Requirement of type courseSetCreditFulfillment
+ * @param {[*]} classes
+ */
 function evaluateCourseSetCreditFulfillmentStatus(requirement, classes) {
   const { satisfiedClasses, inProgressClasses, classExceptions } = getSatisfiedAndInProgressClasses(
     requirement,
@@ -350,12 +363,61 @@ function evaluateCourseSetCreditFulfillmentStatus(requirement, classes) {
 }
 
 /**
- * Get classes from `classes` that can satisfy `requirement`, classes that are in-progress with
+ * Evaluates the status of the specified courseSetGpaFulfillment requirement.
+ *
+ * @param {*} requirement Requirement of type courseSetGpaFulfillment
+ * @param {[*]} classes
+ */
+function evaluateCourseSetGpaFulfillmentStatus(requirement, classes) {
+  // Exclude any classes associated with `excludedCourses` from consideration
+  const applicableClasses = classes.filter(
+    (cls) =>
+      !requirement.excludedCourses.some(
+        (excludedCourse) =>
+          excludedCourse.subject === cls.course.subject &&
+          excludedCourse.courseNum === cls.course.courseNum
+      )
+  );
+
+  // Get graded classes in `courses` and `courseRanges`
+  requirement.satisfiedClasses = applicableClasses.filter((cls) => {
+    if (cls.grade === null) {
+      return false;
+    }
+
+    return (
+      requirement.courses.some(
+        (course) =>
+          cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+      ) ||
+      requirement.courseRanges.some(
+        (courseRange) =>
+          cls.course.subject === courseRange.subject &&
+          cls.course.courseNum >= courseRange.courseNumRange[0] &&
+          cls.course.courseNum <= courseRange.courseNumRange[1]
+      )
+    );
+  });
+
+  requirement.calculatedGpa = calculateCumGpa(requirement.satisfiedClasses, []);
+
+  /**
+   * Unlike courseSet or courseSetCreditFulfillment, courseSetGpaFulfillment does not have a
+   * "pending" status.
+   */
+  if (requirement.calculatedGpa >= requirement.minGpaRequired) {
+    requirement.status = "satisfied";
+  } else {
+    requirement.status = "unsatisfied";
+  }
+}
+
+/**
+ * From `classes`, get classes that can satisfy `requirement`, classes that are in-progress with
  * respect to `requirement`, and classes that are exceptions with respect to `requirement`.
  *
  * @param {*} requirement Requirement of type courseSet or courseSetCreditFulfillment
- * @param {[*]} classes Classes to consider when determining satisfied classes, in-progress
- * classes, or class exceptions.
+ * @param {[*]} classes
  * @returns {{
  *  satisfiedClasses: [*];
  *  inProgressClasses: [*];

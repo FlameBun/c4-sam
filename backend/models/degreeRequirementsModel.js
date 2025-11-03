@@ -44,7 +44,8 @@ const courseWithGradeSubschema = new Schema(
   { _id: false }
 );
 
-// While not explicitly included, minimum grade required is a C for any course in a course range.
+// While not explicitly included, minimum grade required is a C for any course in a course range
+// for requirements of type courseSet and courseSetCreditFulfillment.
 const courseRangeSubschema = new Schema(
   {
     subject: {
