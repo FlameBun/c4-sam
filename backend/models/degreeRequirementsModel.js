@@ -201,7 +201,7 @@ const courseSetGpaFulfillmentSchema = new Schema({
 });
 
 /**
- * A collection of courseSets of any type (e.g., `courseSet`, `courseSetCreditFulfillment`,
+ * A collection of course sets of any type (e.g., `courseSet`, `courseSetCreditFulfillment`,
  * `courseSetGpaFulfillment`).
  */
 const courseSetCollectionSchema = new Schema({

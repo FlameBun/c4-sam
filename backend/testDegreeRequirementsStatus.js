@@ -122,37 +122,13 @@ function evaluateRequirementsStatus(requirements, classes) {
 
       // Remove all classes that are associated with the same courses as the classes used for this
       // courseSet requirement from the `classPool`.
-      classPool = classPool.filter(
-        (cls) =>
-          !requirement.satisfiedClasses.some(
-            (satisfiedClass) =>
-              satisfiedClass.course.subject === cls.course.subject &&
-              satisfiedClass.course.courseNum === cls.course.courseNum
-          ) &&
-          !requirement.inProgressClasses.some(
-            (inProgressClass) =>
-              inProgressClass.course.subject === cls.course.subject &&
-              inProgressClass.course.courseNum === cls.course.courseNum
-          )
-      );
+      classPool = filterClassPool(classPool, requirement);
     } else if (requirement.type === "courseSetCreditFulfillment") {
       evaluateCourseSetCreditFulfillmentStatus(requirement, selectedClasses);
 
       // Remove all classes that are associated with the same courses as the classes used for this
       // courseSetCreditFulfillment requirement from the `classPool`.
-      classPool = classPool.filter(
-        (cls) =>
-          !requirement.satisfiedClasses.some(
-            (satisfiedClass) =>
-              satisfiedClass.course.subject === cls.course.subject &&
-              satisfiedClass.course.courseNum === cls.course.courseNum
-          ) &&
-          !requirement.inProgressClasses.some(
-            (inProgressClass) =>
-              inProgressClass.course.subject === cls.course.subject &&
-              inProgressClass.course.courseNum === cls.course.courseNum
-          )
-      );
+      classPool = filterClassPool(classPool, requirement);
     } else if (requirement.type === "courseSetGpaFulfillment") {
       evaluateCourseSetGpaFulfillmentStatus(requirement, selectedClasses);
     } else if (requirement.type === "courseSetCollection") {
@@ -169,19 +145,28 @@ function evaluateRequirementsStatus(requirements, classes) {
           continue;
         }
 
-        classPool = classPool.filter(
-          (cls) =>
-            !courseSet.satisfiedClasses.some(
-              (satisfiedClass) =>
-                satisfiedClass.course.subject === cls.course.subject &&
-                satisfiedClass.course.courseNum === cls.course.courseNum
-            ) &&
-            !courseSet.inProgressClasses.some(
-              (inProgressClass) =>
-                inProgressClass.course.subject === cls.course.subject &&
-                inProgressClass.course.courseNum === cls.course.courseNum
-            )
-        );
+        classPool = filterClassPool(classPool, courseSet);
+      }
+    } else if (requirement.type === "courseSetCollectionGroup") {
+      evaluateCourseSetCollectionGroupFulfillmentStatus(requirement, selectedClasses);
+
+      // Remove all classes that are associated with the same courses as the classes used for this
+      // courseSetCollectionGroup requirement from the class pool.
+      for (const courseSetCollection of [
+        ...requirement.satisfiedCourseSetCollections,
+        ...requirement.inProgressSetCollections,
+      ]) {
+        for (const courseSet of [
+          ...courseSetCollection.satisfiedCourseSets,
+          ...courseSetCollection.inProgressCourseSets,
+        ]) {
+          // courseSetGpaFulfillment will not affect the class pool
+          if (courseSet.type === "courseSetGpaFulfillment") {
+            continue;
+          }
+
+          classPool = filterClassPool(classPool, courseSet);
+        }
       }
     }
   }
@@ -422,6 +407,64 @@ function evaluateCourseSetCollectionFulfillmentStatus(requirement, classes) {
   }
 }
 
+function evaluateCourseSetCollectionGroupFulfillmentStatus(requirement, classes) {
+  for (const courseSetCollection of requirement.courseSetCollections) {
+    evaluateCourseSetCollectionFulfillmentStatus(courseSetCollection, classes);
+  }
+
+  const satisfiedCourseSetCollections = requirement.courseSetCollections.filter(
+    (courseSetCollection) => courseSetCollection.status === "satisfied"
+  );
+  const inProgressCourseSetCollections = requirement.courseSets.filter(
+    (courseSetCollection) => courseSetCollection.status === "pending"
+  );
+
+  // requirement.numCourseSetCollectionsRequired === -1 means that all the courseSetCollections in
+  // requirement.courseSetCollections are required
+  if (requirement.numCourseSetCollectionsRequired === -1) {
+    requirement.numCourseSetCollectionsRequired = requirement.courseSetCollections.length;
+  }
+
+  /**
+   * A courseSetCollectionGroup requirement is "satisfied" if there are at least
+   * numCourseSetCollectionsRequired satisfiedCourseSetCollections.
+   *
+   * A courseSetCollectionGroup requirement is "pending" if the completion of the in-progress
+   * courseSetCollections results in the courseSetCollectionGroup requirement being "satisfied".
+   *
+   * A courseSetCollectionGroup requirement is "unsatisfied" if it's not "satisfied" nor "pending".
+   */
+  if (satisfiedCourseSetCollections.length >= requirement.numCourseSetCollectionsRequired) {
+    requirement.status = "satisfied";
+
+    // Only retain the minimum satisfied courseSetCollections necessary to satisfy the
+    // courseSetCollectionGroup
+    requirement.satisfiedCourseSetCollections = satisfiedCourseSetCollections.slice(
+      0,
+      requirement.numCourseSetCollectionsRequired
+    );
+
+    requirement.inProgressCourseSetCollections = [];
+  } else if (
+    satisfiedCourseSetCollections.length + inProgressCourseSetCollections.length >=
+    requirement.numCourseSetCollectionsRequired
+  ) {
+    requirement.status = "pending";
+    requirement.satisfiedCourseSetCollections = satisfiedCourseSetCollections;
+
+    // Only retain the minimum in-progress courseSetCollections necessary to make the
+    // courseSetCollectionGroup "pending"
+    requirement.inProgressCourseSetCollections = inProgressCourseSetCollections.slice(
+      0,
+      requirement.numCourseSetCollectionsRequired - satisfiedCourseSetCollections.length
+    );
+  } else {
+    requirement.status = "unsatisfied";
+    requirement.satisfiedCourseSetCollections = satisfiedCourseSetCollections;
+    requirement.inProgressCourseSetCollections = inProgressCourseSetCollections;
+  }
+}
+
 /**
  * From `classes`, get classes that can satisfy `requirement`, classes that are in-progress with
  * respect to `requirement`, and classes that are exceptions with respect to `requirement`.
@@ -626,4 +669,28 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
   const classExceptions = [];
 
   return { satisfiedClasses, inProgressClasses, classExceptions };
+}
+
+/**
+ * Filters `classPool` by classes that are not in `satisfiedClasses` nor `inProgressClasses` of
+ * `requirement` and returns the filtered results in a new array.
+ *
+ * @param {[*]} classPool
+ * @param {*} requirement Requirement of type courseSet or courseSetCreditFulfillment.
+ * @returns The new array of classes as a result of filtration.
+ */
+function filterClassPool(classPool, requirement) {
+  return classPool.filter(
+    (cls) =>
+      !requirement.satisfiedClasses.some(
+        (satisfiedClass) =>
+          satisfiedClass.course.subject === cls.course.subject &&
+          satisfiedClass.course.courseNum === cls.course.courseNum
+      ) &&
+      !requirement.inProgressClasses.some(
+        (inProgressClass) =>
+          inProgressClass.course.subject === cls.course.subject &&
+          inProgressClass.course.courseNum === cls.course.courseNum
+      )
+  );
 }
