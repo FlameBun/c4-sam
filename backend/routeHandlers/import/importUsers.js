@@ -420,6 +420,7 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
                   student: studentDoc._id,
                   gpnc: importStudentClass.GPNC,
                   grade: importStudentClass.grade,
+                  instructorSubmittedGrade: importStudentClass.grade,
                   credits: importStudentClass.credits,
                 },
               },
