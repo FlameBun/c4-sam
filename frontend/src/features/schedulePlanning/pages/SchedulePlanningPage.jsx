@@ -68,22 +68,40 @@ export default function SchedulePlanningPage() {
       const plan = prev.plan ?? { plannedTerms: [] };
       const existing = plan.plannedTerms ?? [];
 
-      const base = existing.filter((pt) => isEarlierOrSame(pt.term, term));
+      const archived = new Map(Object.entries(plan._archivedTerms ?? {}));
+      const termKey = (t) => `${t.year}-${t.semester}`;
 
-      const hasTerm = (t) => base.some(
-        (pt) => pt.term.year === t.year && pt.term.semester === t.semester
-      );
+      const base = [];
+      for (const pt of existing) {
+        if (isEarlierOrSame(pt.term, term)) {
+          base.push(pt);
+        } else {
+          archived.set(termKey(pt.term), pt);
+        }
+      }
+
+      const hasTerm = (t) =>
+        base.some(
+          (pt) => pt.term.year === t.year && pt.term.semester === t.semester
+        );
 
       const toInsert = [];
       if (isLater(term, currentTerm)) {
         let walker = nextTerm(currentTerm);
         while (isEarlierOrSame(walker, term)) {
           if (!hasTerm(walker)) {
-            toInsert.push({
-              term: { ...walker, semesterOrder: 0 },
-              workloadLimit: 18,
-              plannedCourses: [],
-            });
+            const k = termKey(walker);
+            const restored = archived.get(k);
+            if (restored) {
+              toInsert.push(restored);
+              archived.delete(k);
+            } else {
+              toInsert.push({
+                term: { ...walker, semesterOrder: 0 },
+                workloadLimit: 18,
+                plannedCourses: [],
+              });
+            }
           }
           if (isSameTerm(walker, term)) break;
           walker = nextTerm(walker);
@@ -91,12 +109,14 @@ export default function SchedulePlanningPage() {
       }
 
       const plannedTerms = [...base, ...toInsert];
+
       return {
         ...prev,
         plan: {
           ...plan,
           plannedGraduationTerm: term,
           plannedTerms,
+          _archivedTerms: Object.fromEntries(archived),
         },
       };
     });
