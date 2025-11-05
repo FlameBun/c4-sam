@@ -144,7 +144,7 @@ export default function ClassSearchPage() {
         </div>
       </div>
 
-      <div className="mb-2 grid grid-cols-[0.5fr_1fr_1fr_1fr_2fr_3fr_3fr_2fr_1.25fr_1.25fr_1.5fr] gap-0 border-b text-xs">
+      <div className="mb-2 grid grid-cols-[0.5fr_1fr_1fr_1fr_2fr_3fr_3fr_2fr_1.25fr_1.25fr_1.5fr] gap-3 border-b px-2 text-xs">
         <div className="text-center"></div>
         <div className="text-center">NUM.</div>
         <div className="text-center">SEC.</div>
@@ -173,11 +173,6 @@ export default function ClassSearchPage() {
                 {sbuClass.sections?.map((section) => (
                   <>
                     <ClassCard sbuClass={section} onUpdateCapacity={handleUpdateCapacity} />
-
-                    {section.associatedSections?.length > 0 &&
-                      section.associatedSections.map((associatedSect) => (
-                        <ClassCard sbuClass={associatedSect} />
-                      ))}
                   </>
                 ))}
               </>
