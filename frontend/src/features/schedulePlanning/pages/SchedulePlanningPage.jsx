@@ -68,36 +68,29 @@ export default function SchedulePlanningPage() {
       const plan = prev.plan ?? { plannedTerms: [] };
       const existing = plan.plannedTerms ?? [];
 
-      if (!isLater(term, currentTerm)) {
-        return {
-          ...prev,
-          plan: {
-            ...plan,
-            plannedGraduationTerm: term,
-          },
-        };
-      }
+      const base = existing.filter((pt) => isEarlierOrSame(pt.term, term));
 
-      const hasTerm = (t) =>
-        existing.some(
-          (pt) => pt.term.year === t.year && pt.term.semester === t.semester
-        );
+      const hasTerm = (t) => base.some(
+        (pt) => pt.term.year === t.year && pt.term.semester === t.semester
+      );
 
       const toInsert = [];
-      let walker = nextTerm(currentTerm);
-      while (isEarlierOrSame(walker, term)) {
-        if (!hasTerm(walker)) {
-          toInsert.push({
-            term: { ...walker, semesterOrder: 0 }, 
-            workloadLimit: 18,
-            plannedCourses: [],
-          });
+      if (isLater(term, currentTerm)) {
+        let walker = nextTerm(currentTerm);
+        while (isEarlierOrSame(walker, term)) {
+          if (!hasTerm(walker)) {
+            toInsert.push({
+              term: { ...walker, semesterOrder: 0 },
+              workloadLimit: 18,
+              plannedCourses: [],
+            });
+          }
+          if (isSameTerm(walker, term)) break;
+          walker = nextTerm(walker);
         }
-        if (isSameTerm(walker, term)) break;
-        walker = nextTerm(walker);
       }
 
-      const plannedTerms = [...existing, ...toInsert];
+      const plannedTerms = [...base, ...toInsert];
       return {
         ...prev,
         plan: {
