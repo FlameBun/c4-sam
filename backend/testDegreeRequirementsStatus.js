@@ -8,15 +8,20 @@ import {
 } from "./models/degreeRequirementsModel.js";
 import { Student } from "./models/userModel.js";
 import { gradeToPointValueMap } from "./services/gradeToPointValueMap.js";
-import { semesterToOrderMap } from "./models/shared/termSchema.js";
 import { calculateCumGpa } from "./services/calculateCumGpa.js";
+import Course from "./models/courseModel.js";
+import { universityGraduationRequirements } from "./memoryStore/universityGraduationRequirements.js";
+import { getTermValue } from "./services/termUtils.js";
+import { calculateCumCredits } from "./services/calculateCumCredits.js";
 
 await connectDb();
 
-const studentId = "6907fe3333dabf6de3fcc323";
+const studentId = "690a99a9c97308d7a23ba419";
 
 const student = await Student.findById(studentId)
-  .select("majors plannedMajors minors plannedMinors unknownClasses transferCourses")
+  .select(
+    "collegeAcronym cumGpa cumCredits majors plannedMajors minors plannedMinors unknownClasses transferCourses"
+  )
   .lean();
 const { majors, plannedMajors, minors, plannedMinors, unknownClasses, transferCourses } = student;
 
@@ -100,16 +105,359 @@ classes.push(
     }))
 );
 
-evaluateRequirementsStatus(majorDegreeRequirements[0].requirements, classes);
-logger.debug(majorDegreeRequirements[0]);
+// Query for Courses affiliated with student's classes
+const courseFilters = classes.map((cls) => ({
+  subject: cls.course.subject,
+  courseNum: cls.course.courseNum,
+}));
+const courses = await Course.find({ $or: courseFilters })
+  .select("-_id title subject courseNum version sbcsSatisfied")
+  .lean();
 
+/**
+ * A map of subject-course number pairs to different versions of the course.
+ * `${subject} ${courseNum}` => [Course]
+ */
+const courseToCourseVersionsMap = {};
+for (const course of courses) {
+  const key = `${course.subject} ${course.courseNum}`;
+  if (!(key in courseToCourseVersionsMap)) {
+    courseToCourseVersionsMap[key] = [];
+  }
+  courseToCourseVersionsMap[key].push(course);
+}
+
+// Associate each class with the appropriate course
+for (const cls of classes) {
+  const key = `${cls.course.subject} ${cls.course.courseNum}`;
+  const courses = courseToCourseVersionsMap[key];
+
+  // Ensure there are courses in SAM associated with the class
+  if (courses === undefined) {
+    cls.course = {
+      ...cls.course,
+      title: null,
+      version: null,
+      sbcsSatisfied: [],
+    };
+    continue;
+  }
+
+  if (cls.type === "sbuClass") {
+    const classTermValue = getTermValue(cls.term);
+
+    // Get the course from the nearest term associated with the class
+    const nearestCourse = courses.reduce((nearestCourse, course) => {
+      const diff = Math.abs(getTermValue(course.version) - classTermValue);
+      const nearestDiff = Math.abs(getTermValue(nearestCourse.version) - classTermValue);
+
+      if (diff < nearestDiff) return course;
+      if (diff > nearestDiff) return nearestCourse;
+
+      // Prefer course from past term if there is a tie-breaker in closeness to the current term
+      if (getTermValue(course.version) < classTermValue) {
+        return course;
+      } else {
+        return nearestCourse;
+      }
+    });
+
+    cls.course = nearestCourse;
+  } else if (cls.type === "transferCourse") {
+    // Get the version of the course from the latest term
+    const latestCourse = courses.reduce((latestCourse, course) => {
+      if (getTermValue(latestCourse.version) > getTermValue(course.version)) {
+        return latestCourse;
+      } else {
+        return course;
+      }
+    });
+
+    cls.course = latestCourse;
+  }
+}
+
+// logger.debug(courseToCourseVersionsMap);
 // logger.debug(classes);
+
+const generalRequirements = evaluateUniversityGraduationRequirements(
+  classes,
+  student.collegeAcronym,
+  student.cumGpa,
+  student.cumCredits
+);
+// logger.debug(generalRequirements);
+
+evaluateProgramRequirementsStatus(majorDegreeRequirements[0].requirements, classes);
+// logger.debug(majorDegreeRequirements[0]);
+
 // logger.debug(majorDegreeRequirements);
 // logger.debug(minorDegreeRequirements);
 
 process.exit(0);
 
-function evaluateRequirementsStatus(requirements, classes) {
+/**
+ * Evaluates university-level graduation requirements based on the student's provided information.
+ *
+ * @param {[*]} classes
+ * @param {String} collegeAcronym
+ * @param {Number} cumGpa
+ * @param {Number} cumCredits
+ */
+function evaluateUniversityGraduationRequirements(classes, collegeAcronym, cumGpa, cumCredits) {
+  const {
+    minimum_gpa: minGpa,
+    minimum_credits: minCredits,
+    minimum_upper_division_credits: minUpperDivisionCredits,
+    SBCs,
+    LANG_exemptions: langExemptions,
+  } = universityGraduationRequirements.graduation_requirements;
+
+  // Evaluate overall minimum GPA requirement
+  const gpaRequirement = {
+    status: cumGpa >= minGpa ? "satisfied" : "unsatisfied",
+    minGpa,
+    cumGpa,
+  };
+
+  // Evaluate overall minimum credit requirement
+  const creditRequirement = {
+    status: cumCredits >= minCredits ? "satisfied" : "unsatisfied",
+    minCredits,
+    cumCredits,
+  };
+
+  // Evaluate minimum upper-division credit requirement
+  const upperDivisionClasses = classes.filter((cls) => cls.course.courseNum >= 300);
+  const upperDivisionCredits = calculateCumCredits(upperDivisionClasses, []);
+  const upperDivisionCreditRequirement = {
+    status: upperDivisionCredits >= minUpperDivisionCredits ? "satisfied" : "unsatisfied",
+    minUpperDivisionCredits,
+    upperDivisionCredits,
+  };
+
+  const regularSbcRequirements = []; // Regular SBCs that do not end with "+"
+  const sbcPlusRequirements = [];
+
+  // Evaluate the status of every SBC requirement (including SBC+)
+  for (const sbc of SBCs) {
+    // Students in CEAS do not need to fulfill the LANG requirement
+    if (sbc === "LANG" && langExemptions.includes(collegeAcronym)) {
+      continue;
+    }
+
+    const requirements = sbc[sbc.length - 1] === "+" ? sbcPlusRequirements : regularSbcRequirements;
+
+    // Find in-progress or passed classes associated with the specified SPC
+    const associatedClasses = classes.filter((cls) => {
+      // Ensure the class is associated with the specified SBC
+      const sbcSatisfied = cls.course.sbcsSatisfied.some(
+        (sbcSatisfied) => sbcSatisfied.sbc === sbc
+      );
+      if (!sbcSatisfied) {
+        return false;
+      }
+
+      if (cls.grade === null) {
+        return true;
+      }
+
+      /**
+       * If the SBC is LANG, WRT, or QPS, the class must be passed with at least a C. Otherwise,
+       * the class must be passed with either S or with a letter grade of at least a D.
+       */
+      if (["LANG", "WRT", "QPS"].includes(sbc)) {
+        if ((gradeToPointValueMap[cls.grade] ?? 0) >= gradeToPointValueMap["C"]) {
+          return true;
+        }
+      } else {
+        if (
+          cls.grade === "S" ||
+          (gradeToPointValueMap[cls.grade] ?? 0) >= gradeToPointValueMap["D"]
+        ) {
+          return true;
+        }
+      }
+
+      return false;
+    });
+
+    // Classes that fully fulfill the specified SBC
+    const completedFullFulfillmentClasses = [];
+    const inProgressFullFulfillmentClasses = [];
+
+    // Classes that partially fulfill the specified SBC
+    const completedPartialFulfillmentClasses = [];
+    const inProgressPartialFulfillmentClasses = [];
+
+    // Populate the four declared arrays
+    for (const cls of associatedClasses) {
+      const sbcSatisfied = cls.course.sbcsSatisfied.find(
+        (sbcSatisfied) => sbcSatisfied.sbc === sbc
+      );
+
+      if (cls.grade === null) {
+        if (sbcSatisfied.partialFulfillment === true) {
+          inProgressPartialFulfillmentClasses.push(cls);
+        } else {
+          inProgressFullFulfillmentClasses.push(cls);
+        }
+      } else {
+        if (sbcSatisfied.partialFulfillment === true) {
+          completedPartialFulfillmentClasses.push(cls);
+        } else {
+          completedFullFulfillmentClasses.push(cls);
+        }
+      }
+    }
+
+    const type = sbc[sbc.length - 1] === "+" ? "sbcPlus" : "sbc";
+
+    /**
+     * An SBC requirement is "satisfied" if there are any passed classes that completely fulfill it.
+     *
+     * An SBC requirement is "pending" if the completion of the in-progress classes pertaining to
+     * the SBC causes the requirement to become "satisfied".
+     *
+     * An SBC requirement is "unsatisfied" if it is neither "satisfied" nor "pending".
+     */
+    if (completedFullFulfillmentClasses.length >= 1) {
+      requirements.push({
+        type,
+        sbc,
+        status: "satisfied",
+        satisfiedClasses: completedFullFulfillmentClasses.slice(0, 1),
+        inProgressClasses: [],
+      });
+    } else if (completedPartialFulfillmentClasses.length >= 2) {
+      requirements.push({
+        type,
+        sbc,
+        status: "satisfied",
+        satisfiedClasses: completedPartialFulfillmentClasses.slice(0, 2),
+        inProgressClasses: [],
+      });
+    } else if (inProgressFullFulfillmentClasses.length >= 1) {
+      requirements.push({
+        type,
+        sbc,
+        status: "pending",
+        satisfiedClasses: [],
+        inProgressClasses: inProgressFullFulfillmentClasses.slice(0, 1),
+      });
+    } else if (
+      completedPartialFulfillmentClasses.length + inProgressPartialFulfillmentClasses.length >=
+      2
+    ) {
+      requirements.push({
+        type,
+        sbc,
+        status: "pending",
+        satisfiedClasses: completedPartialFulfillmentClasses,
+        inProgressClasses: inProgressPartialFulfillmentClasses.slice(
+          0,
+          2 - completedPartialFulfillmentClasses.length
+        ),
+      });
+    } else {
+      requirements.push({
+        type,
+        sbc,
+        status: "unsatisfied",
+        satisfiedClasses: completedPartialFulfillmentClasses,
+        inProgressClasses: inProgressPartialFulfillmentClasses,
+      });
+    }
+  }
+
+  const satisfiedSbcPlusRequirements = sbcPlusRequirements.filter(
+    (requirement) => requirement.status === "satisfied"
+  );
+  const inProgressSbcPlusRequirements = sbcPlusRequirements.filter(
+    (requirement) => requirement.status === "pending"
+  );
+
+  let sbcPlusSetRequirement;
+
+  /**
+   * The sbcPlusSet requirement is "satisfied" if there are at least three sbcPlus requirements
+   * satisfied.
+   *
+   * The sbcPlusSet requirement is "pending" if the completion of the in-progress sbcPlus
+   * requirements causes the sbcPlusSet to become "satisfied".
+   *
+   * The sbcPlusSet requirement is "unsatisfied" if it is neither "satisfied" nor "pending".
+   */
+  if (satisfiedSbcPlusRequirements.length >= 3) {
+    sbcPlusSetRequirement = {
+      type: "sbcPlusSet",
+      status: "satisfied",
+      sbcPlusRequirements,
+      satisfiedRequirements: satisfiedSbcPlusRequirements.slice(0, 3),
+      inProgressRequirements: [],
+    };
+  } else if (satisfiedSbcPlusRequirements.length + inProgressSbcPlusRequirements >= 3) {
+    sbcPlusSetRequirement = {
+      type: "sbcPlusSet",
+      status: "pending",
+      sbcPlusRequirements,
+      satisfiedRequirements: satisfiedSbcPlusRequirements,
+      inProgressRequirements: inProgressSbcPlusRequirements.slice(
+        0,
+        3 - satisfiedSbcPlusRequirements.length
+      ),
+    };
+  } else {
+    sbcPlusSetRequirement = {
+      type: "sbcPlusSet",
+      status: "unsatisfied",
+      sbcPlusRequirements,
+      satisfiedRequirements: satisfiedSbcPlusRequirements,
+      inProgressRequirements: inProgressSbcPlusRequirements,
+    };
+  }
+
+  // All top-level requirements are "sbc" requirements and one "sbcPlusSet" requirement
+  const allSbcRequirements = [...regularSbcRequirements, sbcPlusSetRequirement];
+
+  const satisfiedSbcRequirements = allSbcRequirements.filter(
+    (requirement) => requirement.status === "satisfied"
+  );
+  const inProgressSbcRequirements = allSbcRequirements.filter(
+    (requirement) => requirement.status === "pending"
+  );
+
+  // Evaluate status based on all top-level SBC requirements
+  let overallSbcRequirementsStatus;
+  if (satisfiedSbcRequirements.length === allSbcRequirements.length) {
+    overallSbcRequirementsStatus = "satisfied";
+  } else if (
+    satisfiedSbcRequirements.length + inProgressSbcRequirements.length ===
+    allSbcRequirements.length
+  ) {
+    overallSbcRequirementsStatus = "pending";
+  } else {
+    overallSbcRequirementsStatus = "unsatisfied";
+  }
+
+  return {
+    gpaRequirement,
+    creditRequirement,
+    upperDivisionCreditRequirement,
+    sbcRequirements: {
+      status: overallSbcRequirementsStatus,
+      requirements: allSbcRequirements,
+    },
+  };
+}
+
+/**
+ * Evaluates the status of a program's requirements based on the student's classes provided.
+ *
+ * @param {[*]} requirements
+ * @param {[*]} classes
+ */
+function evaluateProgramRequirementsStatus(requirements, classes) {
   let classPool = [...classes];
 
   for (const requirement of requirements) {
@@ -646,11 +994,7 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
 
       if (key in uniqueClassMap) {
         const existingClass = uniqueClassMap[key];
-        if (
-          cls.term.year > existingClass.term.year ||
-          (cls.term.year === existingClass.term.year &&
-            semesterToOrderMap[cls.term.semester] > semesterToOrderMap[existingClass.term.semester])
-        ) {
+        if (getTermValue(cls.term) > getTermValue(existingClass.term)) {
           uniqueClassMap[key] = cls;
         }
       } else {

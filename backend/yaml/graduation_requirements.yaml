@@ -2,7 +2,9 @@
 # CSE416, Software Engineering, Scott D. Stoller.
 
 graduation_requirements:
+  minimum_gpa: 2.00
   minimum_credits: 120
+  minimum_upper_division_credits: 39
   # list of SBC categories
   SBCs: [ARTS,GLO,HUM,LANG,QPS,SBS,SNW,TECH,USA,WRT,EXP+,HFA+,SBS+,STEM+,CER,DIV,ESI,SPK,WRTD]
   # list of colleges exempt from the LANG requirement.  a student is exempt if all of their majors 
