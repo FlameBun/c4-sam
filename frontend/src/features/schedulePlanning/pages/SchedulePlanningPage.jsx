@@ -7,11 +7,11 @@ import AcademicYearList from "../components/academicYearList";
 import { getStudentInfo } from "../api/getStudentInfo";
 import { savePlan } from "../api/savePlan";
 import { 
-    isEarlier, 
-    nextTerm, 
-    isSameTerm, 
-    isEarlierOrSame, 
-    isLater 
+  isEarlier, 
+  nextTerm, 
+  isSameTerm, 
+  isEarlierOrSame, 
+  isLater 
 } from "../utils/terms";
 
 /**
@@ -184,7 +184,7 @@ export default function SchedulePlanningPage() {
       return result;
     },
     onSuccess: (res) => {
-      if (res?.ok) {
+      if (res.status === 200) {
         setSaveStatus({
           type: "success",
           text: `Success (${res.status}) — ${res.message || "Saved."}`,

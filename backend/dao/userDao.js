@@ -55,7 +55,7 @@ export default class UserDao {
       { _id, role: "student" },
       { $set: { plannedSchedule: plan } }
     );
-    if (updateResult.modifiedCount === 0) {
+    if (updateResult.modifiedCount === 0 && !await User.exists({ _id, role: "student" })) {
       logger.warn(`No schedule plan updated for student with ID: ${_id}`);
       return {
         success: false,
