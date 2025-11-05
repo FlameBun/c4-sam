@@ -8,8 +8,6 @@ export default function MyClassesPage() {
     queryFn: () => getInstructorClasses(),
   });
 
-  console.log(data);
-
   const classes = data?.classesQuery || [];
 
   return (
