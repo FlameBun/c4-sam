@@ -1,6 +1,6 @@
 import { useMemo, useCallback } from "react";
 
-const SEMESTER_ORDER = ["Spring", "Summer", "Fall"];
+const SEMESTER_ORDER = ["Spring", "SummerI", "SummerII", "Fall"];
 const orderIndex = (s) => SEMESTER_ORDER.indexOf(s);
 
 const serialize = (t) => `${t.semester}-${t.year}`;
@@ -20,9 +20,11 @@ function generateFutureSemesters(currentTerm, numSemesters = 18) {
   const out = [];
   let { semester, year } = currentTerm;
   let i = orderIndex(semester);
+  if (i === -1 && semester === "Summer") 
+    i = orderIndex("SummerI");
   for (let k = 0; k < numSemesters; k++) {
     out.push({ semester: SEMESTER_ORDER[i], year });
-    i = (i + 1) % 3;
+    i = (i + 1) % SEMESTER_ORDER.length;
     if (i === 0) year += 1;
   }
   return out;

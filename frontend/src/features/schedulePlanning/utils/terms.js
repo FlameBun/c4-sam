@@ -1,4 +1,4 @@
-export const SEMESTERS = ["Spring", "Summer", "Fall"];
+export const SEMESTERS = ["Spring", "SummerI", "SummerII", "Fall"];
 export const sIdx = (s) => SEMESTERS.indexOf(s);
 
 export const isSameTerm = (a, b) => a.year === b.year && a.semester === b.semester;
