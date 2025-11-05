@@ -45,7 +45,7 @@ export async function getStudentAcademicHistory(req, res) {
       courseNum: sbuClass.course.courseNum,
     }));
     const courses = await Course.find({ $or: subjectCourseNumPairs })
-      .select("_id title subject courseNum")
+      .select("_id title subject courseNum version")
       .lean();
 
     // Populate each class with its appropriate course title, or null if the appropriate course
@@ -67,14 +67,14 @@ export async function getStudentAcademicHistory(req, res) {
 
       // Get the course from the nearest term
       const nearestCourse = matchingCourses.reduce((nearestCourse, course) => {
-        const diff = Math.abs(getTermValue(course.term) - classTermValue);
-        const nearestDiff = Math.abs(getTermValue(nearestCourse.term) - classTermValue);
+        const diff = Math.abs(getTermValue(course.version) - classTermValue);
+        const nearestDiff = Math.abs(getTermValue(nearestCourse.version) - classTermValue);
 
         if (diff < nearestDiff) return course;
         if (diff > nearestDiff) return nearestCourse;
 
         // Prefer course from past term if there is a tie-breaker in closeness to the current term
-        if (getTermValue(course.term) < classTermValue) {
+        if (getTermValue(course.version) < classTermValue) {
           return course;
         } else {
           return nearestCourse;
