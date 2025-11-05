@@ -41,7 +41,12 @@ export default function AppRoutes() {
               <EnrollmentPage />
             </Layout>
           }
-        />
+        >
+          <Route index element={<EnrollmentSection />} />
+          <Route path="edit-class" element={<EditClassSection />} />
+          <Route path="withdraw-class" element={<WithdrawClassSection />} />
+        </Route>
+
         <Route
           path="/enrollment/:tab"
           element={
