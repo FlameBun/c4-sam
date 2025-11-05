@@ -76,63 +76,56 @@ export default class UserDao {
   }
 
   static async saveSchedulePlan(_id, plan) {
-    try {
-      // remove units
-      if (plan?.plannedTerms?.length) {
-        for (const term of plan.plannedTerms) {
-          if (term?.plannedCourses?.length) {
-            for (const pc of term.plannedCourses) {
-              delete pc.units;
-            }
+    // remove units
+    if (plan?.plannedTerms?.length) {
+      for (const term of plan.plannedTerms) {
+        if (term?.plannedCourses?.length) {
+          for (const pc of term.plannedCourses) {
+            delete pc.units;
           }
         }
       }
+    }
 
-      const session = await mongoose.startSession();
-      try {
-        await session.withTransaction(async () => {
-          const updateResult = await User.updateOne(
-            { _id, role: "student" },
-            { $set: { plannedSchedule: plan } },
-            { session }
-          );
+    const session = await mongoose.startSession();
+    try {
+      let result;
+      await session.withTransaction(async () => {
+        const updateResult = await User.updateOne(
+          { _id, role: "student" },
+          { $set: { plannedSchedule: plan } },
+          { session }
+        );
 
-          if (
-            updateResult.modifiedCount === 0 &&
-            !(await User.exists({ _id, role: "student" }))
-          ) {
-            logger.warn(`No schedule plan updated for student with ID: ${_id}`);
-            return {
-              success: false,
-              code: 404,
-              message: "Student not found or no changes made.",
-            };
-          }
-
-          logger.info(`Schedule plan saved for student with ID: ${_id}`);
-          return {
+        if (
+          updateResult.modifiedCount === 0 &&
+          !(await User.exists({ _id, role: "student" }))
+        ) {
+          logger.warn(`No schedule plan updated for student with ID: ${_id}`);
+          result = {
+            success: false,
+            code: 404,
+            message: "Student not found or no changes made.",
+          };
+        } else {
+          result = {
             success: true,
             code: 200,
             message: ShareMessages.SUCCESS,
           };
-        });
-      } catch (error) {
-        logger.error("Error saving schedule plan:", error);
-        return {
-          success: false,
-          code: 500,
-          message: ShareMessages.DATABASE_ERROR,
-        };
-      } finally {
-        session.endSession();
-      }
-    } catch (outerError) {
-      logger.error("Unexpected error in saveSchedulePlan:", outerError);
+        }
+      });
+      logger.info(`Schedule plan saved for student with ID: ${_id}`);
+      return result;
+    } catch (error) {
+      logger.error("Error saving schedule plan:", error);
       return {
         success: false,
         code: 500,
         message: ShareMessages.DATABASE_ERROR,
       };
+    } finally {
+      session.endSession();
     }
   }
 }
