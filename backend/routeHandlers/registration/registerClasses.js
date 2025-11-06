@@ -3,10 +3,17 @@ import ClassModel from "../../models/classModel.js";
 
 export async function registerClasses(req, res) {
   try {
-    const studentId = req.authUser._id; // ObjectId of User/Student document
+    // TEMPORARY: For testing without auth, accept student ID from header
+    const studentId = req.headers['x-test-student-id'] || req.authUser?._id;
+    if (!studentId) {
+      return res.status(401).json({
+        message: "Unauthorized. Student ID not found.",
+        data: null
+      });
+    }
 
     // Fetch the student with their shopping cart populated
-    const student = await Student.findById(studentId).populate("shoppingCart");
+    const student = await Student.findById(studentId).populate("shoppingCart.classId");
 
     // Validate shopping cart
     if (!student) {
@@ -31,10 +38,10 @@ export async function registerClasses(req, res) {
     const classesToKeepInCart = [];
 
     // Attempt to register for each class in shopping cart
-    for (const classItem of student.shoppingCart) {
+    for (const cartItem of student.shoppingCart) {
       try {
         // Check if class exists (should exist since we populated)
-        if (!classItem || !classItem._id) {
+        if (!cartItem || !cartItem.classId || !cartItem.classId._id) {
           registrationResults.push({
             classId: null,
             success: false,
@@ -43,7 +50,8 @@ export async function registerClasses(req, res) {
           continue;
         }
 
-        const classId = classItem._id;
+        const classId = cartItem.classId._id;
+        const classItem = cartItem.classId;
         
         // Fetch the latest class data
         const currentClass = await ClassModel.findById(classId);
@@ -79,15 +87,75 @@ export async function registerClasses(req, res) {
 
         // Check if class is full
         if (currentClass.enrolledStudents.length >= currentClass.enrolledCapacity) {
-          registrationResults.push({
-            classId: classId.toString(),
-            courseInfo: currentClass.course,
-            section: currentClass.section,
-            success: false,
-            message: "Class is full. Consider joining the waitlist."
-          });
-          classesToKeepInCart.push(classId);
-          continue;
+          // Calculate waitlist capacity as 20% of room capacity (enrolledCapacity)
+          const calculatedWaitlistCapacity = Math.floor(currentClass.enrolledCapacity * 0.20);
+          const effectiveWaitlistCapacity = Math.max(currentClass.waitlistCapacity, calculatedWaitlistCapacity);
+          
+          // Check if student wants to be on waitlist and if there's room
+          const isWaitingEnabled = cartItem.isWaiting === true;
+          const hasWaitlistRoom = currentClass.waitlist.length < effectiveWaitlistCapacity;
+          
+          // Check if student is already on waitlist
+          const alreadyOnWaitlist = currentClass.waitlist.some(
+            (waitlisted) => waitlisted.student.toString() === studentId.toString()
+          );
+          
+          if (isWaitingEnabled && hasWaitlistRoom && !alreadyOnWaitlist) {
+            // Add student to waitlist
+            const majorsList = student.majors.map(m => m.majorName).join(", ") || "Undeclared";
+            
+            currentClass.waitlist.push({
+              student: studentId,
+              sbuId: student.sbuId,
+              name: student.name,
+              majors: majorsList
+            });
+            
+            await currentClass.save();
+            
+            registrationResults.push({
+              classId: classId.toString(),
+              courseInfo: currentClass.course,
+              section: currentClass.section,
+              success: true,
+              onWaitlist: true,
+              waitlistPosition: currentClass.waitlist.length,
+              message: "Class is full. Successfully added to waitlist."
+            });
+            
+            classesToRemoveFromCart.push(classId);
+            continue;
+          } else if (alreadyOnWaitlist) {
+            registrationResults.push({
+              classId: classId.toString(),
+              courseInfo: currentClass.course,
+              section: currentClass.section,
+              success: false,
+              message: "Already on waitlist for this class."
+            });
+            classesToRemoveFromCart.push(classId);
+            continue;
+          } else if (!hasWaitlistRoom) {
+            registrationResults.push({
+              classId: classId.toString(),
+              courseInfo: currentClass.course,
+              section: currentClass.section,
+              success: false,
+              message: "Class is full and waitlist is also full."
+            });
+            classesToKeepInCart.push(classId);
+            continue;
+          } else {
+            registrationResults.push({
+              classId: classId.toString(),
+              courseInfo: currentClass.course,
+              section: currentClass.section,
+              success: false,
+              message: "Class is full. Enable 'isWaiting' when adding to cart to join the waitlist."
+            });
+            classesToKeepInCart.push(classId);
+            continue;
+          }
         }
 
         // Check for time conflicts with already enrolled classes
@@ -142,22 +210,22 @@ export async function registerClasses(req, res) {
         classesToRemoveFromCart.push(classId);
 
       } catch (classError) {
-        console.error(`Error registering for class ${classItem._id}:`, classError);
+        console.error(`Error registering for class ${cartItem.classId?._id}:`, classError);
         registrationResults.push({
-          classId: classItem._id?.toString() || "unknown",
-          courseInfo: classItem.course || {},
-          section: classItem.section,
+          classId: cartItem.classId?._id?.toString() || "unknown",
+          courseInfo: cartItem.classId?.course || {},
+          section: cartItem.classId?.section,
           success: false,
           message: "Error processing registration for this class."
         });
-        classesToKeepInCart.push(classItem._id);
+        classesToKeepInCart.push(cartItem.classId?._id);
       }
     }
 
     // Update shopping cart - remove successfully registered classes
     student.shoppingCart = student.shoppingCart.filter(
-      (classId) => !classesToRemoveFromCart.some(
-        (removeId) => removeId.toString() === classId.toString()
+      (cartItem) => !classesToRemoveFromCart.some(
+        (removeId) => removeId.toString() === cartItem.classId.toString()
       )
     );
 
@@ -243,4 +311,3 @@ function parseTime(timeString) {
   
   return hours * 60 + minutes;
 }
-
