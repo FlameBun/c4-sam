@@ -13,6 +13,12 @@ export default async function saveSchedulePlan(req, res) {
   const { plan } = req.body;
 
   const sanitizedPlan = sanitizePlan(plan);
+
+  if (!validWorkload(sanitizedPlan)) {
+    logger.error("Invalid workload in schedule plan");
+    return Result.failure(res, 400, ShareMessages.INVALID_REQUEST);
+  }
+
   const result = await UserDao.saveSchedulePlan(authUser._id, sanitizedPlan);
   if (!result.success) 
     return Result.failure(res, result.code, result.message);
@@ -54,6 +60,28 @@ function sanitizePlan(plan) {
   }
 
   return cleaned;
+}
+
+function validWorkload(plan) {
+  if (!plan || !Array.isArray(plan.plannedTerms)) return false;
+
+  for (let ti = 0; ti < plan.plannedTerms.length; ti++) {
+    const term = plan.plannedTerms[ti];
+    const courses = term?.plannedCourses;
+    if (!Array.isArray(courses)) continue;
+
+    for (let ci = 0; ci < courses.length; ci++) {
+      const c = courses[ci];
+      const workload = Number(c?.workload);
+      const units = Number(c?.units);
+
+      // Only validate when both are finite numbers
+      if (Number.isFinite(workload) && Number.isFinite(units) && workload > units) 
+        return false;
+    }
+  }
+
+  return true;
 }
 
 const SEMESTERS = ["Spring", "SummerI", "SummerII", "Fall"];
