@@ -37,32 +37,6 @@ const enrolledStudentSchema = new Schema(
   { _id: false }
 );
 
-const waitlistedStudentSchema = new Schema(
-  {
-    student: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    sbuId: {
-      type: Number,
-      required: true,
-    },
-    name: {
-      type: userNameSchema,
-      required: true,
-    },
-    /**
-     * majors is a String because it's just for display purposes when viewing class rosters.
-     */
-    majors: {
-      type: String,
-      required: true,
-    },
-  },
-  { _id: false }
-);
-
 const locationSchema = new Schema(
   {
     room: {
@@ -157,8 +131,8 @@ const classSchema = new Schema({
     default: 0,
   },
   waitlist: {
-    type: [waitlistedStudentSchema],
-    required: true,
+    type: [Schema.Types.ObjectId],
+    ref: "User",
     default: [],
   },
   waitlistCapacity: {
