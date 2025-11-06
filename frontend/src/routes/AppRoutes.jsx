@@ -16,6 +16,7 @@ import WithdrawClassSection from "../features/enrollment/components/WithdrawClas
 import AcademicHistoryPage from "../features/academicHistory/pages/academicHistoryPage";
 import SchedulePlanningPage from "../features/schedulePlanning/pages/SchedulePlanningPage";
 import ClassRosterPage from "../features/classRoster/pages/ClassRosterPage";
+import ProgramChangeRequestsPage from "../features/requests/pages/ProgramChangeRequestsPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -133,6 +134,14 @@ export default function AppRoutes() {
 
       {/* Academic advisor-specific routes */}
       <Route element={<ProtectedRoute allowedRoles={["academic_advisor"]} />}>
+        <Route
+          path="/requests/program-change-requests"
+          element={
+            <Layout>
+              <ProgramChangeRequestsPage />
+            </Layout>
+          }
+        />
         {/* <Route
           path="/search/students"
           element={
@@ -143,7 +152,6 @@ export default function AppRoutes() {
         /> */}
         {/*
         <Route path="/students" element={<StudentSearchPage />} />
-        <Route path="/requests/programs" element={<ProgramRequestsPage />} />
         <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
         */}
       </Route>
