@@ -22,12 +22,16 @@ class TempRes {
 
 /**
  * Get the current academic term.
- * @returns {Object} - The current academic term
+ * @returns {Promise<Object>} - The current academic term
  */
 export async function getCurrentTerm() {
   // 1. Get the current date
   const currentDateResult = await getCurrentDate(null, new TempRes());
-  if (!currentDateResult.success) return generateAssumedTerm(month, year);
+  if (!currentDateResult.success) { 
+    const month = (new Date()).getMonth() + 1;
+    const year = (new Date()).getFullYear();
+    return generateAssumedTerm(month, year);
+  }
 
   const adjustedDate = currentDateResult.data;
   const day = adjustedDate.getDate();

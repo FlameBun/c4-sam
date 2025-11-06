@@ -14,6 +14,7 @@ import EnrollmentSection from "../features/enrollment/components/EnrollmentSecti
 import EditClassSection from "../features/enrollment/components/EditClassSection";
 import WithdrawClassSection from "../features/enrollment/components/WithdrawClassSection";
 import AcademicHistoryPage from "../features/academicHistory/pages/academicHistoryPage";
+import SchedulePlanningPage from "../features/schedulePlanning/pages/SchedulePlanningPage";
 import ClassRosterPage from "../features/classRoster/pages/ClassRosterPage";
 
 export default function AppRoutes() {
@@ -63,6 +64,14 @@ export default function AppRoutes() {
         <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
         <Route path="/declare-program" element={<DeclareProgramPage />} />
         */}
+        <Route
+          path="/schedule-planning"
+          element={
+            <Layout>
+              <SchedulePlanningPage />
+            </Layout>
+          }
+        />
         <Route
           path="/academic-history"
           element={
