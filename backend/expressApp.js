@@ -13,6 +13,7 @@ import ShareMessages from "./models/shareMessages.js";
 import courseCatalogRouter from "./routers/courseRouter.js";
 import dashboardRouter from "./routers/dashboardRouter.js";
 import academicHistoryRouter from "./routers/academicHistoryRouter.js";
+import studentClassScheduleRouter from "./routers/studentClassRouter.js";
 import { authenticate } from "./middleware/authenticate.js";
 import currentDateRouter from "./routers/currentDateRouter.js";
 import registrationRouter from "./routers/registrationRouter.js";
@@ -58,6 +59,7 @@ app.use("/api/registration", registrationRouter);
 app.use("/api/instructor", instructorRouter);
 app.use("/api/schedule", schedulePlanningRouter);
 app.use("/api/program-change-request", programChangeRequestRouter);
+app.use("/api/studentClass", studentClassScheduleRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes

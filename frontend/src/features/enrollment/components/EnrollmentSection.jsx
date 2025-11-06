@@ -6,8 +6,18 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { FaRegCircleCheck } from "react-icons/fa6";
 import WaitlistIcon from "../assets/WaitlistIcon";
 
+import { useQuery } from "@tanstack/react-query";
+import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
+
 export default function EnrollmentSection() {
   const navigate = useNavigate();
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["student-classes"],
+    queryFn: () => getStudentClassSchedule(),
+  });
+
+  console.log(data);
 
   return (
     <>
@@ -54,132 +64,140 @@ export default function EnrollmentSection() {
           </div>
 
           {/* sample data */}
-          <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">ENROLLED</div>
-          <div>
-            <div className="mt-3 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 border-b pr-2 pl-4 text-[12px]">
-              <div className="text-center"></div>
-              <div className="text-center">CLASS</div>
-              <div className="text-center">TITLE</div>
-              <div className="text-center">TIME</div>
-              <div className="text-center">LOCATION</div>
-              <div className="text-center">INSTRUCTOR</div>
-              <div className="text-center">UNITS</div>
-            </div>
+          {isFetching ? (
+            <div>Loading...</div>
+          ) : (
+            <>
+              {data.enrolledClassQuery.length > 0 && (
+                <>
+                  <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
+                    ENROLLED
+                  </div>
 
-            <div className="mt-2 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 rounded-[10px] border py-3 pr-2 pl-4 text-[13px]">
-              <div className="flex items-center justify-center">
-                <FaRegCircleCheck className="h-[14px] w-[14px] text-[#2A8024]" />
-              </div>
-              <div className="flex items-center justify-center text-center leading-4">
-                <div>
-                  <p>CSE 416-02</p>
-                  <p>(89908)</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center text-center">
-                Software Engineering (Lecture)
-              </div>
-              <div className="flex items-center justify-center text-center leading-4">
-                <div>
-                  <p>MoWe</p>
-                  <p>3:30PM - 4:50PM</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center">FREY HALL 317</div>
-              <div className="flex items-center justify-center">Scott Stoller</div>
-              <div className="flex items-center justify-center">3</div>
-            </div>
+                  <div>
+                    <div className="mt-3 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 border-b pr-2 pl-4 text-[12px]">
+                      <div className="text-center"></div>
+                      <div className="text-center">CLASS</div>
+                      <div className="text-center">TITLE</div>
+                      <div className="text-center">TIME</div>
+                      <div className="text-center">LOCATION</div>
+                      <div className="text-center">INSTRUCTOR</div>
+                      <div className="text-center">UNITS</div>
+                    </div>
 
-            <div className="mt-2 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 rounded-[10px] border py-3 pr-2 pl-4 text-[13px]">
-              <div className="flex items-center justify-center">
-                <FaRegCircleCheck className="h-[14px] w-[14px] text-[#2A8024]" />
-              </div>
-              <div className="flex items-center justify-center text-center leading-4">
-                <div>
-                  <p>BIO 201-02</p>
-                  <p>(89908)</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center text-center">
-                Fundamentals of Biology: Organisms to Ecosystems (Lecture)
-              </div>
-              <div className="flex items-center justify-center text-center leading-4">
-                <div>
-                  <p>MoWe</p>
-                  <p>3:30PM - 4:50PM</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center">FREY HALL 317</div>
-              <div className="flex items-center justify-center text-center leading-4">
-                Christieann Aprea
-              </div>
-              <div className="flex items-center justify-center">3</div>
-            </div>
+                    {data.enrolledClassQuery.map((enrolledClass) => (
+                      <>
+                        <div className="mt-2 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 rounded-[10px] border py-3 pr-2 pl-4 text-[13px]">
+                          <div className="flex items-center justify-center">
+                            <FaRegCircleCheck className="h-[14px] w-[14px] text-[#2A8024]" />
+                          </div>
+                          <div className="flex items-center justify-center text-center leading-4">
+                            <div>
+                              <p>
+                                {enrolledClass.course.subject} {enrolledClass.course.courseNum}-
+                                {enrolledClass.section}
+                              </p>
+                              <p>({enrolledClass.classNum})</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-center text-center">
+                            {enrolledClass.course.title} ({enrolledClass.component})
+                          </div>
+                          <div className="flex items-center justify-center text-center leading-4">
+                            <div>
+                              <p>{enrolledClass.days}</p>
+                              <p>
+                                {enrolledClass.startTime} - {enrolledClass.endTime}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-center">
+                            {enrolledClass.location.building} {enrolledClass.location.room}
+                          </div>
+                          <div className="flex items-center justify-center">
+                            {enrolledClass.instructors.map((instructor) => (
+                              <p>{instructor}</p>
+                            ))}
+                          </div>
+                          <div className="flex items-center justify-center">
+                            {enrolledClass.enrolledStudents[0].credits}
+                          </div>
+                        </div>
+                      </>
+                    ))}
+                  </div>
+                </>
+              )}
 
-            <div className="mt-2 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 rounded-[10px] border py-3 pr-2 pl-4 text-[13px]">
-              <div className="flex items-center justify-center">
-                <FaRegCircleCheck className="h-[14px] w-[14px] text-[#2A8024]" />
-              </div>
-              <div className="flex items-center justify-center text-center leading-4">
-                <div>
-                  <p>CSE 416-02</p>
-                  <p>(89908)</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center text-center">
-                Software Engineering (Lecture)
-              </div>
-              <div className="flex items-center justify-center text-center leading-4">
-                <div>
-                  <p>MoWe</p>
-                  <p>3:30PM - 4:50PM</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center">FREY HALL 317</div>
-              <div className="flex items-center justify-center">Scott Stoller</div>
-              <div className="flex items-center justify-center">3</div>
-            </div>
-          </div>
+              {data.waitlistClassQuery.length > 0 && (
+                <>
+                  <div>
+                    <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
+                      WAITLISTED
+                    </div>
 
-          <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
-            WAITLISTED
-          </div>
-          <div>
-            <div className="mt-3 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 border-b pr-2 pl-4 text-[12px]">
-              <div className="text-center"></div>
-              <div className="text-center">CLASS</div>
-              <div className="text-center">TITLE</div>
-              <div className="text-center">TIME</div>
-              <div className="text-center">LOCATION</div>
-              <div className="text-center">INSTRUCTOR</div>
-              <div className="text-center">UNITS</div>
-            </div>
+                    <div>
+                      <div className="mt-3 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 border-b pr-2 pl-4 text-[12px]">
+                        <div className="text-center"></div>
+                        <div className="text-center">CLASS</div>
+                        <div className="text-center">TITLE</div>
+                        <div className="text-center">TIME</div>
+                        <div className="text-center">LOCATION</div>
+                        <div className="text-center">INSTRUCTOR</div>
+                        <div className="text-center">UNITS</div>
+                      </div>
+                    </div>
 
-            <div className="mt-2 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 rounded-[10px] border py-3 pr-2 pl-4 text-[13px]">
-              <div className="flex flex-col items-center justify-center">
-                <WaitlistIcon />
-                <p className="text-[11.5px] text-[#C0610D]">#5 of 40</p>
-              </div>
-              <div className="flex items-center justify-center text-center leading-4">
-                <div>
-                  <p>CSE 416-02</p>
-                  <p>(89908)</p>
+                    {data.waitlistClassQuery.map((waitlistClass) => (
+                      <div className="mt-2 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 rounded-[10px] border py-3 pr-2 pl-4 text-[13px]">
+                        <div className="flex flex-col items-center justify-center">
+                          <WaitlistIcon />
+                          <p className="text-[11.5px] text-[#C0610D]">
+                            #{waitlistClass.waitlistPosition} of {waitlistClass.waitlistCapacity}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-center text-center leading-4">
+                          <div>
+                            <p>
+                              {waitlistClass.course.subject} {waitlistClass.course.courseNum}-
+                              {waitlistClass.section}
+                            </p>
+                            <p>({waitlistClass.classNum})</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-center text-center">
+                          {waitlistClass.course.title} ({waitlistClass.component})
+                        </div>
+                        <div className="flex items-center justify-center text-center leading-4">
+                          <div>
+                            <p>{waitlistClass.days}</p>
+                            <p>
+                              {waitlistClass.startTime} - {waitlistClass.endTime}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-center">
+                          {waitlistClass.location.building} {waitlistClass.location.room}
+                        </div>
+                        <div className="flex items-center justify-center">
+                          {waitlistClass.instructors.map((instructor) => (
+                            <p>{instructor}</p>
+                          ))}
+                        </div>
+                        <div className="flex items-center justify-center"></div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {data.enrolledClassQuery.length === 0 && data.waitlistClassQuery.length === 0 && (
+                <div className="flex h-[55vh] items-center justify-center text-[13px] text-[#6b000d]">
+                  No Classes
                 </div>
-              </div>
-              <div className="flex items-center justify-center text-center">
-                Software Engineering (Lecture)
-              </div>
-              <div className="flex items-center justify-center text-center leading-4">
-                <div>
-                  <p>MoWe</p>
-                  <p>3:30PM - 4:50PM</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center">FREY HALL 317</div>
-              <div className="flex items-center justify-center">Scott Stoller</div>
-              <div className="flex items-center justify-center">3</div>
-            </div>
-          </div>
+              )}
+            </>
+          )}
         </div>
 
         <div className="w-[25%]">
