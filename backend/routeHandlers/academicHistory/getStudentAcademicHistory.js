@@ -163,16 +163,15 @@ export async function getStudentAcademicHistory(req, res) {
       termGroup.cumCredits = calculateCumCredits(allClasses, []);
     }
 
-    // Lastly, calculate total cumulative GPA/credits and factor in transfer GPA/credits
-    const cumGpa = calculateCumGpa(allClasses, transferCourses);
-    const cumCredits = calculateCumCredits(allClasses, transferCourses);
+    // Calculate total number of transfer credits
     const transferCourseData = {
       transferCourses,
-      transferGpa: calculateCumGpa([], transferCourses),
-      cumGpa,
       transferCredits: calculateCumCredits([], transferCourses),
-      cumCredits,
     };
+
+    // Lastly, calculate total cumulative GPA/credits
+    const cumGpa = calculateCumGpa(allClasses); // GPA does not factor in transfer courses
+    const cumCredits = calculateCumCredits(allClasses, transferCourses);
 
     // logger.debug("------- knownClasses -------");
     // logger.debug(knownClasses);

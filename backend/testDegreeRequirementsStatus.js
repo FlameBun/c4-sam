@@ -672,7 +672,7 @@ function evaluateCourseSetGpaFulfillmentStatus(requirement, classes) {
     );
   });
 
-  requirement.calculatedGpa = calculateCumGpa(requirement.satisfiedClasses, []);
+  requirement.calculatedGpa = calculateCumGpa(requirement.satisfiedClasses);
 
   /**
    * Unlike courseSet or courseSetCreditFulfillment, courseSetGpaFulfillment does not have a
