@@ -16,7 +16,7 @@ export default async function saveSchedulePlan(req, res) {
 
   if (!validWorkload(sanitizedPlan)) {
     logger.error("Invalid workload in schedule plan");
-    return Result.failure(res, 400, ShareMessages.INVALID_REQUEST);
+    return Result.failure(res, 400, "Workload cannot exceed units for any planned course.");
   }
 
   const result = await UserDao.saveSchedulePlan(authUser._id, sanitizedPlan);
