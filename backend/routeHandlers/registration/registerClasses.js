@@ -97,19 +97,12 @@ export async function registerClasses(req, res) {
           
           // Check if student is already on waitlist
           const alreadyOnWaitlist = currentClass.waitlist.some(
-            (waitlisted) => waitlisted.student.toString() === studentId.toString()
+            (waitlistedId) => waitlistedId.toString() === studentId.toString()
           );
           
           if (isWaitingEnabled && hasWaitlistRoom && !alreadyOnWaitlist) {
             // Add student to waitlist
-            const majorsList = student.majors.map(m => m.majorName).join(", ") || "Undeclared";
-            
-            currentClass.waitlist.push({
-              student: studentId,
-              sbuId: student.sbuId,
-              name: student.name,
-              majors: majorsList
-            });
+            currentClass.waitlist.push(studentId);
             
             await currentClass.save();
             
