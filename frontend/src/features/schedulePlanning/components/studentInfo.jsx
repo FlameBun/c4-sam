@@ -55,6 +55,10 @@ export default function StudentInfo({
 
   const selectedValue = graduationTerm ? serialize(graduationTerm) : "";
 
+  const listNames = (arr, key) => Array.isArray(arr) && arr.length
+    ? arr.map((x) => x?.[key]).filter(Boolean).join(", ")
+    : "—";
+
   return (
     <div className="flex w-full items-start justify-between gap-6">
       <div className="min-w-[200px]">
@@ -77,16 +81,16 @@ export default function StudentInfo({
 
       <div className="grid grid-cols-2 gap-x-8 gap-y-1">
         <h2 className="text-[14px]">
-          <b>Major</b>: {studentInfo?.major ?? "—"}
+          <b>Major</b>: {listNames(studentInfo?.majors, "majorName")}
         </h2>
         <h2 className="text-[14px]">
-          <b>Minor</b>: {studentInfo?.minor ?? "—"}
+          <b>Minor</b>: {listNames(studentInfo?.minors, "minorName")}
         </h2>
         <h2 className="text-[14px]">
-          <b>Planned Major</b>: {studentInfo?.plannedMajor ?? "—"}
+          <b>Planned Major</b>: {listNames(studentInfo?.plannedMajors, "majorName")}
         </h2>
         <h2 className="text-[14px]">
-          <b>Planned Minor</b>: {studentInfo?.plannedMinor ?? "—"}
+          <b>Planned Minor</b>: {listNames(studentInfo?.plannedMinors, "minorName")}
         </h2>
       </div>
 
