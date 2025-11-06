@@ -31,7 +31,7 @@ export default function PublicRoute() {
       case "instructor":
         return <Navigate to="/my-classes" replace />;
       case "academic_advisor":
-        return <Navigate to="/search/students" replace />;
+        return <Navigate to="/requests/program-change-requests" replace />;
       case "registrar":
         // TEMPORARY (Replace path with "/search/users" later)
         return <Navigate to="/search/users/students" replace />;

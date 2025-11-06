@@ -18,6 +18,7 @@ import currentDateRouter from "./routers/currentDateRouter.js";
 import registrationRouter from "./routers/registrationRouter.js";
 import instructorRouter from "./routers/instructorRouter.js";
 import schedulePlanningRouter from "./routers/schedulePlanningRouter.js";
+import programChangeRequestRouter from "./routers/programChangeRequest.js";
 
 export const app = express();
 
@@ -56,6 +57,7 @@ app.use("/api/current-date", currentDateRouter);
 app.use("/api/registration", registrationRouter);
 app.use("/api/instructor", instructorRouter);
 app.use("/api/schedule", schedulePlanningRouter);
+app.use("/api/program-change-request", programChangeRequestRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes
