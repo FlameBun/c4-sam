@@ -176,6 +176,14 @@ export default function DeclaredProgramsSection({
                     return (
                       <CourseSet key={requirement._id} requirement={requirement} nestedLevel={0} />
                     );
+                  } else if (requirement.type === "courseSetCollection") {
+                    return (
+                      <CourseSetCollection
+                        key={requirement._id}
+                        requirement={requirement}
+                        nestedLevel={0}
+                      />
+                    );
                   }
                 })}
               </div>
@@ -255,7 +263,7 @@ function CourseSet({ requirement, nestedLevel }) {
               : nestedLevel === 2
                 ? "pr-4 pl-18"
                 : ""
-        } ${requirement.status === "courseSetGpaFulfillment" && satisfiedAndInProgressClasses === 0 ? "col-span-6" : ""}`}
+        } ${requirement.type === "courseSetGpaFulfillment" && satisfiedAndInProgressClasses === 0 ? "col-span-6" : ""}`}
         style={{ gridRow: `span ${rowSpanNum}` }}
       >
         <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
@@ -293,7 +301,17 @@ function CourseSet({ requirement, nestedLevel }) {
         ["courseSet", "courseSetCreditFulfillment"].includes(requirement.type) && (
           <>
             <div className="border-t border-gray-400 px-4 py-3.5 font-bold">Still Needed:</div>
-            <div className="col-span-4 border-t border-gray-400 px-4 py-3.5">
+            <div
+              className={`col-span-4 border-t border-gray-400 py-3.5 ${
+                nestedLevel === 0
+                  ? "px-4"
+                  : nestedLevel === 1
+                    ? "pr-4 pl-9"
+                    : nestedLevel === 2
+                      ? "pr-4 pl-14"
+                      : ""
+              }`}
+            >
               <Bold>{requirement.type === "courseSet" ? numClassesLeft : numCreditsLeft}</Bold>{" "}
               {requirement.type === "courseSet"
                 ? numClassesLeft > 1
@@ -321,6 +339,56 @@ function CourseSet({ requirement, nestedLevel }) {
             </div>
           </>
         )}
+    </>
+  );
+}
+
+/**
+ * A React component displaying the status of the courseSetCollection requirement.
+ *
+ * @param {{
+ *  requirement: any;
+ *  nestedLevel: Number;
+ * }}
+ */
+function CourseSetCollection({ requirement, nestedLevel }) {
+  const satisfiedAndInProgressCourseSets = [
+    ...requirement.satisfiedCourseSets,
+    ...requirement.inProgressCourseSets,
+  ];
+
+  const numCourseSetsLeft =
+    requirement.numCourseSetsRequired - satisfiedAndInProgressCourseSets.length;
+
+  return (
+    <>
+      <div
+        className={`flex gap-4 border-t border-gray-400 py-3.5 ${
+          nestedLevel === 0 ? "px-4" : nestedLevel === 1 ? "pr-4 pl-11" : ""
+        } ${["satisfied", "pending"].includes(requirement.status) ? "col-span-6" : ""}`}
+      >
+        <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
+        <h3>{requirement.name}</h3>
+      </div>
+      {requirement.status === "unsatisfied" && (
+        <>
+          <div className="border-t border-gray-400 px-4 py-3.5 font-bold">Still Needed:</div>
+          <div
+            className={`col-span-4 border-t border-gray-400 py-3.5 ${
+              nestedLevel === 0 ? "px-4" : nestedLevel === 1 ? "pr-4 pl-9" : ""
+            }`}
+          >
+            Choose From <Bold>{numCourseSetsLeft}</Bold> of the Following:
+          </div>
+        </>
+      )}
+      {["satisfied", "pending"].includes(requirement.status)
+        ? satisfiedAndInProgressCourseSets.map((courseSet) => (
+            <CourseSet key={courseSet._id} requirement={courseSet} nestedLevel={nestedLevel + 1} />
+          ))
+        : requirement.courseSets.map((courseSet) => (
+            <CourseSet key={courseSet._id} requirement={courseSet} nestedLevel={nestedLevel + 1} />
+          ))}
     </>
   );
 }
