@@ -172,7 +172,9 @@ function CourseSet({ requirement, nestedLevel }) {
       {requirement.status === "unsatisfied" &&
         ["courseSet", "courseSetCreditFulfillment"].includes(requirement.type) && (
           <>
-            <div className="border-t border-gray-400 px-4 py-3.5 font-bold">Still Needed:</div>
+            <div className="border-t border-gray-400 px-4 py-3.5 font-bold">
+              {nestedLevel === 0 ? "Still Needed:" : ""}
+            </div>
             <div
               className={`col-span-4 border-t border-gray-400 py-3.5 ${
                 nestedLevel === 0
@@ -250,7 +252,9 @@ function CourseSetCollection({ requirement, nestedLevel }) {
       </div>
       {requirement.status === "unsatisfied" && (
         <>
-          <div className="border-t border-gray-400 px-4 py-3.5 font-bold">Still Needed:</div>
+          <div className="border-t border-gray-400 px-4 py-3.5 font-bold">
+            {nestedLevel === 0 ? "Still Needed:" : ""}
+          </div>
           <div
             className={`col-span-4 border-t border-gray-400 py-3.5 ${
               nestedLevel === 0 ? "px-4" : nestedLevel === 1 ? "pr-4 pl-9" : ""
