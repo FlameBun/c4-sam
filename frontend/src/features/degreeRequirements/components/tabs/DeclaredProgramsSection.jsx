@@ -1,8 +1,8 @@
-import RequirementCard from "./RequirementCard";
-import StatusIcon from "./StatusIcon";
-import { getSbcFullName } from "../utils/getSbcFullName";
+import RequirementCard from "../RequirementCard";
+import StatusIcon from "../StatusIcon";
+import { getSbcFullName } from "../../utils/getSbcFullName";
 import { Fragment } from "react";
-import Bold from "./Bold";
+import Bold from "../Bold";
 
 export default function DeclaredProgramsSection({
   college,

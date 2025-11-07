@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import Tab from "../../../components/Tab";
-import DeclaredProgramsSection from "../components/DeclaredProgramsSection";
-import PlannedProgramsSection from "../components/PlannedProgramsSection";
+import DeclaredProgramsSection from "../components/tabs/DeclaredProgramsSection";
+import PlannedProgramsSection from "../components/tabs/PlannedProgramsSection";
 import { getDegreeAdmissionRequirementsStatus } from "../api/getDegreeAdmissionRequirements";
 
 export default function DegreeRequirementsPage() {
