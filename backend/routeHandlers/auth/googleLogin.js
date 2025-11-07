@@ -76,7 +76,8 @@ export async function googleLogin(req, res) {
         advisorCollegeAcronyms,
       },
       env.JWT_SECRET,
-      { expiresIn: "1h" }
+      // 1 hour in production, 400 days in development
+      { expiresIn: env.NODE_ENV === "production" ? "1h" : "400d" }
     );
 
     // Send JWT in cookie
@@ -84,7 +85,8 @@ export async function googleLogin(req, res) {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 3600000, // 1 hour
+      // 1 hour in production, 400 days in development
+      maxAge: env.NODE_ENV === "production" ? 3600000 : 34560000,
     });
 
     res.status(StatusCodes.OK).json({
