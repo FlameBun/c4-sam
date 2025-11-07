@@ -1,9 +1,16 @@
 import express from "express";
 import { authorize } from "../middleware/authorize.js";
-import { getDegreeRequirementsStatus } from "../routeHandlers/degreeRequirements/getDegreeRequirementsStatus.js";
+import { getDegreeAdmissionRequirementsStatus } from "../routeHandlers/degreeRequirements/getDegreeAdmissionRequirementsStatus.js";
 
+/**
+ * Router that involves endpoints relating to both degree and admission requirements.
+ */
 const degreeRequirementsRouter = express.Router();
 
-degreeRequirementsRouter.get("status", authorize(["student"]), getDegreeRequirementsStatus);
+degreeRequirementsRouter.get(
+  "/status",
+  authorize(["student"]),
+  getDegreeAdmissionRequirementsStatus
+);
 
 export default degreeRequirementsRouter;
