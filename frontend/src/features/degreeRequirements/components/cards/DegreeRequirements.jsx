@@ -1,10 +1,11 @@
 import { Fragment } from "react";
 import StatusIcon from "../StatusIcon";
 import Bold from "../Bold";
+import RequirementCard from "../RequirementCard";
 
 export default function DegreeRequirements({ degreeRequirements }) {
   return (
-    <>
+    <RequirementCard>
       <h2 className="mb-6 text-xl font-bold">
         {degreeRequirements.type === "majorDegreeRequirements" ||
         degreeRequirements.type === "unknownMajorDegreeRequirements"
@@ -49,7 +50,7 @@ export default function DegreeRequirements({ degreeRequirements }) {
           Degree requirements not found.
         </div>
       )}
-    </>
+    </RequirementCard>
   );
 }
 
