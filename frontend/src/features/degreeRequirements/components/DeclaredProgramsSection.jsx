@@ -17,15 +17,15 @@ export default function DeclaredProgramsSection({
       <div className="relative text-sm">
         <div className="absolute top-0 right-3 flex gap-6 rounded-sm border px-4 py-0.5">
           <div className="flex items-center gap-2">
-            <StatusIcon status="satisfied" />
+            <StatusIcon className="text-base" status="satisfied" />
             <div>Satisfied</div>
           </div>
           <div className="flex items-center gap-2">
-            <StatusIcon status="pending" />
+            <StatusIcon className="text-base" status="pending" />
             <div>Pending</div>
           </div>
           <div className="flex items-center gap-2">
-            <StatusIcon status="unsatisfied" />
+            <StatusIcon className="text-base" status="unsatisfied" />
             <div>Unsatisfied</div>
           </div>
         </div>
@@ -56,7 +56,7 @@ export default function DeclaredProgramsSection({
         <h2 className="mb-9 text-xl font-bold">General Graduation Requirements</h2>
         <div className="flex gap-2 border-t border-gray-400 px-5 py-3.5">
           <StatusIcon
-            className="mt-1 shrink-0"
+            className="mt-0.5 shrink-0 text-base"
             status={generalRequirements.gpaRequirement.status}
           />
           <div className="grow">
@@ -69,7 +69,7 @@ export default function DeclaredProgramsSection({
         </div>
         <div className="flex gap-2 border-t border-gray-400 px-5 py-3.5">
           <StatusIcon
-            className="mt-1 shrink-0"
+            className="mt-0.5 shrink-0 text-base"
             status={generalRequirements.creditRequirement.status}
           />
           <div className="grow">
@@ -82,7 +82,7 @@ export default function DeclaredProgramsSection({
         </div>
         <div className="flex gap-2 border-t border-gray-400 px-5 py-3.5">
           <StatusIcon
-            className="mt-1 shrink-0"
+            className="mt-0.5 shrink-0 text-base"
             status={generalRequirements.upperDivisionCreditRequirement.status}
           />
           <div className="grow">
@@ -95,7 +95,7 @@ export default function DeclaredProgramsSection({
         </div>
         <div className="flex gap-2 border-y border-gray-400 px-5 py-3.5">
           <StatusIcon
-            className="mt-1 shrink-0"
+            className="mt-0.5 shrink-0 text-base"
             status={generalRequirements.sbcRequirements.status}
           />
           <div className="grow text-sm">Stony Brook Curriculum Requirements</div>
@@ -125,7 +125,7 @@ export default function DeclaredProgramsSection({
               return (
                 <Fragment key={"sbcPlusSet"}>
                   <div className={`col-span-6 flex gap-4 border-t border-gray-400 px-4 py-3.5`}>
-                    <StatusIcon className="mt-1 shrink-0" status={requirement.status} />
+                    <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
                     <h3>{`Pursue Deeper Understanding: Complete 3 of 4 Categories`}</h3>
                   </div>
                   {requirement.status === "satisfied" || requirement.status === "pending"
@@ -176,7 +176,7 @@ function SbcRequirement({ requirement }) {
             : ""
         }`}
       >
-        <StatusIcon className="mt-1 shrink-0" status={requirement.status} />
+        <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
         <h3>{`${requirement.sbc}: ${getSbcFullName(requirement.sbc)}`}</h3>
       </div>
       {satisfiedAndInProgressClasses.map((cls) => (
