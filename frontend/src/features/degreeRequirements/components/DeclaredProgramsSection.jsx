@@ -234,6 +234,25 @@ function CourseSet({ requirement, nestedLevel }) {
     );
   }
 
+  // Group course numbers by subject in `requirement.excludedCourses`
+  const excludedSubjectToCourseNumsMap = {};
+  for (const course of requirement.excludedCourses) {
+    if (!(course.subject in excludedSubjectToCourseNumsMap)) {
+      excludedSubjectToCourseNumsMap[course.subject] = [];
+    }
+    excludedSubjectToCourseNumsMap[course.subject].push(course.courseNum);
+  }
+
+  // Build components that display a string
+  const excludedCourseSubjectAndNumbersComponents = [];
+  for (const [subject, courseNums] of Object.entries(excludedSubjectToCourseNumsMap)) {
+    excludedCourseSubjectAndNumbersComponents.push(
+      <>
+        <Bold>{subject}</Bold> {courseNums.join(" and ")}
+      </>,
+    );
+  }
+
   // May be necessary to span header cell to the next row
   const rowSpanNum =
     requirement.status === "unsatisfied"
@@ -334,6 +353,12 @@ function CourseSet({ requirement, nestedLevel }) {
               {courseSubjectAndNumbersComponents.map((component, i) => (
                 <Fragment key={i}>
                   {component} {i < courseSubjectAndNumbersComponents.length - 1 && " or "}
+                </Fragment>
+              ))}
+              {requirement.excludedCourses.length > 0 && "Except "}
+              {excludedCourseSubjectAndNumbersComponents.map((component, i) => (
+                <Fragment key={i}>
+                  {component} {i < excludedCourseSubjectAndNumbersComponents.length - 1 && " and "}
                 </Fragment>
               ))}
             </div>
