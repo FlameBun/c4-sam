@@ -259,6 +259,8 @@ function majorsToMajorDegreeRequirements(majors, majorDegreeRequirements) {
     );
 
     if (degreeRequirements) {
+      degreeRequirements.major.majorName =
+        getProgramName(degreeRequirements.major.majorName) ?? degreeRequirements.major.majorName;
       return degreeRequirements;
     }
 
@@ -269,7 +271,7 @@ function majorsToMajorDegreeRequirements(majors, majorDegreeRequirements) {
     return {
       type: "unknownMajorDegreeRequirements",
       major: {
-        majorName: major.majorName,
+        majorName: getProgramName(major.majorName) ?? major.majorName,
         degree: major.degree,
       },
     };
@@ -293,6 +295,8 @@ function minorsToMinorDegreeRequirements(minors, minorDegreeRequirements) {
     );
 
     if (degreeRequirements) {
+      degreeRequirements.minor.minorName =
+        getProgramName(degreeRequirements.minor.minorName) ?? degreeRequirements.minor.minorName;
       return degreeRequirements;
     }
 
@@ -300,7 +304,7 @@ function minorsToMinorDegreeRequirements(minors, minorDegreeRequirements) {
     return {
       type: "unknownMinorDegreeRequirements",
       minor: {
-        minorName: minor.minorName,
+        minorName: getProgramName(minor.minorName) ?? minor.minorName,
       },
     };
   });
