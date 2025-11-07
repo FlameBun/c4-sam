@@ -26,6 +26,7 @@ export default function Header() {
     },
     onSettled: () => {
       navigate("/login");
+      queryClient.clear();
     },
   });
 
