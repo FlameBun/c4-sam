@@ -77,12 +77,12 @@ function CourseSet({ requirement, nestedLevel }) {
     subjectToCourseNumsMap[course.subject].push(course.courseNum);
   }
 
-  // Build components that display a string, such as "CSE 312 and 316 and 416"
+  // Build components that display a string of included courses, such as "CSE 312 or 316 or 416"
   const courseSubjectAndNumbersComponents = [];
   for (const [subject, courseNums] of Object.entries(subjectToCourseNumsMap)) {
     courseSubjectAndNumbersComponents.push(
       <>
-        <Bold>{subject}</Bold> {courseNums.join(" and ")}
+        <Bold>{subject}</Bold> {courseNums.join(" or ")}
       </>,
     );
   }
@@ -96,7 +96,7 @@ function CourseSet({ requirement, nestedLevel }) {
     excludedSubjectToCourseNumsMap[course.subject].push(course.courseNum);
   }
 
-  // Build components that display a string
+  // Build components that display a string of excluded courses (e.g., "CSE 312 and 316 and 416")
   const excludedCourseSubjectAndNumbersComponents = [];
   for (const [subject, courseNums] of Object.entries(excludedSubjectToCourseNumsMap)) {
     excludedCourseSubjectAndNumbersComponents.push(
