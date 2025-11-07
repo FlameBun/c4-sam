@@ -2744,7 +2744,7 @@ minorDegreeRequirements:
       - name: Introductory Courses
         type: "courseSetCollection"
         numCourseSetsRequired: 2
-        courses:
+        courseSets:
           - name: World Politics
             type: "courseSet"
             numCoursesRequired: -1
