@@ -20,6 +20,7 @@ import registrationRouter from "./routers/registrationRouter.js";
 import instructorRouter from "./routers/instructorRouter.js";
 import schedulePlanningRouter from "./routers/schedulePlanningRouter.js";
 import programChangeRequestRouter from "./routers/programChangeRequest.js";
+import shoppingCartRouter from "./routers/shoppingCartRouter.js";
 
 export const app = express();
 
@@ -60,6 +61,7 @@ app.use("/api/instructor", instructorRouter);
 app.use("/api/schedule", schedulePlanningRouter);
 app.use("/api/program-change-request", programChangeRequestRouter);
 app.use("/api/studentClass", studentClassScheduleRouter);
+app.use("/api/shoppingCart", shoppingCartRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes
