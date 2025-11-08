@@ -365,19 +365,6 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
                 },
                 grade: sbuClass.grade,
                 credits: sbuClass.credits,
-              })),
-              transfer_courses.map((transferCourse) => ({
-                class: transferCourse.class,
-                university: transferCourse.university,
-                equivalentCourse:
-                  transferCourse.department !== null && transferCourse.course_num !== null
-                    ? {
-                        subject: transferCourse.department,
-                        courseNum: transferCourse.course_num,
-                      }
-                    : null,
-                grade: transferCourse.grade,
-                credits: transferCourse.credits,
               }))
             ),
             cumCredits: calculateCumCredits(

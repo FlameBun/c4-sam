@@ -17,6 +17,7 @@ import AcademicHistoryPage from "../features/academicHistory/pages/academicHisto
 import SchedulePlanningPage from "../features/schedulePlanning/pages/SchedulePlanningPage";
 import ClassRosterPage from "../features/classRoster/pages/ClassRosterPage";
 import ProgramChangeRequestsPage from "../features/requests/pages/ProgramChangeRequestsPage";
+import DegreeRequirementsPage from "../features/degreeRequirements/pages/DegreeRequirementsPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -70,6 +71,14 @@ export default function AppRoutes() {
           element={
             <Layout>
               <SchedulePlanningPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/degree-requirements/:tab"
+          element={
+            <Layout>
+              <DegreeRequirementsPage />
             </Layout>
           }
         />

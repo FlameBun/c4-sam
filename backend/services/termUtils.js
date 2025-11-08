@@ -103,11 +103,10 @@ export function str2term(termStr) {
  *
  * @param {{
  *    semester: String;
- *    semesterOrder: Number;
  *    year: Number;
  * }} term
  * @returns {Number}
  */
 export function getTermValue(term) {
-  return term.year * 4 + (term.semesterOrder - 1);
+  return term.year * 4 + (semesterToOrderMap[term.semester] - 1);
 }

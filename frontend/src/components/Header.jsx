@@ -26,6 +26,7 @@ export default function Header() {
     },
     onSettled: () => {
       navigate("/login");
+      queryClient.clear();
     },
   });
 
@@ -39,6 +40,7 @@ export default function Header() {
       const res = await api.get("/api/current-date");
       return res.data;
     },
+    enabled: authUser.role === "registrar",
   });
 
   const displayDate = currentDate?.data
