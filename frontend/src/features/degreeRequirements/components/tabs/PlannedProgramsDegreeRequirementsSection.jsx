@@ -1,5 +1,5 @@
 import PlannedProgramsHeader from "../PlannedProgramsHeader";
-import ProgramRequirements from "../cards/DegreeRequirements";
+import ProgramRequirements from "../cards/ProgramRequirements";
 
 export default function PlannedProgramsDegreeRequirementsSection({
   plannedMajors,

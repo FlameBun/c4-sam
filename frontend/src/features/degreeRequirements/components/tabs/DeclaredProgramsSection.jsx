@@ -1,7 +1,7 @@
 import DeclaredProgramsHeader from "../DeclaredProgramsHeader";
 import GeneralGraduationRequirements from "../cards/GeneralGraduationRequirements";
 import SbcRequirements from "../cards/SbcRequirements";
-import ProgramRequirements from "../cards/DegreeRequirements";
+import ProgramRequirements from "../cards/ProgramRequirements";
 
 export default function DeclaredProgramsSection({
   college,
