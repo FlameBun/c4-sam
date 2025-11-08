@@ -2,7 +2,7 @@ import { StatusCodes } from "http-status-codes";
 import Result from "../../models/result.js";
 import ShareMessages from "../../models/shareMessages.js";
 import { logger } from "../../config/logger.js";
-import { evaluateUniversityGraduationRequirements } from "./services/evaluateUniversityGraduationRequirements.js";
+import { evaluateUniversityGraduationRequirementsStatus } from "./services/evaluateUniversityGraduationRequirementsStatus.js";
 import { evaluateProgramRequirementsStatus } from "./services/evaluateProgramRequirementsStatus.js";
 import { getTermValue } from "../../services/termUtils.js";
 import { getProgramName } from "../../memoryStore/subjectToProgramNameMap.js";
@@ -218,7 +218,7 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
     }
 
     // Evaluate the student's university-level graduation requirements
-    const generalRequirements = evaluateUniversityGraduationRequirements(
+    const generalRequirements = evaluateUniversityGraduationRequirementsStatus(
       classes,
       student.collegeAcronym,
       student.cumGpa,

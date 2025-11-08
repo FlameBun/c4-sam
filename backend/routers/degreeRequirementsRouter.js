@@ -7,6 +7,7 @@ import { getDegreeAdmissionRequirementsStatus } from "../routeHandlers/degreeReq
  */
 const degreeRequirementsRouter = express.Router();
 
+// Fetches student's degree and admission requirements statuses
 degreeRequirementsRouter.get(
   "/status",
   authorize(["student"]),

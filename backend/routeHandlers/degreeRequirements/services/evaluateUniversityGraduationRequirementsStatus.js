@@ -10,7 +10,7 @@ import { gradeToPointValueMap } from "../../../services/gradeToPointValueMap.js"
  * @param {Number} cumGpa
  * @param {Number} cumCredits
  */
-export function evaluateUniversityGraduationRequirements(
+export function evaluateUniversityGraduationRequirementsStatus(
   classes,
   collegeAcronym,
   cumGpa,
