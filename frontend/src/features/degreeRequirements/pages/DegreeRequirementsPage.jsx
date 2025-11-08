@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import Tab from "../../../components/Tab";
 import DeclaredProgramsSection from "../components/tabs/DeclaredProgramsSection";
 import PlannedProgramsDegreeRequirementsSection from "../components/tabs/PlannedProgramsDegreeRequirementsSection";
@@ -27,7 +27,13 @@ export default function DegreeRequirementsPage() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["degreeAdmissionRequirements"],
     queryFn: () => getDegreeAdmissionRequirementsStatus(),
+    enabled: activeTabLabel !== null,
   });
+
+  // Ensure user inputted the correct path segment after "/degree-requirements"
+  if (activeTabLabel === null) {
+    return <Navigate to="/404" replace />;
+  }
 
   console.log(data);
 

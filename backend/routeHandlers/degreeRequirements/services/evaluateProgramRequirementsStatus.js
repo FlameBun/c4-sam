@@ -1,13 +1,14 @@
 import { logger } from "../../../config/logger.js";
 import { gradeToPointValueMap } from "../../../services/gradeToPointValueMap.js";
-import { applicableMinGrades } from "../../../models/degreeRequirementsModel.js";
+import { applicableMinGrades } from "../../../models/shared/degreeAdmissionRequirements/courseSetSchemas.js";
 import { calculateCumGpa } from "../../../services/calculateCumGpa.js";
 import { getTermValue } from "../../../services/termUtils.js";
 
 /**
  * Evaluates the status of a program's requirements based on the student's classes provided.
  *
- * @param {[*]} requirements
+ * @param {[*]} requirements Requirements of type courseSet, courseSetCreditFulfillment,
+ * courseSetGpaFulfillment, courseSetCollection, or courseSetCollectionGroup
  * @param {[*]} classes
  */
 export function evaluateProgramRequirementsStatus(requirements, classes) {

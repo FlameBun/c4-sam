@@ -3,51 +3,101 @@ import StatusIcon from "../StatusIcon";
 import Bold from "../Bold";
 import RequirementCard from "../RequirementCard";
 
-export default function DegreeRequirements({ degreeRequirements }) {
+/**
+ * A React component displaying the status of either the specified program's degree requirements or
+ * admission requirements.
+ *
+ * @param {{ programRequirements }}
+ */
+export default function ProgramRequirements({ programRequirements }) {
   return (
     <RequirementCard>
-      <h2 className="mb-6 text-xl font-bold">
-        {degreeRequirements.type === "majorDegreeRequirements" ||
-        degreeRequirements.type === "unknownMajorDegreeRequirements"
-          ? `Major in ${degreeRequirements.major.majorName} (${degreeRequirements.major.degree})`
-          : `Minor in ${degreeRequirements.minor.minorName}`}
-      </h2>
-      {degreeRequirements.type === "majorDegreeRequirements" ||
-      degreeRequirements.type === "minorDegreeRequirements" ? (
-        <>
-          <div className="grid grid-cols-[2.5fr_1.2fr_1.75fr_0.6fr_0.6fr_0.8fr] text-sm">
-            <h3 className="px-4 py-3.5 font-bold"></h3>
-            <h3 className="px-4 py-3.5 font-bold">Course</h3>
-            <h3 className="px-4 py-3.5 font-bold">Title</h3>
-            <h3 className="px-4 py-3.5 font-bold">Grade</h3>
-            <h3 className="px-4 py-3.5 font-bold">Credits</h3>
-            <h3 className="px-4 py-3.5 font-bold">Term</h3>
+      <div className="mb-6">
+        <h2 className="text-xl font-bold">
+          {[
+            "majorDegreeRequirements",
+            "unknownMajorDegreeRequirements",
+            "majorAdmissionRequirements",
+            "unknownMajorAdmissionRequirements",
+          ].includes(programRequirements.type)
+            ? `Major in ${programRequirements.major.majorName} (${programRequirements.major.degree})`
+            : `Minor in ${programRequirements.minor.minorName}`}
+        </h2>
+        <div className="text-sm text-gray-600">
+          {["majorDegreeRequirements", "minorDegreeRequirements"].includes(programRequirements.type)
+            ? "Degree Requirements"
+            : "Admission Requirements"}
+        </div>
+      </div>
+      {[
+        "majorDegreeRequirements",
+        "majorAdmissionRequirements",
+        "minorDegreeRequirements",
+        "minorAdmissionRequirements",
+      ].includes(programRequirements.type) ? (
+        <div className="grid grid-cols-[2.5fr_1.2fr_1.75fr_0.6fr_0.6fr_0.8fr] text-sm">
+          <h3 className="px-4 py-3.5 font-bold"></h3>
+          <h3 className="px-4 py-3.5 font-bold">Course</h3>
+          <h3 className="px-4 py-3.5 font-bold">Title</h3>
+          <h3 className="px-4 py-3.5 font-bold">Grade</h3>
+          <h3 className="px-4 py-3.5 font-bold">Credits</h3>
+          <h3 className="px-4 py-3.5 font-bold">Term</h3>
 
-            {degreeRequirements.requirements.map((requirement) => {
-              if (
-                ["courseSet", "courseSetCreditFulfillment", "courseSetGpaFulfillment"].includes(
-                  requirement.type,
-                )
-              ) {
-                return (
-                  <CourseSet key={requirement._id} requirement={requirement} nestedLevel={0} />
-                );
-              } else if (requirement.type === "courseSetCollection") {
-                return (
-                  <CourseSetCollection
-                    key={requirement._id}
-                    requirement={requirement}
-                    nestedLevel={0}
+          {/* Only admission requirements can potentially have a minimum cumulative GPA requirement */}
+          {["majorAdmissionRequirements", "minorAdmissionRequirements"].includes(
+            programRequirements.type,
+          ) &&
+            programRequirements.minCumGpaRequirement !== null && (
+              <>
+                <div className="flex gap-4 border-t border-gray-400 px-4 py-3.5">
+                  <StatusIcon
+                    className="mt-0.5 shrink-0 text-base"
+                    status={programRequirements.minCumGpaRequirement.status}
                   />
-                );
-              }
-            })}
-          </div>
+                  <div className="grow">
+                    <h3>{`Minimum Cumulative GPA Requirement`}</h3>
+                    <div className="flex gap-10 text-xs text-gray-600">
+                      <div>
+                        GPA Required:{" "}
+                        {programRequirements.minCumGpaRequirement.minCumGpaRequired.toFixed(2)}
+                      </div>
+                      <div>
+                        Current GPA:{" "}
+                        {programRequirements.minCumGpaRequirement.currentCumGpa.toFixed(2)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-span-5 flex gap-4 border-t border-gray-400 px-4 py-3.5"></div>
+              </>
+            )}
+
+          {programRequirements.requirements.map((requirement) => {
+            if (
+              ["courseSet", "courseSetCreditFulfillment", "courseSetGpaFulfillment"].includes(
+                requirement.type,
+              )
+            ) {
+              return <CourseSet key={requirement._id} requirement={requirement} nestedLevel={0} />;
+            } else if (requirement.type === "courseSetCollection") {
+              return (
+                <CourseSetCollection
+                  key={requirement._id}
+                  requirement={requirement}
+                  nestedLevel={0}
+                />
+              );
+            }
+          })}
           <div className="col-span-6 border-t border-gray-400"></div>
-        </>
+        </div>
       ) : (
         <div className="text-center text-sm text-gray-600 italic">
-          Degree requirements not found.
+          {["unknownMajorDegreeRequirements", "unknownMinorDegreeRequirements"].includes(
+            programRequirements.type,
+          )
+            ? "Error. Degree requirements for this program were not found."
+            : "There are no additional admission requirements for this program."}
         </div>
       )}
     </RequirementCard>
@@ -136,16 +186,16 @@ function CourseSet({ requirement, nestedLevel }) {
               : nestedLevel === 2
                 ? "pr-4 pl-18"
                 : ""
-        } ${requirement.type === "courseSetGpaFulfillment" && satisfiedAndInProgressClasses === 0 ? "col-span-6" : ""}`}
+        } ${requirement.type === "courseSetGpaFulfillment" && satisfiedAndInProgressClasses.length === 0 ? "col-span-6" : ""}`}
         style={{ gridRow: `span ${rowSpanNum}` }}
       >
         <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
-        <div>
+        <div className="grow">
           <h3>{requirement.name}</h3>
           {requirement.type === "courseSetGpaFulfillment" && (
-            <div className="grid grid-cols-[1fr_1fr] text-xs text-gray-600">
-              <div>GPA Required: {requirement.minGpaRequired}</div>
-              <div>Current GPA: {requirement.calculatedGpa}</div>
+            <div className="flex gap-10 text-xs text-gray-600">
+              <div>GPA Required: {requirement.minGpaRequired.toFixed(2)}</div>
+              <div>Current GPA: {requirement.calculatedGpa.toFixed(2)}</div>
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-# Degree requirements for each major, identified by a three letter code
+# Degree requirements for each major, uniquely identified by a three letter code and a degree
 majorDegreeRequirements:
   - major: CSE
     degree: BS
@@ -2386,7 +2386,7 @@ majorDegreeRequirements:
         numCoursesRequired: -1
         courses: [{ subject: ECO, courseNum: 359, minGradeRequired: "S" }]
 
-# Degree requirements for each minor, identified by a three letter code
+# Degree requirements for each minor, uniquely identified by a three letter code
 minorDegreeRequirements:
   - minor: CSE
     version: { semester: Fall, year: 2024 }
@@ -2993,10 +2993,45 @@ majorAdmissionRequirements:
     version: { semester: Fall, year: 2024 }
     associatedCollege: CEAS
     restricted: true
-    minCumGpa: 3.00
-    courseRequirements:
-      - minGradeRequired: B-
-        numCoursesRequired: -1
+
+    # Minimum cumulative GPA required to be admitted into the specified major/minor
+    minCumGpa: 3.00 # null if not specified; number otherwise
+
+    requirements:
+      - name: "Required Courses (At Least B- in Any Course)"
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
+          - name: Introductory Courses
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CSE
+                courseNum: 114
+                minGradeRequired: B-
+              - subject: CSE
+                courseNum: 214
+                minGradeRequired: B-
+              - subject: CSE
+                courseNum: 215
+                minGradeRequired: B-
+          - name: Honor Courses
+            type: "courseSet"
+            numCoursesRequired: -1
+            courses:
+              - subject: CSE
+                courseNum: 160
+                minGradeRequired: B-
+              - subject: CSE
+                courseNum: 260
+                minGradeRequired: B-
+              - subject: CSE
+                courseNum: 150
+                minGradeRequired: B-
+      - name: "3.20+ GPA in Required Courses"
+        type: "courseSetGpaFulfillment"
+        minGpaRequired: 3.20
+        courseReuseEnabled: true
         courses:
           - subject: CSE
             courseNum: 114
@@ -3004,61 +3039,66 @@ majorAdmissionRequirements:
             courseNum: 214
           - subject: CSE
             courseNum: 215
-    minGpaRequirement:
-      minGpa: 3.20
-      courses:
-        - subject: CSE
-          courseNum: 114
-        - subject: CSE
-          courseNum: 214
-        - subject: CSE
-          courseNum: 215
+          - subject: CSE
+            courseNum: 160
+          - subject: CSE
+            courseNum: 260
+          - subject: CSE
+            courseNum: 150
   - major: AMS
     degree: BS
     version: { semester: Fall, year: 2025 }
     associatedCollege: CEAS
     restricted: true
     minCumGpa: null
-    courseRequirements:
-      - minGradeRequired: B-
+    requirements:
+      - name: "Linear Algebra (At Least B-)"
+        type: "courseSet"
         numCoursesRequired: 1
         courses:
           - subject: AMS
             courseNum: 210
+            minGradeRequired: B-
           - subject: MAT
             courseNum: 211
-      - minGradeRequired: B-
+            minGradeRequired: B-
+      - name: "Multivariable Calculus (At Least B-)"
+        type: "courseSet"
         numCoursesRequired: 1
         courses:
           - subject: AMS
             courseNum: 261
+            minGradeRequired: B-
           - subject: MAT
             courseNum: 203
-    minGpaRequirement:
-      minGpa: 2.80
-      courses:
-        - subject: MAT
-          courseNum: 125
-        - subject: MAT
-          courseNum: 126
-        - subject: MAT
-          courseNum: 127
-        - subject: MAT
-          courseNum: 131
-        - subject: MAT
-          courseNum: 132
-        - subject: MAT
-          courseNum: 203
-        - subject: AMS
-          courseNum: 151
-        - subject: AMS
-          courseNum: 161
-        - subject: AMS
-          courseNum: 261
-        - subject: MAT
-          courseNum: 211
-        - subject: AMS
-          courseNum: 210
+            minGradeRequired: B-
+      - name: "2.80+ GPA in All Attempts of Calculus (I, II, III, A, B, C) and Linear Algebra"
+        type: "courseSetGpaFulfillment"
+        minGpaRequired: 2.80
+        courseReuseEnabled: true
+        courses:
+          - subject: MAT
+            courseNum: 125
+          - subject: MAT
+            courseNum: 126
+          - subject: MAT
+            courseNum: 127
+          - subject: MAT
+            courseNum: 131
+          - subject: MAT
+            courseNum: 132
+          - subject: MAT
+            courseNum: 203
+          - subject: AMS
+            courseNum: 151
+          - subject: AMS
+            courseNum: 161
+          - subject: AMS
+            courseNum: 261
+          - subject: MAT
+            courseNum: 211
+          - subject: AMS
+            courseNum: 210
 
 minorAdmissionRequirements:
   - minor: CSE
@@ -3066,32 +3106,61 @@ minorAdmissionRequirements:
     associatedCollege: CEAS
     restricted: true
     minCumGpa: 3.00
-    courseRequirements:
-      - minGradeRequired: B-
-        numCoursesRequired: -1
+    requirements:
+      - name: Object-Oriented Programming (At Least B-)
+        type: "courseSet"
+        numCoursesRequired: 1
         courses:
           - subject: CSE
             courseNum: 114
-      - minGradeRequired: B-
-        numCoursesRequired: 1
+            minGradeRequired: B-
+          - subject: CSE
+            courseNum: 160
+            minGradeRequired: B-
+      - name: Data Structures or Foundations of Computer Science
+        type: "courseSetCollection"
+        numCourseSetsRequired: 1
+        courseSets:
+          - name: Data Structures (At Least B-)
+            type: "courseSet"
+            numCoursesRequired: 1
+            courses:
+              - subject: CSE
+                courseNum: 214
+                minGradeRequired: B-
+              - subject: CSE
+                courseNum: 260
+                minGradeRequired: B-
+          - name: Foundations of Computer Science (At Least B-)
+            type: "courseSet"
+            numCoursesRequired: 1
+            courses:
+              - subject: CSE
+                courseNum: 215
+                minGradeRequired: B-
+              - subject: CSE
+                courseNum: 150
+                minGradeRequired: B-
+      - name: "3.20+ GPA in Required Courses"
+        type: "courseSetGpaFulfillment"
+        minGpaRequired: 3.20
+        courseReuseEnabled: true
         courses:
+          - subject: CSE
+            courseNum: 114
           - subject: CSE
             courseNum: 214
           - subject: CSE
             courseNum: 215
-    minGpaRequirement:
-      minGpa: 3.20
-      courses:
-        - subject: CSE
-          courseNum: 114
-        - subject: CSE
-          courseNum: 214
-        - subject: CSE
-          courseNum: 215
+          - subject: CSE
+            courseNum: 160
+          - subject: CSE
+            courseNum: 260
+          - subject: CSE
+            courseNum: 150
   - minor: AMS
     version: { semester: Fall, year: 2025 }
     associatedCollege: CEAS
     restricted: true
     minCumGpa: null
-    courseRequirements: []
-    minGpaRequirement: null
+    requirements: []

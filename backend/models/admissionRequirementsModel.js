@@ -1,67 +1,90 @@
 import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
-import { courseSubschema } from "./shared/courseSubschema.js";
+import {
+  courseSetSchema,
+  courseSetCreditFulfillmentSchema,
+  courseSetGpaFulfillmentSchema,
+  courseSetCollectionSchema,
+  courseSetCollectionGroupSchema,
+} from "./shared/degreeAdmissionRequirements/courseSetSchemas.js";
 
-const CourseRequirementGroupSchema = new Schema(
+const admissionRequirementsSchema = new Schema(
   {
-    minGradeRequired: {
+    // DO NOT NEED TO SPECIFY TYPE; if using MajorAdmissionRequirements/MinorAdmissionRequirements model,
+    // appropriate type is set automatically.
+    type: {
       type: String,
-      enum: ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"],
-      default: null,
-    },
-    // Number of courses required in "courses"; -1 if all courses are required.
-    numCoursesRequired: {
-      type: Number,
+      enum: ["majorAdmissionRequirements", "minorAdmissionRequirements"],
       required: true,
     },
-    courses: {
-      type: [courseSubschema],
-      required: true,
-    },
-  },
-  { _id: false }
-);
-
-const MinGpaRequirementSchema = new Schema(
-  {
-    minGpa: {
-      type: Number,
-      required: true,
-    },
-    courses: {
-      type: [courseSubschema],
-      required: true,
-    },
-  },
-  { _id: false }
-);
-
-const AdmissionRequirementsSchema = new Schema(
-  {
     version: {
       type: termSchema,
       required: true,
     },
+    /**
+     * Minimum cumulative GPA required to be admitted into the specified Program; sometimes, it is
+     * not specified.
+     */
     minCumGpa: {
       type: Number,
       default: null,
     },
-    courseRequirements: {
-      type: [CourseRequirementGroupSchema],
+    requirements: {
+      type: [
+        new Schema(
+          {
+            type: {
+              type: String,
+              required: true,
+              enum: [
+                "courseSet",
+                "courseSetCreditFulfillment",
+                "courseSetGpaFulfillment",
+                "courseSetCollection",
+                "courseSetCollectionGroup",
+              ],
+            },
+            /**
+             * `courseReuseEnabled` is true only if this requirement is allowed to be satisfied
+             * using any of the student's courses, including courses that may have been used to
+             * satisfy previous top-level requirements in `requirements`.
+             *
+             * NOTE: A requirement of any type can have this field, but they must be a top-level
+             * requirement, not one that is nested.
+             */
+            courseReuseEnabled: {
+              type: Boolean,
+              required: true,
+              default: false,
+            },
+          },
+          { discriminatorKey: "type", _id: false }
+        ),
+      ],
       required: true,
-      default: [],
-    },
-    minGpaRequirement: {
-      type: MinGpaRequirementSchema,
-      default: null,
     },
   },
   { discriminatorKey: "type", collection: "admissionrequirements" }
 );
 
+// Embedded discriminators for admissionRequirementsSchema
+admissionRequirementsSchema.path("requirements").discriminator("courseSet", courseSetSchema);
+admissionRequirementsSchema
+  .path("requirements")
+  .discriminator("courseSetCreditFulfillment", courseSetCreditFulfillmentSchema);
+admissionRequirementsSchema
+  .path("requirements")
+  .discriminator("courseSetGpaFulfillment", courseSetGpaFulfillmentSchema);
+admissionRequirementsSchema
+  .path("requirements")
+  .discriminator("courseSetCollection", courseSetCollectionSchema);
+admissionRequirementsSchema
+  .path("requirements")
+  .discriminator("courseSetCollectionGroup", courseSetCollectionGroupSchema);
+
 export const AdmissionRequirements = mongoose.model(
   "AdmissionRequirements",
-  AdmissionRequirementsSchema
+  admissionRequirementsSchema
 );
 
 export const MajorAdmissionRequirements = AdmissionRequirements.discriminator(
@@ -94,6 +117,7 @@ export const MajorAdmissionRequirements = AdmissionRequirements.discriminator(
   )
 );
 
+// Indexes for MajorAdmissionRequirements
 MajorAdmissionRequirements.schema.index(
   {
     "major.majorName": 1,
@@ -103,6 +127,7 @@ MajorAdmissionRequirements.schema.index(
   },
   { unique: true, partialFilterExpression: { type: "majorAdmissionRequirements" } }
 );
+MajorAdmissionRequirements.schema.index({ "major.majorRef": 1 });
 
 export const MinorAdmissionRequirements = AdmissionRequirements.discriminator(
   "minorAdmissionRequirements",
@@ -130,6 +155,7 @@ export const MinorAdmissionRequirements = AdmissionRequirements.discriminator(
   )
 );
 
+// Indexes for MinorAdmissionRequirements
 MinorAdmissionRequirements.schema.index(
   {
     "minor.minorName": 1,
@@ -138,3 +164,4 @@ MinorAdmissionRequirements.schema.index(
   },
   { unique: true, partialFilterExpression: { type: "minorAdmissionRequirements" } }
 );
+MinorAdmissionRequirements.schema.index({ "minor.minorRef": 1 });

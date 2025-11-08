@@ -1,7 +1,7 @@
 import DeclaredProgramsHeader from "../DeclaredProgramsHeader";
 import GeneralGraduationRequirements from "../cards/GeneralGraduationRequirements";
 import SbcRequirements from "../cards/SbcRequirements";
-import DegreeRequirements from "../cards/DegreeRequirements";
+import ProgramRequirements from "../cards/DegreeRequirements";
 
 export default function DeclaredProgramsSection({
   college,
@@ -22,7 +22,10 @@ export default function DeclaredProgramsSection({
       <GeneralGraduationRequirements generalRequirements={generalRequirements} />
       <SbcRequirements generalRequirements={generalRequirements} />
       {[...majorDegreeRequirements, ...minorDegreeRequirements].map((degreeRequirements) => (
-        <DegreeRequirements key={degreeRequirements._id} degreeRequirements={degreeRequirements} />
+        <ProgramRequirements
+          key={degreeRequirements._id}
+          programRequirements={degreeRequirements}
+        />
       ))}
     </div>
   );

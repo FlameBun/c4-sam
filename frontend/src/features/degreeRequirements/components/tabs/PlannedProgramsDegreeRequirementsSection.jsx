@@ -1,5 +1,5 @@
 import PlannedProgramsHeader from "../PlannedProgramsHeader";
-import DegreeRequirements from "../cards/DegreeRequirements";
+import ProgramRequirements from "../cards/DegreeRequirements";
 
 export default function PlannedProgramsDegreeRequirementsSection({
   plannedMajors,
@@ -11,7 +11,10 @@ export default function PlannedProgramsDegreeRequirementsSection({
     <div className="ml-1 flex flex-col gap-5 overflow-y-auto py-6">
       <PlannedProgramsHeader plannedMajors={plannedMajors} plannedMinors={plannedMinors} />
       {[...majorDegreeRequirements, ...minorDegreeRequirements].map((degreeRequirements) => (
-        <DegreeRequirements key={degreeRequirements._id} degreeRequirements={degreeRequirements} />
+        <ProgramRequirements
+          key={degreeRequirements._id}
+          programRequirements={degreeRequirements}
+        />
       ))}
     </div>
   );

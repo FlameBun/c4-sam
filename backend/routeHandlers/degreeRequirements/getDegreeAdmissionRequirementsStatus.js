@@ -14,6 +14,11 @@ import {
   MajorDegreeRequirements,
   MinorDegreeRequirements,
 } from "../../models/degreeRequirementsModel.js";
+import {
+  MajorAdmissionRequirements,
+  MinorAdmissionRequirements,
+} from "../../models/admissionRequirementsModel.js";
+import { evaluateAdmissionRequirementsStatus } from "./services/evaluateAdmissionRequirementsStatus.js";
 
 export async function getDegreeAdmissionRequirementsStatus(req, res) {
   try {
@@ -63,12 +68,43 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       $or: minorDegreeRequirementsFilters,
     }).lean();
 
+    // Create query object for admission requirements for student's planned majors
+    const plannedMajorAdmissionRequirementsFilters = plannedMajors.map((major) => ({
+      "major.majorName": major.majorName,
+      "major.degree": major.degree,
+      "version.semester": major.degreeRequirementsVersion.semester,
+      "version.year": major.degreeRequirementsVersion.year,
+    }));
+    const plannedMajorAdmissionRequirementsQuery = MajorAdmissionRequirements.find({
+      $or: plannedMajorAdmissionRequirementsFilters,
+    }).lean();
+
+    // Create query object for admission requirements for student's planned minors
+    const plannedMinorAdmissionRequirementsFilters = plannedMinors.map((minor) => ({
+      "minor.minorName": minor.minorName,
+      "version.semester": minor.degreeRequirementsVersion.semester,
+      "version.year": minor.degreeRequirementsVersion.year,
+    }));
+    const plannedMinorAdmissionRequirementsQuery = MinorAdmissionRequirements.find({
+      $or: plannedMinorAdmissionRequirementsFilters,
+    }).lean();
+
     // Execute queries
-    const [knownClasses, majorDegreeRequirements, minorDegreeRequirements] = await Promise.all([
+    const [
+      knownClasses,
+      majorDegreeRequirements,
+      minorDegreeRequirements,
+      plannedMajorAdmissionRequirements,
+      plannedMinorAdmissionRequirements,
+    ] = await Promise.all([
       knownClassesQuery,
       majorDegreeRequirementsQuery,
       minorDegreeRequirementsQuery,
+      plannedMajorAdmissionRequirementsQuery,
+      plannedMinorAdmissionRequirementsQuery,
     ]);
+    logger.debug(plannedMajorAdmissionRequirements);
+    logger.debug(plannedMinorAdmissionRequirements);
 
     // Build list of classes to use for degree requirement evaluation
     const classes = knownClasses.map((knownClass) => ({
@@ -204,6 +240,14 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       }
     }
 
+    // Evaluate the admission requirements
+    for (const admissionRequirements of [
+      ...plannedMajorAdmissionRequirements,
+      ...plannedMinorAdmissionRequirements,
+    ]) {
+      evaluateAdmissionRequirementsStatus(admissionRequirements, classes, student.cumGpa);
+    }
+
     Result.success(res, StatusCodes.OK, ShareMessages.SUCCESS, {
       collegeAcronym: getCollegeName(student.collegeAcronym) ?? student.collegeAcronym,
       majors: majors.map(
@@ -228,8 +272,14 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
           plannedMinors,
           minorDegreeRequirements
         ),
-        majorAdmissionRequirements: [],
-        minorAdmissionRequirements: [],
+        majorAdmissionRequirements: majorsToMajorAdmissionRequirements(
+          plannedMajors,
+          plannedMajorAdmissionRequirements
+        ),
+        minorAdmissionRequirements: minorsToMinorAdmissionRequirements(
+          plannedMinors,
+          plannedMinorAdmissionRequirements
+        ),
       },
     });
   } catch (error) {
@@ -269,8 +319,48 @@ function majorsToMajorDegreeRequirements(majors, majorDegreeRequirements) {
      * specified major.
      */
     return {
+      _id: `${major.majorName} ${major.degree} (Degree)`,
       type: "unknownMajorDegreeRequirements",
       major: {
+        majorName: getProgramName(major.majorName) ?? major.majorName,
+        degree: major.degree,
+      },
+    };
+  });
+}
+
+/**
+ * Returns a new array populated with the admission requirements of the corresponding majors in
+ * `majors`.
+ *
+ * @param {[*]} majors
+ * @param {[*]} majorAdmissionRequirements
+ */
+function majorsToMajorAdmissionRequirements(majors, majorAdmissionRequirements) {
+  return majors.map((major) => {
+    const admissionRequirements = majorAdmissionRequirements.find(
+      (admissionRequirements) =>
+        major.majorName === admissionRequirements.major.majorName &&
+        major.degree === admissionRequirements.major.degree &&
+        major.degreeRequirementsVersion.semester === admissionRequirements.version.semester &&
+        major.degreeRequirementsVersion.year === admissionRequirements.version.year
+    );
+
+    if (admissionRequirements) {
+      admissionRequirements.major.majorName =
+        getProgramName(admissionRequirements.major.majorName) ??
+        admissionRequirements.major.majorName;
+      return admissionRequirements;
+    }
+
+    /**
+     * Indicate the major admission requirements are unknown if it could not be found for the
+     * specified major.
+     */
+    return {
+      type: "unknownMajorAdmissionRequirements",
+      major: {
+        _id: `${major.majorName} ${major.degree} (Admission)`,
         majorName: getProgramName(major.majorName) ?? major.majorName,
         degree: major.degree,
       },
@@ -302,7 +392,45 @@ function minorsToMinorDegreeRequirements(minors, minorDegreeRequirements) {
 
     // Indicate the minor requirements are unknown if it could not be found for the specified minor.
     return {
+      _id: `${minor.minorName} (Degree)`,
       type: "unknownMinorDegreeRequirements",
+      minor: {
+        minorName: getProgramName(minor.minorName) ?? minor.minorName,
+      },
+    };
+  });
+}
+
+/**
+ * Returns a new array populated with the admission requirements of the corresponding minors in
+ * `minors`.
+ *
+ * @param {[*]} minors
+ * @param {[*]} minorAdmissionRequirements
+ */
+function minorsToMinorAdmissionRequirements(minors, minorAdmissionRequirements) {
+  return minors.map((minor) => {
+    const admissionRequirements = minorAdmissionRequirements.find(
+      (admissionRequirements) =>
+        minor.minorName === admissionRequirements.minor.minorName &&
+        minor.degreeRequirementsVersion.semester === admissionRequirements.version.semester &&
+        minor.degreeRequirementsVersion.year === admissionRequirements.version.year
+    );
+
+    if (admissionRequirements) {
+      admissionRequirements.minor.minorName =
+        getProgramName(admissionRequirements.minor.minorName) ??
+        admissionRequirements.minor.minorName;
+      return admissionRequirements;
+    }
+
+    /**
+     * Indicate the minor admission requirements are unknown if it could not be found for the
+     * specified minor.
+     */
+    return {
+      _id: `${minor.minorName} (Admission)`,
+      type: "unknownMinorAdmissionRequirements",
       minor: {
         minorName: getProgramName(minor.minorName) ?? minor.minorName,
       },
