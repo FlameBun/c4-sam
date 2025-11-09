@@ -103,8 +103,6 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       plannedMajorAdmissionRequirementsQuery,
       plannedMinorAdmissionRequirementsQuery,
     ]);
-    logger.debug(plannedMajorAdmissionRequirements);
-    logger.debug(plannedMinorAdmissionRequirements);
 
     // Build list of classes to use for degree requirement evaluation
     const classes = knownClasses.map((knownClass) => ({
@@ -283,6 +281,7 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       },
     });
   } catch (error) {
+    logger.error(error);
     Result.failure(
       res,
       StatusCodes.INTERNAL_SERVER_ERROR,
