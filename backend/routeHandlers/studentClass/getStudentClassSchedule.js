@@ -4,6 +4,8 @@ import { logger } from "../../config/logger.js";
 import ClassModel from "../../models/classModel.js";
 import { getTermValue } from "../../services/termUtils.js";
 import Course from "../../models/courseModel.js";
+import RegistrationSchedule from "../../models/registrationScheduleModel.js";
+import { Student } from "../../models/userModel.js";
 
 export async function getStudentClassSchedule(req, res) {
   try {
@@ -13,7 +15,7 @@ export async function getStudentClassSchedule(req, res) {
     // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
     const currentTerm = { semester: "Fall", year: 2025 };
 
-    // enrolled classes
+    // 1. fetch enrolled classes
     const enrolledClassQuery = await ClassModel.find(
       {
         "enrolledStudents.student": authUser._id,
@@ -72,7 +74,7 @@ export async function getStudentClassSchedule(req, res) {
       sbuClass.course.title = nearestCourse.title;
     }
 
-    // waitlisted classes
+    // 2. fetch waitlisted classes
     const waitlistClassQuery = await ClassModel.find({
       waitlist: authUser._id,
       "term.semester": currentTerm.semester,
@@ -133,10 +135,44 @@ export async function getStudentClassSchedule(req, res) {
       sbuClass.waitlistPosition = index >= 0 ? index + 1 : null;
     }
 
+    // 3. fetch student's enrollment date
+    const student = await Student.findById(authUser._id).lean();
+    const { cumCredits, classStanding } = student;
+
+    const registrationSchedule = await RegistrationSchedule.findOne({
+      "term.semester": currentTerm.semester,
+      "term.year": currentTerm.year,
+    }).lean();
+
+    let enrollmentDate = null;
+
+    if (registrationSchedule && classStanding) {
+      console.log("here");
+      const thresholds = {
+        U1: registrationSchedule.thresholdU1,
+        U2: registrationSchedule.thresholdU2,
+        U3: registrationSchedule.thresholdU3,
+        U4: registrationSchedule.thresholdU4,
+      };
+
+      const threshold = thresholds[classStanding];
+
+      // determine priority based on whether student's credits exceed the threshold
+      const priority = cumCredits >= threshold ? "upper" : "lower";
+
+      const dateField = `${priority}${classStanding}EnrollmentDate`;
+
+      console.log(dateField);
+      console.log(registrationSchedule[dateField]);
+
+      enrollmentDate = registrationSchedule[dateField] || null;
+    }
+
     Result.success(res, StatusCodes.OK, "Success", {
       term: currentTerm,
       enrolledClassQuery,
       waitlistClassQuery,
+      enrollmentDate,
     });
   } catch (error) {
     logger.error(error);

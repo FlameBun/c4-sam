@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import AcademicCalendar from '../models/academicCalendarModel.js'
 import ShareMessages from '../models/shareMessages.js';
 import { logger } from '../config/logger.js';
+import RegistrationSchedule from '../models/registrationScheduleModel.js';
 
 export default class AcademicCalendarDao {
     /**
@@ -21,8 +22,16 @@ export default class AcademicCalendarDao {
                 // 2. Insert new academic calendar entries
                 const newAcademicCalendar = new AcademicCalendar(academic_calendar);
                 await newAcademicCalendar.save({ session });
+
+                // 3. Create a new RegistrationSchedule if it does not already exist
+                await RegistrationSchedule.updateOne(
+                    { "term.year": academic_calendar.term.year, "term.semester": academic_calendar.term.semester },
+                    { term: academic_calendar.term },
+                    { upsert: true }
+                );
             });
             logger.info(`Academic calendar imported successfully for ${academic_calendar.term.semester} ${academic_calendar.term.year}`);
+            logger.info(`Registration schedule created/updated successfully for ${academic_calendar.term.semester} ${academic_calendar.term.year}`);
             return {
                 success: true,
                 code: 200,
