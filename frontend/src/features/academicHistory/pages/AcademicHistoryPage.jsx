@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getStudentAcademicHistory } from "../api/getStudentAcademicHistory";
+import { gradeToPointValueMap } from "../../../../../backend/services/gradeToPointValueMap";
 import TermClassCard from "../components/TermClassCard";
 
 export default function AcademicHistoryPage() {
@@ -7,6 +8,10 @@ export default function AcademicHistoryPage() {
     queryKey: ["student-academic-history"],
     queryFn: () => getStudentAcademicHistory(),
   });
+
+  console.log(data);
+
+  let cumulativePoints = 0;
 
   return (
     <>
@@ -17,50 +22,90 @@ export default function AcademicHistoryPage() {
           <div className="mt-10 mb-3 flex border-b text-xs">
             <div className="text-[15px]">ACADEMIC HISTORY</div>
           </div>
+          {data.termGroups.map((term) => {
+            let termPoints = 0;
 
-          {data.semesters.map((sem) => (
-            <div>
-              <div className="rounded-full bg-[#6B000D]">
-                <p className="pl-3 text-[15px] text-white">{sem.semester}</p>
-              </div>
+            term.classes.forEach((cls) => {
+              termPoints += (gradeToPointValueMap[cls.grade] ?? 0) * (cls.credits ?? 0);
+            });
 
-              <div className="mt-4 grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] border-b text-[12px]">
-                <div className="text-center">COURSE</div>
-                <div className="text-center">TITLE</div>
-                <div className="text-center">ATTEMPTED</div>
-                <div className="text-center">GRADE</div>
-                <div className="text-center">POINTS</div>
-              </div>
+            cumulativePoints += termPoints;
 
+            return (
               <div>
-                {sem.classes.map((cls) => (
-                  <TermClassCard cls={cls} />
-                ))}
-              </div>
-
-              <div className="mt-3 grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] justify-end text-[14px]">
-                <div className="col-span-2 text-right">
-                  <span className="font-bold">Term GPA: </span>
-                  {sem.termGpa}
-                  <span className="mr-10 ml-25 font-bold">Term Total:</span>
+                <div className="rounded-full bg-[#6B000D]">
+                  <p className="pl-3 text-[14px] text-white">
+                    {term.term.semester} {term.term.year}
+                  </p>
                 </div>
-                <div className="text-center">{sem.termCredits}.000</div>
-                <div className="text-center"></div>
-                <div className="text-center"></div>
-              </div>
 
-              <div className="mt-3 mb-10 grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] justify-end text-[14px]">
-                <div className="col-span-2 text-right">
-                  <span className="font-bold">Cum. GPA: </span>
-                  {data.cumulativeGpa}
-                  <span className="mr-10 ml-25 font-bold">Cum. Total:</span>
+                <div className="mt-4 grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] border-b text-[12px]">
+                  <div className="text-center">COURSE</div>
+                  <div className="text-center">TITLE</div>
+                  <div className="text-center">ATTEMPTED</div>
+                  <div className="text-center">GRADE</div>
+                  <div className="text-center">POINTS</div>
                 </div>
-                <div className="text-center">{data.cumulativeCredits}.000</div>
-                <div className="text-center"></div>
-                <div className="text-center"></div>
+
+                <div>
+                  {term.classes.map((cls) => (
+                    <TermClassCard cls={cls} />
+                  ))}
+                </div>
+
+                <div className="mt-3 grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] justify-end text-[14px]">
+                  <div className="col-span-2 text-right">
+                    <span className="font-bold">Term GPA: </span>
+                    {term.termGpa.toFixed(2)}
+                    <span className="mr-10 ml-25 font-bold">Term Total:</span>
+                  </div>
+                  <div className="text-center">{term.termCredits}.000</div>
+                  <div className="text-center">{term.termCredits}.000</div>
+                  <div className="text-center">{termPoints.toFixed(3)}</div>
+                </div>
+
+                <div className="mt-3 mb-10 grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] justify-end text-[14px]">
+                  <div className="col-span-2 text-right">
+                    <span className="font-bold">Cum. GPA: </span>
+                    {term.cumGpa.toFixed(2)}
+                    <span className="mr-10 ml-25 font-bold">Cum. Total:</span>
+                  </div>
+                  <div className="text-center">{term.cumCredits}.000</div>
+                  <div className="text-center">{term.cumCredits}.000</div>
+                  <div className="text-center">{cumulativePoints.toFixed(3)}</div>
+                </div>
               </div>
+            );
+          })}
+          <div className="rounded-full bg-[#6B000D]">
+            <p className="pl-3 text-[14px] text-white">Transfer Credits</p>
+          </div>
+          <div className="mt-4 grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] border-b text-[12px]">
+            <div className="text-center">COURSE</div>
+            <div className="text-center">TITLE</div>
+            <div className="text-center">ATTEMPTED</div>
+            <div className="text-center">GRADE</div>
+            <div className="text-center">POINTS</div>
+          </div>
+
+          {data.transferCourseData?.transferCourses.map((course) => (
+            <div className="grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] border-b border-[#bebebe] py-3 text-[14px]">
+              <div className="text-center">{course.class}</div>
+              <div className="text-center"></div>
+              <div className="text-center">{course.credits}.000</div>
+              <div className="text-center">{course.grade}</div>
+              <div className="text-center">0.000</div>
             </div>
           ))}
+
+          <div className="mt-3 mb-10 grid grid-cols-[1.5fr_4fr_1fr_1fr_1fr] justify-end text-[14px]">
+            <div className="col-span-2 text-right">
+              <span className="mr-10 ml-25 font-bold">Transfer Total:</span>
+            </div>
+            <div className="text-center">{data.transferCourseData?.transferCredits}.000</div>
+            <div className="text-center"></div>
+            <div className="text-center">0.000</div>
+          </div>
         </div>
       )}
     </>
