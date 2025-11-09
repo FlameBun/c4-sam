@@ -231,12 +231,7 @@ const studentSchema = new Schema({
             type: Schema.Types.ObjectId,
             ref: "Class",
             required: true,
-          },
-          isWaiting: {
-            type: Boolean,
-            required: true,
-            default: false,
-          },
+          }
         },
         { _id: false }
       ),

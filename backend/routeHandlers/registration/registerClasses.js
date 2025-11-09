@@ -90,9 +90,6 @@ export async function registerClasses(req, res) {
           // Calculate waitlist capacity as 20% of room capacity (enrolledCapacity)
           const calculatedWaitlistCapacity = Math.floor(currentClass.enrolledCapacity * 0.20);
           const effectiveWaitlistCapacity = Math.max(currentClass.waitlistCapacity, calculatedWaitlistCapacity);
-          
-          // Check if student wants to be on waitlist and if there's room
-          const isWaitingEnabled = cartItem.isWaiting === true;
           const hasWaitlistRoom = currentClass.waitlist.length < effectiveWaitlistCapacity;
           
           // Check if student is already on waitlist
@@ -100,7 +97,19 @@ export async function registerClasses(req, res) {
             (waitlistedId) => waitlistedId.toString() === studentId.toString()
           );
           
-          if (isWaitingEnabled && hasWaitlistRoom && !alreadyOnWaitlist) {
+          if (alreadyOnWaitlist) {
+            registrationResults.push({
+              classId: classId.toString(),
+              courseInfo: currentClass.course,
+              section: currentClass.section,
+              success: false,
+              message: "Already on waitlist for this class."
+            });
+            classesToRemoveFromCart.push(classId);
+            continue;
+          }
+
+          if (hasWaitlistRoom) {
             // Add student to waitlist
             currentClass.waitlist.push(studentId);
             
@@ -118,16 +127,6 @@ export async function registerClasses(req, res) {
             
             classesToRemoveFromCart.push(classId);
             continue;
-          } else if (alreadyOnWaitlist) {
-            registrationResults.push({
-              classId: classId.toString(),
-              courseInfo: currentClass.course,
-              section: currentClass.section,
-              success: false,
-              message: "Already on waitlist for this class."
-            });
-            classesToRemoveFromCart.push(classId);
-            continue;
           } else if (!hasWaitlistRoom) {
             registrationResults.push({
               classId: classId.toString(),
@@ -135,16 +134,6 @@ export async function registerClasses(req, res) {
               section: currentClass.section,
               success: false,
               message: "Class is full and waitlist is also full."
-            });
-            classesToKeepInCart.push(classId);
-            continue;
-          } else {
-            registrationResults.push({
-              classId: classId.toString(),
-              courseInfo: currentClass.course,
-              section: currentClass.section,
-              success: false,
-              message: "Class is full. Enable 'isWaiting' when adding to cart to join the waitlist."
             });
             classesToKeepInCart.push(classId);
             continue;

@@ -6,8 +6,8 @@ import ClassModel from "../../models/classModel.js";
  * Request body should contain:
  * {
  *   courses: [
- *     { classId: "class_id_1", isWaiting: false },
- *     { classId: "class_id_2", isWaiting: true },
+ *     { classId: "class_id_1" },
+ *     { classId: "class_id_2" },
  *     ...
  *   ]
  * }
@@ -49,8 +49,7 @@ export async function addToShoppingCart(req, res) {
     // Process each course to add
     for (const courseItem of courses) {
       try {
-        const { classId, isWaiting = false } = courseItem;
-
+        const { classId } = courseItem;
         // Validate classId
         if (!classId) {
           additionResults.push({
@@ -105,19 +104,63 @@ export async function addToShoppingCart(req, res) {
           continue;
         }
 
+        let waitlistInfo = null;
+
+        const isClassFull = classDoc.enrolledStudents.length >= classDoc.enrolledCapacity;
+
+        if (isClassFull) {
+          const calculatedWaitlistCapacity = Math.floor(classDoc.enrolledCapacity * 0.20);
+          const effectiveWaitlistCapacity = Math.max(classDoc.waitlistCapacity, calculatedWaitlistCapacity);
+          const hasWaitlistRoom = classDoc.waitlist.length < effectiveWaitlistCapacity;
+          const alreadyOnWaitlist = classDoc.waitlist.some(
+            (waitlistedId) => waitlistedId.toString() === studentId.toString()
+          );
+
+          if (alreadyOnWaitlist) {
+            additionResults.push({
+              classId: classId.toString(),
+              courseInfo: classDoc.course,
+              section: classDoc.section,
+              success: false,
+              message: "Already on waitlist for this class."
+            });
+            continue;
+          }
+
+          if (!hasWaitlistRoom) {
+            additionResults.push({
+              classId: classId.toString(),
+              courseInfo: classDoc.course,
+              section: classDoc.section,
+              success: false,
+              message: "Class is full and waitlist is also full."
+            });
+            continue;
+          }
+
+          classDoc.waitlist.push(studentId);
+          await classDoc.save();
+          waitlistInfo = {
+            addedToWaitlist: true,
+            waitlistPosition: classDoc.waitlist.length
+          };
+        }
+
         // Add to shopping cart
         student.shoppingCart.push({
-          classId: classId,
-          isWaiting: isWaiting
+          classId: classId
         });
 
         additionResults.push({
           classId: classId.toString(),
           courseInfo: classDoc.course,
           section: classDoc.section,
-          isWaiting: isWaiting,
+          addedToWaitlist: waitlistInfo?.addedToWaitlist || false,
+          waitlistPosition: waitlistInfo?.waitlistPosition || null,
           success: true,
-          message: "Successfully added to shopping cart."
+          message: waitlistInfo
+            ? "Class is full. Successfully added to waitlist."
+            : "Successfully added to shopping cart."
         });
 
       } catch (courseError) {
