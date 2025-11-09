@@ -22,7 +22,7 @@ registrationRouter.post(
 
 // Remove financial/advising hold from specified student
 registrationRouter.post(
-  "place-hold",
+  "remove-hold",
   authorize(["registrar", "academic_advisor"]),
   removeRegistrationHold
 );
