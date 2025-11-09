@@ -6,12 +6,12 @@ export default function CourseCatalogPage() {
     const [prefix, setPrefix] = useState('');
     const [codeNumber, setCodeNumber] = useState('');
     const [type, setType] = useState('');
+    const [combinedFilter, setCombinedFilter] = useState('');
     const [keyword, setKeyword] = useState('');
     const [wholeWord, setWholeWord] = useState(true);
 
     // State for dropdown options
     const [prefixOptions, setPrefixOptions] = useState([]);
-    const [typeOptions, setTypeOptions] = useState([]);
 
     // State for results
     const [courses, setCourses] = useState([]);
@@ -27,8 +27,17 @@ export default function CourseCatalogPage() {
     // Fetch prefixes and types on component mount
     useEffect(() => {
         fetchPrefixes();
-        fetchCourseTypes();
     }, []);
+
+    useEffect(() => {
+        if (prefix) {
+            setCombinedFilter(prefix);
+        } else if (type) {
+            setCombinedFilter(type);
+        } else {
+            setCombinedFilter('');
+        }
+    }, [prefix, type]);
 
     const fetchPrefixes = async () => {
         try {
@@ -36,15 +45,6 @@ export default function CourseCatalogPage() {
             setPrefixOptions(data);
         } catch (err) {
             console.error('Error loading prefixes:', err);
-        }
-    };
-
-    const fetchCourseTypes = async () => {
-        try {
-            const data = await courseService.getCourseTypes();
-            setTypeOptions(data);
-        } catch (err) {
-            console.error('Error loading course types:', err);
         }
     };
 
@@ -102,6 +102,34 @@ export default function CourseCatalogPage() {
         setSelectedCourse(null);
     };
 
+    const combinedFilterOptions = prefixOptions.map(({ code, name }) => ({
+        label: name ? `${code} - ${name}` : code,
+        value: code,
+    }));
+
+    const handleCombinedFilterChange = (value) => {
+        setCombinedFilter(value);
+
+        if (!value) {
+            setPrefix('');
+            setType('');
+            return;
+        }
+
+        setPrefix(value);
+        setType(value);
+    };
+
+    const selectedPrefixOption = prefixOptions.find((option) => option.code === (prefix || type));
+    const filterHeading = (() => {
+        if (prefix || type) {
+            const code = selectedPrefixOption?.code || prefix || type;
+            const name = selectedPrefixOption?.name;
+            return `${code}${name ? ` - ${name}` : ''} Courses`;
+        }
+        return 'All Courses';
+    })();
+
     return (
         <div className="mx-auto min-h-screen bg-white p-6">
             {/* Header */}
@@ -150,19 +178,19 @@ export default function CourseCatalogPage() {
 
                     {/* Filter Form */}
                     <div className="mb-4">
-                        <div className="mb-4 grid grid-cols-4 gap-4">
-                            {/* Prefix */}
+                        <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                            {/* Prefix / Type */}
                             <div>
-                                <label className="mb-1 block text-sm font-medium">Prefix:</label>
+                                <label className="mb-1 block text-sm font-medium">Prefix / Type:</label>
                                 <select
-                                    value={prefix}
-                                    onChange={(e) => setPrefix(e.target.value)}
+                                    value={combinedFilter}
+                                    onChange={(e) => handleCombinedFilterChange(e.target.value)}
                                     className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#29A8AB] focus:outline-none focus:ring-1 focus:ring-[#29A8AB]"
                                 >
-                                    <option value="">All Prefixes</option>
-                                    {prefixOptions.map((prefixOption) => (
-                                        <option key={prefixOption} value={prefixOption}>
-                                            {prefixOption}
+                                    <option value="">All Prefixes &amp; Types</option>
+                                    {combinedFilterOptions.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
                                         </option>
                                     ))}
                                 </select>
@@ -177,23 +205,6 @@ export default function CourseCatalogPage() {
                                     onChange={(e) => setCodeNumber(e.target.value)}
                                     className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#29A8AB] focus:outline-none focus:ring-1 focus:ring-[#29A8AB]"
                                 />
-                            </div>
-
-                            {/* Type */}
-                            <div>
-                                <label className="mb-1 block text-sm font-medium">Type:</label>
-                                <select
-                                    value={type}
-                                    onChange={(e) => setType(e.target.value)}
-                                    className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#29A8AB] focus:outline-none focus:ring-1 focus:ring-[#29A8AB]"
-                                >
-                                    <option value="">All Types</option>
-                                    {typeOptions.map((typeOption) => (
-                                        <option key={typeOption.code} value={typeOption.code}>
-                                            {typeOption.name}
-                                        </option>
-                                    ))}
-                                </select>
                             </div>
 
                             {/* Keyword or Phrase */}
@@ -252,9 +263,7 @@ export default function CourseCatalogPage() {
                 <div className="mt-8">
                     {/* Results Header */}
                     <div className="mb-4 flex items-center justify-between">
-                        <h2 className="text-2xl font-bold">
-                            {prefix ? `${prefix} Courses` : 'All Courses'}
-                        </h2>
+                        <h2 className="text-2xl font-bold">{filterHeading}</h2>
                         {pagination && (
                             <p className="text-sm text-gray-600">
                                 Showing {courses.length} of {pagination.totalCourses} courses (Page{' '}

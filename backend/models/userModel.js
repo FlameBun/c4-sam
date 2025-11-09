@@ -225,10 +225,16 @@ const studentSchema = new Schema({
   },
   shoppingCart: {
     type: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Class",
-      },
+      new Schema(
+        {
+          classId: {
+            type: Schema.Types.ObjectId,
+            ref: "Class",
+            required: true,
+          }
+        },
+        { _id: false }
+      ),
     ],
     required: true,
     default: [],
