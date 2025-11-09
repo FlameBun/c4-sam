@@ -158,10 +158,15 @@ function CourseSet({ requirement, nestedLevel }) {
   }
 
   // May be necessary to span header cell to the next row
-  const rowSpanNum =
-    requirement.status === "unsatisfied"
-      ? satisfiedAndInProgressClasses.length + 1
-      : satisfiedAndInProgressClasses.length;
+  let rowSpanNum;
+  if (requirement.type === "courseSetGpaFulfillment") {
+    rowSpanNum = Math.max(1, satisfiedAndInProgressClasses.length);
+  } else {
+    rowSpanNum =
+      requirement.status === "unsatisfied"
+        ? satisfiedAndInProgressClasses.length + 1
+        : satisfiedAndInProgressClasses.length;
+  }
 
   let numClassesLeft;
   if (requirement.type === "courseSet") {
