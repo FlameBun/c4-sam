@@ -78,7 +78,7 @@ export default function ImportHistory({ activeTabRoute }) {
                   onClick={canTriggerModal ? () => setSelectedImportLog(importLog) : null}
                 >
                   <div className="flex flex-col items-start gap-0.5">
-                    <div className="text-[9px] text-[#6B000D]">
+                    <div className="text-[10px] text-[#6B000D]">
                       {formatDate(importLog.createdAt)}
                     </div>
                     {activeTabRoute !== "course-catalog" ? (

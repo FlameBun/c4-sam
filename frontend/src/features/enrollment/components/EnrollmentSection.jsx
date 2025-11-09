@@ -5,6 +5,7 @@ import { LiaEditSolid } from "react-icons/lia";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FaRegCircleCheck } from "react-icons/fa6";
 import WaitlistIcon from "../assets/WaitlistIcon";
+import { useState, useEffect } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
@@ -12,12 +13,53 @@ import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
 export default function EnrollmentSection() {
   const navigate = useNavigate();
 
+  const [enrollmentDate, setEnrollmentDate] = useState(null);
+  const [enrollmentTime, setEnrollmentTime] = useState(null);
+
   const { data, isFetching } = useQuery({
     queryKey: ["student-classes"],
     queryFn: () => getStudentClassSchedule(),
   });
 
-  console.log(data);
+  useEffect(() => {
+    if (data?.enrollmentDate) {
+      const dateObj = new Date(data.enrollmentDate);
+
+      const year = dateObj.getUTCFullYear();
+      const monthNames = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      const month = monthNames[dateObj.getUTCMonth()];
+      const day = dateObj.getUTCDate();
+
+      // ordinal suffix to the day
+      const getOrdinal = (n) => {
+        const s = ["th", "st", "nd", "rd"];
+        const v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+      };
+
+      const formattedDate = `${month} ${getOrdinal(day)}, ${year}`;
+      const formattedTime = "12:00 AM";
+
+      setEnrollmentDate(formattedDate);
+      setEnrollmentTime(formattedTime);
+    } else {
+      setEnrollmentDate("-- / -- / ----");
+      setEnrollmentTime("-- : --");
+    }
+  }, [data]);
 
   return (
     <>
@@ -205,10 +247,10 @@ export default function EnrollmentSection() {
           <div className="border-b text-[15px]">ENROLLMENT DATE</div>
           <div className="mt-3.5 flex justify-between">
             <div>
-              <p className="text-[15px] text-[#6b000d]">April 2nd, 2025</p>
-              <div className="mt-0.5 flex">
+              <p className="text-[15px] text-[#6b000d]">{enrollmentDate}</p>
+              <div className="mt-0.5 flex items-center">
                 <MdAccessTime />
-                <p className="ml-1 text-[12px]">9:00 AM EST</p>
+                <p className="ml-1 text-[13px]">{enrollmentTime}</p>
               </div>
             </div>
 

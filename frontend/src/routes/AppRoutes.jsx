@@ -17,6 +17,7 @@ import AcademicHistoryPage from "../features/academicHistory/pages/academicHisto
 import SchedulePlanningPage from "../features/schedulePlanning/pages/SchedulePlanningPage";
 import ClassRosterPage from "../features/classRoster/pages/ClassRosterPage";
 import ProgramChangeRequestsPage from "../features/requests/pages/ProgramChangeRequestsPage";
+import RegistrationSchedule from "../features/registrationSchedule/pages/RegistrationSchedule";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -118,6 +119,15 @@ export default function AppRoutes() {
           element={
             <Layout>
               <UsersPage />
+            </Layout>
+          }
+        />
+
+        <Route
+          path="/registration-schedule"
+          element={
+            <Layout>
+              <RegistrationSchedule />
             </Layout>
           }
         />

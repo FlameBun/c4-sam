@@ -24,10 +24,10 @@ function Navbar({ role }) {
         pathPrefix: "/search/users",
       },
       {
-        label: "ENROLLMENT DATES",
+        label: "REGISTRATION SCHEDULE",
         icon: SchedulePlanningIcon,
-        path: "/enrollment-dates",
-        pathPrefix: "/enrollment-dates",
+        path: "/registration-schedule",
+        pathPrefix: "/registration-schedule",
       },
       {
         label: "COURSE CATALOG",
