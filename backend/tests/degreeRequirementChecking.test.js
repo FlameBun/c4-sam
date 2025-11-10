@@ -1,0 +1,506 @@
+import request from "supertest";
+import { StatusCodes } from "http-status-codes";
+import { app } from "../expressApp.js";
+import { User } from "../models/userModel.js";
+import ClassModel from "../models/classModel.js";
+import Course from "../models/courseModel.js";
+import { DegreeRequirements } from "../models/degreeRequirementsModel.js";
+import { seedDb } from "./utils/seedDb.js";
+import { createAuthToken } from "./utils/createAuthToken.js";
+import { logger } from "../config/logger.js";
+import { calculateCumGpa } from "../services/calculateCumGpa.js";
+
+const endpointPath = "/api/degree-requirements/status";
+const gradesAtLeastC = ["A", "A-", "B+", "B", "B-", "C+", "C"];
+const gradesAtLeastD = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D"];
+
+describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status)", () => {
+  let justin;
+  let amanda;
+
+  beforeAll(async () => {
+    // Initialize database with necessary items for degree requirement checking
+    const testData = await seedDb([
+      { model: User, fixtureName: "students" },
+      { model: ClassModel, fixtureName: "classes" },
+      { model: Course, fixtureName: "courses" },
+      { model: DegreeRequirements, fixtureName: "degreeRequirements" },
+    ]);
+
+    // Make authentication tokens for Justin and Amanda
+    [justin, amanda] = testData.students.map((student) => ({
+      ...student,
+      authToken: createAuthToken({
+        _id: student._id.toString(),
+        role: "student",
+      }),
+    }));
+  });
+
+  /**
+   * Goal: Ensure that passing either CSE 215 or CSE 150 with at least a C can satisfy the CSE
+   * requirement "Foundations of Computer Science".
+   *
+   * Scenario: Justin has taken CSE 215 but not CSE 150, and Amanda has taken CSE 150 but not CSE
+   * 215. They both have passed their courses with an A. SAM is evaluating the classes they have
+   * taken to see if they satisfy the CSE requirement "Foundations of Computer Science", which
+   * requires at least a C in either CSE 215 or CSE 150.
+   *
+   * Pass Criteria: For both Justin and Amanda, the status of the requirement should be "satisfied",
+   * the class they have taken should appear under `satisfiedClasses`, and the class should be
+   * passed with at least a C.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Marks "Foundations of Computer Science" as satisfied when completing either CSE 215 or CSE 150 with at least a C.`, async () => {
+    let csRequirements;
+    let foundOfCsReq;
+    let satisfiedClass;
+
+    // Get "Foundations of Computer Science" status for Justin
+    csRequirements = await getCsRequirements(justin);
+    foundOfCsReq = csRequirements[1];
+    expect(foundOfCsReq.name).toBe("Foundations of Computer Science");
+
+    // Verify the requirement was satisfied with CSE 215 with at least a C
+    expect(foundOfCsReq.status).toEqual("satisfied");
+    expect(foundOfCsReq.satisfiedClasses).toHaveLength(1);
+    satisfiedClass = foundOfCsReq.satisfiedClasses[0];
+    expect(
+      gradesAtLeastC.includes(satisfiedClass.grade) &&
+        satisfiedClass.course.subject === "CSE" &&
+        satisfiedClass.course.courseNum === 215
+    ).toBe(true);
+
+    // Get "Foundations of Computer Science" status for Amanda
+    csRequirements = await getCsRequirements(amanda);
+    foundOfCsReq = csRequirements[1];
+    expect(foundOfCsReq.name).toBe("Foundations of Computer Science");
+
+    // Verify the requirement was satisfied with CSE 150 with at least a C
+    expect(foundOfCsReq.status).toEqual("satisfied");
+    expect(foundOfCsReq.satisfiedClasses).toHaveLength(1);
+    satisfiedClass = foundOfCsReq.satisfiedClasses[0];
+    expect(
+      gradesAtLeastC.includes(satisfiedClass.grade) &&
+        satisfiedClass.course.subject === "CSE" &&
+        satisfiedClass.course.courseNum === 150
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that completing the PHY 131/133 combination with at least D's in both classes
+   * satisfies the CSE requirement "Science Lecture/Laboratory (At Least D)".
+   *
+   * Scenario: Justin has passed PHY 131 and PHY 133 with a D and a C respectively. SAM is
+   * evaluating the classes he has taken to see if they satisfy the CSE requirement "Science
+   * Lecture/Laboratory (At Least D)," which requires the completion of one of eight natural science
+   * lecture/laboratory combinations (e.g., PHY 131/133, BIO 201/204, etc.), where both classes in
+   * the combination must be passed with at least a D.
+   *
+   * Pass Criteria: For Justin, the status of the requirement should be "satisfied", PHY 131 and PHY
+   * 133 should appear under `satisfiedClasses` in the first course set of `satisfiedCourseSets`,
+   * and both classes should be passed with at least a D.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Marks "Science Lecture/Laboratory (At Least D)" as satisfied when completing PHY 131 and PHY 133 with at least a D.`, async () => {
+    // Get "Science Lecture/Laboratory (At Least D)" status
+    const csRequirements = await getCsRequirements(justin);
+    const scienceCombinationReq = csRequirements[14];
+    expect(scienceCombinationReq.name).toBe("Science Lecture/Laboratory (At Least D)");
+
+    // Verify the requirement is satisfied
+    expect(scienceCombinationReq.status).toEqual("satisfied");
+
+    // Verify the requirement is satisfied with just the PHY 131/133 combination with at least D's
+    expect(scienceCombinationReq.satisfiedCourseSets).toHaveLength(1);
+    const { satisfiedClasses } = scienceCombinationReq.satisfiedCourseSets[0];
+    expect(satisfiedClasses).toHaveLength(2);
+    expect(
+      satisfiedClasses.every((cls) => gradesAtLeastD.includes(cls.grade)) &&
+        checkClassesContainCourse(satisfiedClasses, "PHY", 131) &&
+        checkClassesContainCourse(satisfiedClasses, "PHY", 133)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that completing a transfer course that is equivalent to CSE 220 at SBU satisfies
+   * the CSE requirement "Systems Fundamentals I".
+   *
+   * Scenario: Justin has not taken CSE 220 at SBU but has taken a course at another institution
+   * that is equivalent to CSE 220 and passed it with an A. SAM is evaluating Justin's classes and
+   * transfer courses to see if they satisfy the CSE requirement "Systems Fundamentals I", which
+   * requires the completion of only CSE 220 with at least a C.
+   *
+   * Pass Criteria: For Justin, the status of the requirement should be "satisfied", the only class
+   * under `satisfiedClasses` should be of type "transferCourse", that class should pertain to CSE
+   * 220, and it should be passed with at least a C.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Marks "Systems Fundamentals I" as satisfied with a transfer course equivalent to CSE 220 with at least a C.`, async () => {
+    // Get "Systems Fundamentals I" status
+    const csRequirements = await getCsRequirements(justin);
+    const sysFundamentalsReq = csRequirements[2];
+    expect(sysFundamentalsReq.name).toBe("Systems Fundamentals I");
+
+    // Verify the requirement is satisfied
+    expect(sysFundamentalsReq.status).toEqual("satisfied");
+
+    // Verify the requirement is satisfied with the equivalent CSE 220 transfer course with at least a C
+    expect(sysFundamentalsReq.satisfiedClasses).toHaveLength(1);
+    const satisfiedClass = sysFundamentalsReq.satisfiedClasses[0];
+    expect(
+      satisfiedClass.type === "transferCourse" &&
+        gradesAtLeastC.includes(satisfiedClass.grade) &&
+        checkClassesContainCourse([satisfiedClass], "CSE", 220)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that being in-progress of taking CSE 416 sets a pending status for the CSE
+   * requirement "Software Engineering".
+   *
+   * Scenario: Justin is in-progress of taking CSE 416. SAM is evaluating Justin's classes to see
+   * if they satisfy the CSE requirement "Software Engineering," which requires the completion of
+   * only CSE 416 with at least a C.
+   *
+   * Pass Criteria: For Justin, the status of the requirement should be "pending", there should be
+   * no classes under `satisfiedClasses`, there should be only one class under `inProgressClasses`
+   * which is CSE 416 with a grade of null.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Marks "Software Engineering" as pending when in-progress of taking CSE 416.`, async () => {
+    // Get "Software Engineering" status
+    const csRequirements = await getCsRequirements(justin);
+    const sweReq = csRequirements[8];
+    expect(sweReq.name).toBe("Software Engineering");
+
+    // Verify the requirement is pending
+    expect(sweReq.status).toEqual("pending");
+
+    // Verify the requirement is pending with CSE 416 in-progress of being taken
+    expect(sweReq.satisfiedClasses).toHaveLength(0); // Only CSE 416 can satisfy this requirement
+    expect(sweReq.inProgressClasses).toHaveLength(1);
+    const inProgressClass = sweReq.inProgressClasses[0];
+    expect(
+      inProgressClass.grade === null && checkClassesContainCourse([inProgressClass], "CSE", 416)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: For a requirement that requires the completion of multiple classes, ensure that being
+   * in-progress of taking a class that ultimately would satisfy the requirement if passed with an
+   * adequate grade sets the status of the requirement to pending.
+   *
+   * Scenario: Justin has passed only three science classes, PHY 131, PHY 133, and CHE 152, earning
+   * a total of 8 credits. He is also in-progress of taking CHE 154, which would earn him 2 credits
+   * if completed with an adequate grade. SAM is evaluating Justin's classes to see if they satisfy
+   * the CSE requirement "9+ Credits in All Natural Science Courses Taken," which requires at least
+   * 9 credits earned in natural science courses. If Justin completes CHE 154 without issues, he
+   * would finish satisfying the requirement.
+   *
+   * Pass Criteria: For Justin, the status of the requirement should be "pending", PHY 131, PHY 133,
+   * and CHE 152 should be under `satisfiedClasses`, there should be only one class under
+   * `inProgressClasses` which is CHE 154 with a grade of null.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure "9+ Credits in All Natural Science Courses Taken" is pending when only PHY 131, PHY 133, and CHE 152, have been completed while CHE 154 is in-progress.`, async () => {
+    // Get "9+ Credits in All Natural Science Courses Taken" status
+    const csRequirements = await getCsRequirements(justin);
+    const creditReq = csRequirements[15];
+    expect(creditReq.name).toBe("9+ Credits in All Natural Science Courses Taken");
+
+    // Verify the requirement is pending
+    expect(creditReq.status).toEqual("pending");
+
+    // Verify PHY 131, PHY 133, and CHE 152 already satisfy the requirement, while CHE 154 is
+    // in-progress to completely satisfy the requirement
+    const { satisfiedClasses, inProgressClasses } = creditReq;
+    expect(satisfiedClasses).toHaveLength(3);
+    expect(inProgressClasses).toHaveLength(1);
+    expect(
+      checkClassesContainCourse(satisfiedClasses, "PHY", 131) &&
+        checkClassesContainCourse(satisfiedClasses, "PHY", 133) &&
+        checkClassesContainCourse(satisfiedClasses, "CHE", 152) &&
+        checkClassesContainCourse(inProgressClasses, "CHE", 154) &&
+        inProgressClasses[0].grade === null
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that not having taken CSE 303 nor CSE 350 sets an unsatisfied status for the CSE
+   * requirement "Theory of Computation".
+   *
+   * Scenario: Justin has never taken CSE 303 or CSE 350. SAM is evaluating Justin's classes to see
+   * if they satisfy the CSE requirement "Theory of Computation," which requires the completion of
+   * either CSE 303 or CSE 350 with at least a C.
+   *
+   * Pass Criteria: For Justin, the status of the requirement should be "unsatisfied".
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Marks "Theory of Computation" as unsatisfied when neither CSE 303 nor CSE 350 have been completed.`, async () => {
+    // Get "Theory of Computation" status
+    const csRequirements = await getCsRequirements(justin);
+    const theoryOfCompReq = csRequirements[3];
+    expect(theoryOfCompReq.name).toBe("Theory of Computation");
+
+    // Verify the requirement is unsatisfied
+    expect(theoryOfCompReq.status).toEqual("unsatisfied");
+  });
+
+  /**
+   * Goal: Ensure that completing CSE 320 with less than a C still makes the CSE requirement "Systems
+   * Fundamentals II" unsatisfied.
+   *
+   * Scenario: Justin has completed CSE 320 but with a grade of C-. SAM is evaluating Justin's
+   * classes to see if they satisfy the CSE requirement "Systems Fundamentals II," which requires
+   * the completion of only CSE 320 with at least a C.
+   *
+   * Pass Criteria: For Justin, the status of the requirement should be "unsatisfied".
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Marks "Systems Fundamentals II" as unsatisfied when completing CSE 320 with a C-.`, async () => {
+    // Get "Systems Fundamentals II" status
+    const csRequirements = await getCsRequirements(justin);
+    const sysFundamentalsReq = csRequirements[6];
+    expect(sysFundamentalsReq.name).toBe("Systems Fundamentals II");
+
+    // Verify the requirement is unsatisfied
+    expect(sysFundamentalsReq.status).toEqual("unsatisfied");
+  });
+
+  /**
+   * Goal: Ensure that CSE 301 cannot be used to help satisfy the CSE requirement "Computer Science
+   * Electives".
+   *
+   * Scenario: Justin has completed CSE 301 with a grade of A. SAM is evaluating Justin's
+   * classes to see if they can satisfy the CSE requirement "Computer Science Electives," which
+   * requires four classes in any CSE upper-division courses EXCEPT for CSE 300, 301, 312, 475,
+   * 495, and 496.
+   *
+   * Pass Criteria: For Justin, CSE 301 should NOT be in the list of `satisfiedClasses` or
+   * `inProgressClasses` for this requirement.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure CSE 301 is not in the list of classes that satisfy "Computer Science Electives".`, async () => {
+    // Get "Computer Science Electives" status
+    const csRequirements = await getCsRequirements(justin);
+    const csElectivesReq = csRequirements[9];
+    expect(csElectivesReq.name).toBe("Computer Science Electives");
+
+    // Verify CSE 301 is not one of the courses that satisfy the requirement or are in-progress of
+    // satisfying the requirement
+    const { satisfiedClasses, inProgressClasses } = csElectivesReq;
+    expect(
+      !checkClassesContainCourse(satisfiedClasses, "CSE", 301) &&
+        !checkClassesContainCourse(inProgressClasses, "CSE", 301)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that CSE 316 nor CSE 416 can be used to help satisfy the CSE requirement "Computer
+   * Science Electives".
+   *
+   * Scenario: Justin has completed CSE 316 with a grade of A and is in-progress of taking CSE 416.
+   * SAM is evaluating Justin's classes to see if they can satisfy the CSE requirement "Computer
+   * Science Electives," which requires four classes in any CSE upper-division courses EXCEPT for
+   * CSE 300, 301, 312, 475, 495, and 496. However, classes that are used to satisfy top-level
+   * requirements that precede "Computer Science Electives" (e.g., "Fundamentals of Software
+   * Development" and "Software Engineering") in the degree requirements list cannot be used to
+   * satisfy "Computer Science Electives."
+   *
+   * Pass Criteria: For Justin, CSE 316 nor CSE 416 should be in the list of `satisfiedClasses` or
+   * `inProgressClasses` for this requirement.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure CSE 316 nor CSE 416 is in the list of classes that satisfy "Computer Science Electives".`, async () => {
+    // Get "Computer Science Electives" status
+    const csRequirements = await getCsRequirements(justin);
+    const csElectivesReq = csRequirements[9];
+    expect(csElectivesReq.name).toBe("Computer Science Electives");
+
+    // Verify CSE 316 nor CSE 416 are not used as courses that satisfy the requirement or are
+    // in-progress of satisfying the requirement
+    const { satisfiedClasses, inProgressClasses } = csElectivesReq;
+    expect(
+      !checkClassesContainCourse(satisfiedClasses, "CSE", 316) &&
+        !checkClassesContainCourse(satisfiedClasses, "CSE", 416) &&
+        !checkClassesContainCourse(inProgressClasses, "CSE", 316) &&
+        !checkClassesContainCourse(inProgressClasses, "CSE", 416)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure the CSE requirement "2.00+ GPA in All Natural Science Courses Taken" is
+   * satisfied when all the natural science courses taken totally average at least a 2.00 GPA.
+   *
+   * Scenario: The only natural science courses completed by Amanda are BIO 201 with a "P", PHY 131
+   * with a D, PHY 133 with a C, CHE 152 with a C, and CHE 154 with an A. In total, their average
+   * GPA is a 2.10. SAM is evaluating Amanda's classes to see if they satisfy the CSE requirement
+   * "2.00+ GPA in All Natural Science Courses Taken."
+   *
+   * Pass Criteria: For Amanda, the requirement should be satisfied, and all the classes under
+   * `satisfiedClasses`, which are all the natural science classes Amanda has completed regardless
+   * of grade, have an average GPA of at least 2.00.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure "2.00+ GPA in All Natural Science Courses Taken" is satisfied when the science courses taken in total average at least a 2.00 GPA.`, async () => {
+    // Get "2.00+ GPA in All Natural Science Courses Taken" status
+    const csRequirements = await getCsRequirements(amanda);
+    const gpaReq = csRequirements[16];
+    expect(gpaReq.name).toBe("2.00+ GPA in All Natural Science Courses Taken");
+
+    // Verify the requirement is unsatisfied
+    expect(gpaReq.status).toEqual("satisfied");
+
+    // Satisfied classes in this case are just all completed science classes, regardless of grade
+    const { satisfiedClasses } = gpaReq;
+
+    // Verify the classes have at least a 2.00 GPA
+    expect(calculateCumGpa(satisfiedClasses)).toBeGreaterThanOrEqual(2);
+  });
+
+  /**
+   * Goal: Ensure the CSE requirement "2.00+ GPA in All Natural Science Courses Taken" is
+   * unsatisfied when all the natural science courses taken totally average less than a 2.00 GPA.
+   *
+   * Scenario: The only natural science courses completed by Justin are BIO 201 with a "P", PHY 131
+   * with a D, PHY 133 with a C, and CHE 152 with a C. In total, their average GPA is a 1.63. SAM is
+   * evaluating Justin's classes to see if they satisfy the CSE requirement "2.00+ GPA in All
+   * Natural Science Courses Taken."
+   *
+   * Pass Criteria: For Justin, the requirement should be unsatisfied, and all the classes under
+   * `satisfiedClasses`, which are all the natural science classes Justin has completed regardless
+   * of grade, have an average GPA of less than 2.00.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure "2.00+ GPA in All Natural Science Courses Taken" is unsatisfied when the science courses taken in total average less than a 2.00 GPA.`, async () => {
+    // Get "2.00+ GPA in All Natural Science Courses Taken" status
+    const csRequirements = await getCsRequirements(justin);
+    const gpaReq = csRequirements[16];
+    expect(gpaReq.name).toBe("2.00+ GPA in All Natural Science Courses Taken");
+
+    // Verify the requirement is unsatisfied
+    expect(gpaReq.status).toEqual("unsatisfied");
+
+    // Satisfied classes in this case are just all completed science classes, regardless of grade
+    const { satisfiedClasses } = gpaReq;
+
+    // Verify the classes have less than a 2.00 GPA
+    expect(calculateCumGpa(satisfiedClasses)).toBeLessThan(2);
+  });
+
+  /**
+   * Goal: Ensure that two courses that partially fulfill an SBC makes the status of the SBC not
+   * unsatisfied when taken together.
+   *
+   * Scenario: Justin has completed CSE 316 with a grade of A and is in-progress of taking CSE 416.
+   * SAM is evaluating Justin's classes to see if they satisfy the ESI requirement, which
+   * requires one class that completely fulfills it or two classes that partially fulfill it.
+   * CSE 316 and CSE 416 both partially fulfill ESI, and Justin has not taken any other courses
+   * that satisfy ESI.
+   *
+   * Pass Criteria: For Justin, the requirement should NOT be unsatisfied, and CSE 316 and CSE 416
+   * should be in the list of classes that either have already contributed to satisfying the
+   * requirement by being completed or are in-progress of satisfying the requirement.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure the ESI SBC is not unsatisfied when CSE 316 is completed with at least a D and CSE 416 is in the middle of being taken.`, async () => {
+    // Get ESI status
+    const sbcRequirements = await getSbcRequirements(justin);
+    const esiReq = sbcRequirements.find((requirement) => requirement.sbc === "ESI");
+
+    // Verify the requirement is NOT unsatisfied
+    expect(esiReq.status).not.toEqual("unsatisfied");
+
+    // Verify CSE 316 and CSE 416 are being used to fulfill ESI together
+    const { satisfiedClasses, inProgressClasses } = esiReq;
+    const allClasses = [...satisfiedClasses, ...inProgressClasses];
+    expect(allClasses).toHaveLength(2);
+    expect(
+      allClasses.every((cls) => gradesAtLeastD.includes(cls.grade) || cls.grade === null) &&
+        checkClassesContainCourse(allClasses, "CSE", 316) &&
+        checkClassesContainCourse(allClasses, "CSE", 416)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that an SBC is unsatisfied when only one course is taken to partially fulfill it
+   * and no other courses taken contribute to it.
+   *
+   * Scenario: Amanda has completed CSE 316 with at least a grade of A. SAM is evaluating Amanda's
+   * classes to see if they satisfy the ESI requirement, which requires one class that completely
+   * fulfills it or two classes that partially fulfill it. The only class that Amanda has taken
+   * that contributes to satisfying ESI is CSE 316, which only partially fulfills ESI.
+   *
+   * Pass Criteria: For Amanda, the requirement should be unsatisfied, and CSE 316 should be under
+   * `satisfiedClasses`.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure the ESI SBC is unsatisfied when only CSE 316 is completed.`, async () => {
+    // Get ESI status
+    const sbcRequirements = await getSbcRequirements(amanda);
+    const esiReq = sbcRequirements.find((requirement) => requirement.sbc === "ESI");
+
+    // Verify the requirement is unsatisfied
+    expect(esiReq.status).toEqual("unsatisfied");
+
+    // Verify only CSE 316 is being used to partially fulfill ESI
+    const { satisfiedClasses, inProgressClasses } = esiReq;
+    expect(satisfiedClasses).toHaveLength(1);
+    expect(inProgressClasses).toHaveLength(0);
+    expect(checkClassesContainCourse(satisfiedClasses, "CSE", 316)).toBe(true);
+  });
+});
+
+/**
+ * Fetches the CS requirements for the specified student (either Justin or Amanda).
+ *
+ * @param {*} student
+ */
+async function getCsRequirements(student) {
+  const res = await request(app)
+    .get(endpointPath)
+    .set("Cookie", student.authToken)
+    .expect(StatusCodes.OK);
+  return res.body.data.declaredPrograms.majorDegreeRequirements[0].requirements;
+}
+
+/**
+ * Fetches the SBC requirements for the specified student (either Justin or Amanda).
+ *
+ * @param {*} student
+ */
+async function getSbcRequirements(student) {
+  const res = await request(app)
+    .get(endpointPath)
+    .set("Cookie", student.authToken)
+    .expect(StatusCodes.OK);
+  return res.body.data.declaredPrograms.generalRequirements.sbcRequirements.requirements;
+}
+
+/**
+ * Checks to see if `classes` contains a class that pertains to the course provided.
+ *
+ * @param {*} classes
+ * @param {String} subject
+ * @param {Number} courseNum
+ * @returns
+ */
+function checkClassesContainCourse(classes, subject, courseNum) {
+  return classes.some(
+    (cls) => cls.course.subject === subject && cls.course.courseNum === courseNum
+  );
+}

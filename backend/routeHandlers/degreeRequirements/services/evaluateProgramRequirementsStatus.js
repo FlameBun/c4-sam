@@ -56,7 +56,7 @@ export function evaluateProgramRequirementsStatus(requirements, classes) {
       // courseSetCollectionGroup requirement from the class pool.
       for (const courseSetCollection of [
         ...requirement.satisfiedCourseSetCollections,
-        ...requirement.inProgressSetCollections,
+        ...requirement.inProgressCourseSetCollections,
       ]) {
         for (const courseSet of [
           ...courseSetCollection.satisfiedCourseSets,
@@ -317,7 +317,7 @@ function evaluateCourseSetCollectionGroupFulfillmentStatus(requirement, classes)
   const satisfiedCourseSetCollections = requirement.courseSetCollections.filter(
     (courseSetCollection) => courseSetCollection.status === "satisfied"
   );
-  const inProgressCourseSetCollections = requirement.courseSets.filter(
+  const inProgressCourseSetCollections = requirement.courseSetCollections.filter(
     (courseSetCollection) => courseSetCollection.status === "pending"
   );
 
