@@ -113,9 +113,6 @@ export default function EnrollmentSection() {
               <option value="Fall 2025" className="bg-white text-black">
                 Fall 2025
               </option>
-              <option value="Spring 2026" className="bg-white text-black">
-                Spring 2026
-              </option>
             </select>
           </div>
 
