@@ -6,6 +6,7 @@ import { getStudents } from "../routeHandlers/search/getStudents.js";
 import { getRegistrars } from "../routeHandlers/search/getRegistrars.js";
 import { getAcademicAdvisors } from "../routeHandlers/search/getAcademicAdvisors.js";
 import { getInstructors } from "../routeHandlers/search/getInstructors.js";
+import { getPrograms } from "../routeHandlers/search/getPrograms.js";
 import { authorize } from "../middleware/authorize.js";
 
 const searchRouter = express.Router();
@@ -30,5 +31,7 @@ searchRouter.get("/registrars", authorize(["registrar"]), getRegistrars);
 
 // Fetching classes for class search
 searchRouter.get("/classes", getClasses);
+// Fetching programs
+searchRouter.get("/programs/:requestType", getPrograms);
 
 export default searchRouter;
