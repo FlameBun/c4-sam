@@ -51,6 +51,8 @@ export default function UserSearchSection({
     },
   });
 
+  console.log(data);
+
   let users;
   switch (role) {
     case "students":

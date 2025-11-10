@@ -1,4 +1,39 @@
+import { useContext } from "react";
+import { AuthContext } from "../../../contexts/AuthContext";
+import { useMutation } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { useQueryClient } from "@tanstack/react-query";
+import { placeRegistrationHold } from "../api/placeRegistrationHold";
+import { removeRegistrationHold } from "../api/removeRegistrationHold";
+
 export default function UserCard({ user, role }) {
+  const { authUser } = useContext(AuthContext);
+  const queryClient = useQueryClient();
+
+  console.log(user);
+
+  const placeHoldMutation = useMutation({
+    mutationFn: () => placeRegistrationHold({ studentId: user._id }),
+    onSuccess: () => {
+      toast.success(`${user.name.first} ${user.name.last}: Financial Hold Added`);
+      queryClient.invalidateQueries(["userSearch"]);
+    },
+    onError: () => {
+      toast.error(`Failed to place hold for ${user.name.first} ${user.name.last}`);
+    },
+  });
+
+  const removeHoldMutation = useMutation({
+    mutationFn: () => removeRegistrationHold({ studentId: user._id }),
+    onSuccess: () => {
+      toast.success(`${user.name.first} ${user.name.last}: Financial Hold Removed`);
+      queryClient.invalidateQueries(["userSearch"]);
+    },
+    onError: () => {
+      toast.error(`Failed to remove hold for ${user.name.first} ${user.name.last}`);
+    },
+  });
+
   return (
     <div>
       <div className="mt-2 rounded-lg border p-4">
@@ -14,11 +49,38 @@ export default function UserCard({ user, role }) {
             </div>
           </div>
 
-          {role === "students" && (
-            <button className="ml-5 h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
-              View Profile
-            </button>
-          )}
+          <div>
+            {role === "students" && (
+              <>
+                {authUser.role === "registrar" &&
+                  (!user.hasHold ? (
+                    <button
+                      className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                      onClick={() => placeHoldMutation.mutate()}
+                    >
+                      Add Financial Hold
+                    </button>
+                  ) : (
+                    <button
+                      className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                      onClick={() => removeHoldMutation.mutate()}
+                    >
+                      Remove Financial Hold
+                    </button>
+                  ))}
+
+                {authUser.role === "academic_advisor" && (
+                  <button className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
+                    Add Advising Hold
+                  </button>
+                )}
+
+                <button className="ml-5 h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
+                  View Profile
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {role === "students" && (

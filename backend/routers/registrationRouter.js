@@ -15,14 +15,14 @@ registrationRouter.get("/holds", authorize(["student"]), getRegistrationHolds);
 
 // Add financial/advising hold to the specified student
 registrationRouter.post(
-  "place-hold",
+  "/place-hold",
   authorize(["registrar", "academic_advisor"]),
   placeRegistrationHold
 );
 
 // Remove financial/advising hold from specified student
 registrationRouter.post(
-  "remove-hold",
+  "/remove-hold",
   authorize(["registrar", "academic_advisor"]),
   removeRegistrationHold
 );
