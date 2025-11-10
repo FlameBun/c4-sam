@@ -16,20 +16,22 @@ export async function getStudentShoppingCart(req, res) {
 
     const shoppingCartQuery = await Student.findById(authUser._id)
       .populate({
-        path: "shoppingCart.classId",
-        model: "Class",
+        path: "shoppingCart",
         populate: {
-          path: "course",
+          path: "classId",
+          model: "Class",
+          populate: {
+            path: "course",
+          },
         },
       })
       .lean();
 
-    // get all class ObjectIds from the shopping cart
-    const classIds = shoppingCartQuery?.shoppingCart?.filter(Boolean) || [];
+    const classIds =
+      shoppingCartQuery?.shoppingCart?.map((item) => item.classId?._id).filter(Boolean) || [];
 
-    // fetch the full Class documents
     const classes = await ClassModel.find({ _id: { $in: classIds } })
-      .populate("course") // populate course subdocument
+      .populate("course")
       .lean();
 
     // query for the courses corresponding to the student's classses

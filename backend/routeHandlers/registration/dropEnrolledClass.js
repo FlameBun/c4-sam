@@ -110,5 +110,3 @@ export async function dropEnrolledClass(req, res) {
     });
   }
 }
-
-
