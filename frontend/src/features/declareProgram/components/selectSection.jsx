@@ -4,7 +4,7 @@ export default function SelectSection({ selectType, setSelectType }) {
       <div className="rounded-full bg-[#6B000d] text-[14px] p-1 pl-2 mb-2 text-white">
         <p className="ml-2">What would you like to add/drop?</p>
       </div>
-      
+
       <fieldset className="space-y-4 ml-[2%]">
         <legend className="sr-only">Add/Drop options</legend>
 
