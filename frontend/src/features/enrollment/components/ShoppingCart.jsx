@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getStudentShoppingCart } from "../api/getStudentShoppingCart";
 import { registerClasses } from "../api/registerClasses";
 import toast from "react-hot-toast";
+import { removeFromShoppingCart } from "../api/removeFromShoppingCart";
 
 export default function ShoppingCart() {
   const { data, isFetching } = useQuery({
@@ -18,7 +19,7 @@ export default function ShoppingCart() {
 
   const queryClient = useQueryClient();
 
-  const mutation = useMutation({
+  const registerMutation = useMutation({
     mutationFn: () => registerClasses(),
     onSuccess: (res) => {
       const results = res.registrationResults || [];
@@ -40,6 +41,18 @@ export default function ShoppingCart() {
       toast.error(err.response?.data?.message || "Registration failed.");
     },
   });
+
+  const removeCartMutation = useMutation({
+    mutationFn: ({ classId }) => removeFromShoppingCart({ classId }),
+    onSuccess: () => {
+      toast.success("Class removed from shopping cart.");
+      queryClient.invalidateQueries(["shopping-cart"]);
+    },
+    onError: () => {
+      toast.error("Failed to remove class.");
+    },
+  });
+
   return (
     <div className="flex justify-between">
       <div className="w-[75%] text-[15px]">
@@ -113,7 +126,10 @@ export default function ShoppingCart() {
                             ? "Waitlist"
                             : "Full"}
                       </div>
-                      <div className="flex items-center justify-center">
+                      <div
+                        className="flex cursor-pointer items-center justify-center hover:text-[#6b000d]"
+                        onClick={() => removeCartMutation.mutate({ classId: cls._id })}
+                      >
                         <FaRegTrashAlt className="h-[14px] w-[14px]" />
                       </div>
                     </div>
@@ -143,7 +159,7 @@ export default function ShoppingCart() {
         <button
           type="button"
           className="mt-3 flex w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#6b000d] py-1 text-[13px] text-white"
-          onClick={() => mutation.mutate()}
+          onClick={() => registerMutation.mutate()}
         >
           REGISTER
         </button>
