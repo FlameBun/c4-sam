@@ -1,4 +1,5 @@
 import { ClassDao } from "../../dao/classDao.js";
+import { CourseDao } from "../../dao/courseDao.js";
 import { semesterToOrderMap } from "../../models/shared/termSchema.js";
 import Result from "../../models/result.js";
 import ShareMessages from "../../models/shareMessages.js";
@@ -36,12 +37,18 @@ export async function getClasses(req, res) {
     );
     if (searchResult.success)
       return Result.success(res, 200, "Success", {
-        classes: [searchResult.data],
+        classes: searchResult.data,
         page: 1,
         pageSize: 1,
       });
     return Result.failure(res, searchResult.code, searchResult.message);
   }
+
+//   const keyword = 'introduction';
+//   const courseSearchResult = await CourseDao.searchCoursesByKeyword(keyword);
+//     if (courseSearchResult.success) {
+//         console.log("Courses matching keyword:", courseSearchResult.data);
+//     }
 
   const searchResult = await ClassDao.searchClasses(filters, page, PAGE_SIZE);
   if (searchResult.success)
@@ -110,7 +117,14 @@ function transformInput(query) {
     }
   }
   if (query.instructor) filter.push({ instructors: { $regex: query.instructor, $options: "i" } });
-  return filter.length > 0 ? { $and: filter } : {};
+  let ret = { conditions: { $and: filter }, keyword: null, sbcs: [] };
+  if (query.keyword && query.keyword.trim().length > 0) 
+    ret.keyword = query.keyword.trim();
+  if (query.sbcs) {
+    const sbcsArray = Array.isArray(query.sbcs) ? query.sbcs : [query.sbcs];
+    ret.sbcs = sbcsArray;
+  }
+  return ret;
 }
 
 /**

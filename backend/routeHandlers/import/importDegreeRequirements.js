@@ -10,7 +10,7 @@ import {
 import {
   MajorAdmissionRequirements,
   MinorAdmissionRequirements,
-} from "../../models/admissionRequirementModel.js";
+} from "../../models/admissionRequirementsModel.js";
 
 export async function importDegreeRequirements(req, res) {
   try {
@@ -190,10 +190,10 @@ async function importMajorAdmissionRequirements(majorAdmissionRequirements, erro
         },
         version: majorAdmissionData.version,
         minCumGpa: majorAdmissionData.minCumGpa,
-        courseRequirements: majorAdmissionData.courseRequirements,
-        minGpaRequirement: majorAdmissionData.minGpaRequirement,
+        requirements: majorAdmissionData.requirements,
       });
     } catch (error) {
+      logger.error(error);
       let errorType;
 
       // Duplicate key error code = 11000
@@ -234,10 +234,10 @@ async function importMinorAdmissionRequirements(minorAdmissionRequirements, erro
         },
         version: minorAdmissionData.version,
         minCumGpa: minorAdmissionData.minCumGpa,
-        courseRequirements: minorAdmissionData.courseRequirements,
-        minGpaRequirement: minorAdmissionData.minGpaRequirement,
+        requirements: minorAdmissionData.requirements,
       });
     } catch (error) {
+      logger.error(error);
       let errorType;
 
       // Duplicate key error code = 11000

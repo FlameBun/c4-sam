@@ -1,126 +1,18 @@
 import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
-
-const courseSubschema = new Schema(
-  {
-    subject: {
-      type: String,
-      required: true,
-    },
-    courseNum: {
-      type: Number,
-      required: true,
-    },
-  },
-  { _id: false }
-);
-
-const courseRangeSubschema = new Schema(
-  {
-    subject: {
-      type: String,
-      required: true,
-    },
-    courseNumRange: {
-      type: [Number, Number],
-      required: true,
-    },
-  },
-  { _id: false }
-);
-
-// Base schema for all requirement types (for the "requirements" field in DegreeRequirements)
-const baseRequirementSchema = new Schema(
-  {
-    type: {
-      type: String,
-      required: true,
-      enum: ["courseSet", "courseSetCollection", "courseCreditFulfillment"],
-    },
-  },
-  { discriminatorKey: "type", _id: false }
-);
-
-// Represents a set of courses to be fulfilled/partially fulfilled
-const courseSetSchema = new Schema({
-  name: {
-    type: String,
-    required: true,
-  },
-  // Number of courses required to fulfill in "courses" array or "courseRanges";
-  // -1 if all courses are required in both "courses" and "courseRanges".
-  numCoursesRequired: {
-    type: Number,
-    required: true,
-  },
-  courses: {
-    type: [courseSubschema],
-    required: true,
-    default: [],
-  },
-  courseRanges: {
-    type: [courseRangeSubschema],
-    required: true,
-    default: [],
-  },
-  // Courses that cannot satisfy this courseSet
-  excludedCourses: {
-    type: [courseSubschema],
-    required: true,
-    default: [],
-  },
-});
-
-// Represents a collection of courseSets
-const courseSetCollectionSchema = new Schema({
-  name: {
-    type: String,
-    required: true,
-  },
-  // Number of courseSets required to fulfill; -1 if all courseSets are required.
-  numCourseSetsRequired: {
-    type: Number,
-    required: true,
-  },
-  courseSets: {
-    type: [courseSetSchema],
-    required: true,
-  },
-});
-
-const courseCreditFulfillmentSchema = new Schema({
-  name: {
-    type: String,
-    required: true,
-  },
-  // Minimum number of credits required in "courses" and "courseRanges"
-  numCreditsRequired: {
-    type: Number,
-    required: true,
-  },
-  courses: {
-    type: [courseSubschema],
-    required: true,
-    default: [],
-  },
-  courseRanges: {
-    type: [courseRangeSubschema],
-    required: true,
-    default: [],
-  },
-  // Courses that cannot satisfy this courseCreditFulfillment
-  excludedCourses: {
-    type: [courseSubschema],
-    required: true,
-    default: [],
-  },
-});
+import {
+  courseSetSchema,
+  courseSetCreditFulfillmentSchema,
+  courseSetGpaFulfillmentSchema,
+  courseSetCollectionSchema,
+  courseSetCollectionGroupSchema,
+} from "./shared/degreeAdmissionRequirements/courseSetSchemas.js";
 
 // Degree requirements; also can be considered Program requirements
 const degreeRequirementsSchema = new Schema(
   {
-    // DO NOT NEED TO SPECIFY TYPE; if using MajorDegreeRequirements/MinorDegreeRequirements model, appropriate
-    // type is set automatically.
+    // DO NOT NEED TO SPECIFY TYPE; if using MajorDegreeRequirements/MinorDegreeRequirements model,
+    // appropriate type is set automatically.
     type: {
       type: String,
       enum: ["majorDegreeRequirements", "minorDegreeRequirements"],
@@ -130,31 +22,66 @@ const degreeRequirementsSchema = new Schema(
       type: termSchema,
       required: true,
     },
-    // Minimum number of credits required to fulfill Program requirements; sometimes, it is not specified.
+    /**
+     * Minimum number of credits required to fulfill Program requirements; sometimes, it is not
+     * specified.
+     */
     minCredits: {
       type: Number,
       default: null,
     },
     requirements: {
-      type: [baseRequirementSchema],
+      type: [
+        new Schema(
+          {
+            type: {
+              type: String,
+              required: true,
+              enum: [
+                "courseSet",
+                "courseSetCreditFulfillment",
+                "courseSetGpaFulfillment",
+                "courseSetCollection",
+                "courseSetCollectionGroup",
+              ],
+            },
+            /**
+             * `courseReuseEnabled` is true only if this requirement is allowed to be satisfied
+             * using any of the student's courses, including courses that may have been used to
+             * satisfy previous top-level requirements in `requirements`.
+             *
+             * NOTE: A requirement of any type can have this field, but they must be a top-level
+             * requirement, not one that is nested.
+             */
+            courseReuseEnabled: {
+              type: Boolean,
+              required: true,
+              default: false,
+            },
+          },
+          { discriminatorKey: "type", _id: false }
+        ),
+      ],
       required: true,
     },
   },
   { discriminatorKey: "type", collection: "degreerequirements" }
 );
 
-// Embedded discriminators
+// Embedded discriminators for degreeRequirementsSchema
 degreeRequirementsSchema.path("requirements").discriminator("courseSet", courseSetSchema);
+degreeRequirementsSchema
+  .path("requirements")
+  .discriminator("courseSetCreditFulfillment", courseSetCreditFulfillmentSchema);
+degreeRequirementsSchema
+  .path("requirements")
+  .discriminator("courseSetGpaFulfillment", courseSetGpaFulfillmentSchema);
 degreeRequirementsSchema
   .path("requirements")
   .discriminator("courseSetCollection", courseSetCollectionSchema);
 degreeRequirementsSchema
   .path("requirements")
-  .discriminator("courseCreditFulfillment", courseCreditFulfillmentSchema);
-
-// Indexes
-degreeRequirementsSchema.index({ "major.majorRef": 1 });
-degreeRequirementsSchema.index({ "minor.minorRef": 1 });
+  .discriminator("courseSetCollectionGroup", courseSetCollectionGroupSchema);
 
 export const DegreeRequirements = mongoose.model("DegreeRequirements", degreeRequirementsSchema);
 
@@ -198,6 +125,7 @@ export const MajorDegreeRequirements = DegreeRequirements.discriminator(
   )
 );
 
+// Indexes for MajorDegreeRequirements
 MajorDegreeRequirements.schema.index(
   {
     "major.majorName": 1,
@@ -207,6 +135,7 @@ MajorDegreeRequirements.schema.index(
   },
   { unique: true, partialFilterExpression: { type: "majorDegreeRequirements" } }
 );
+MajorDegreeRequirements.schema.index({ "major.majorRef": 1 });
 
 export const MinorDegreeRequirements = DegreeRequirements.discriminator(
   "minorDegreeRequirements",
@@ -234,6 +163,7 @@ export const MinorDegreeRequirements = DegreeRequirements.discriminator(
   )
 );
 
+// Indexes for MinorDegreeRequirements
 MinorDegreeRequirements.schema.index(
   {
     "minor.minorName": 1,
@@ -242,3 +172,4 @@ MinorDegreeRequirements.schema.index(
   },
   { unique: true, partialFilterExpression: { type: "minorDegreeRequirements" } }
 );
+MinorDegreeRequirements.schema.index({ "minor.minorRef": 1 });

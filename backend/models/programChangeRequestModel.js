@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import { userNameSchema } from "./shared/userNameSchema.js";
 
 const requestingStudentSchema = new Schema(
   {
@@ -25,11 +26,17 @@ const requestingStudentSchema = new Schema(
 
 const requestedProgramSchema = new Schema(
   {
+    programRef: {
+      type: Schema.Types.ObjectId,
+      ref: "Program",
+      required: true,
+    },
     type: {
       type: String,
       enum: ["major", "minor"],
       required: true,
     },
+    // Corresponds to `name` in Program (e.g., "CSE", "AMS")
     programName: {
       type: String,
       required: true,
@@ -38,17 +45,19 @@ const requestedProgramSchema = new Schema(
       type: String,
       default: null, // Not applicable to minors
     },
-    programRef: {
-      type: Schema.Types.ObjectId,
-      ref: "Program",
-      required: true,
-    },
   },
   { _id: false }
 );
 
 const programChangeRequestSchema = new Schema(
   {
+    requestType: {
+      type: String,
+      enum: ["add", "drop"],
+    },
+    /**
+     * Student who made the request.
+     */
     requestingStudent: {
       type: requestingStudentSchema,
       required: true,
@@ -61,6 +70,9 @@ const programChangeRequestSchema = new Schema(
       type: Boolean,
       default: null,
     },
+    /**
+     * Academic advisor who accepted or rejected the request.
+     */
     evaluatedBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -70,12 +82,12 @@ const programChangeRequestSchema = new Schema(
   { timestamps: true, discriminatorKey: "requestType", collection: "programchangerequests" }
 );
 
-const programDeclarationRequest = new Schema({
+const programAddRequest = new Schema({
   /**
    * requestToTransferIntoCeas is true only if all of the following conditions below are
    * satisfied:
    *
-   * 1. The ProgramDeclarationRequest is a major declaration request.
+   * 1. The ProgramAddRequest is a major declaration request.
    * 2. The requesting student is not originally an AOI or major in CEAS.
    * 3. The requested major is in CEAS.
    */
@@ -88,21 +100,21 @@ const programDeclarationRequest = new Schema({
 // Index for querying all requests a particular student made
 programChangeRequestSchema.index({ "requestingStudent.studentRef": 1 });
 
-// Index for querying unevaluated declaration requests for CEAS advisors to approve
+// Index for querying unevaluated add requests for CEAS advisors to approve
 programChangeRequestSchema.index({
   accepted: 1,
   requestToTransferIntoCeas: 1,
   createdAt: 1,
 });
 
-// Index for querying declaration requests CEAS advisors already evaluated
+// Index for querying add requests CEAS advisors already evaluated
 programChangeRequestSchema.index({
   requestToTransferIntoCeas: 1,
   accepted: 1,
   updatedAt: -1,
 });
 
-// Index for querying unevaluated declaration/drop requests for department-level advisors to approve
+// Index for querying unevaluated add/drop requests for department-level advisors to approve
 programChangeRequestSchema.index({
   accepted: 1,
   "requestedProgram.programName": 1,
@@ -111,7 +123,7 @@ programChangeRequestSchema.index({
   createdAt: 1,
 });
 
-// Index for querying declaration/drop requests department-level advisors already evaluated
+// Index for querying add/drop requests department-level advisors already evaluated
 programChangeRequestSchema.index({
   "requestedProgram.programName": 1,
   "requestedProgram.type": 1,
@@ -124,8 +136,5 @@ programChangeRequestSchema.index({
 const ProgramChangeRequest = mongoose.model("ProgramChangeRequest", programChangeRequestSchema);
 
 // Request models derived from ProgramChangeRequest
-export const ProgramDeclarationRequest = ProgramChangeRequest.discriminator(
-  "declaration",
-  programDeclarationRequest
-);
+export const ProgramAddRequest = ProgramChangeRequest.discriminator("add", programAddRequest);
 export const ProgramDropRequest = ProgramChangeRequest.discriminator("drop", new Schema({}));

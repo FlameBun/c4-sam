@@ -2,21 +2,7 @@ import mongoose, { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
 import { userNameSchema } from "./shared/userNameSchema.js";
 import { gradeEnum } from "./shared/gradeEnum.js";
-
-const courseSubschema = new Schema(
-  {
-    /* Consider whether to add Course reference */
-    subject: {
-      type: String,
-      required: true,
-    },
-    courseNum: {
-      type: Number,
-      required: true,
-    },
-  },
-  { _id: false }
-);
+import { courseSubschema } from "./shared/courseSubschema.js";
 
 const enrolledStudentSchema = new Schema(
   {
@@ -26,45 +12,26 @@ const enrolledStudentSchema = new Schema(
       required: true,
     },
     gpnc: {
-      type: Boolean,
-      required: true,
-      default: false,
+      type: String,
+      default: null,
     },
+    // Student's final grade for the course
     grade: {
       type: String,
       enum: gradeEnum,
       default: null,
     },
-    // The number of credits the student is taking the class for
-    creditsRewarded: {
-      type: Number,
+    // The grade the instructor submitted for the student; may differ from the final grade, in case
+    // the student chose GPNC for the class
+    instructorSubmittedGrade: {
+      type: String,
+      enum: gradeEnum,
       default: null,
     },
-  },
-  { _id: false }
-);
-
-const waitlistedStudentSchema = new Schema(
-  {
-    student: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    sbuId: {
+    // The number of credits the student is taking the class for
+    credits: {
       type: Number,
-      required: true,
-    },
-    name: {
-      type: userNameSchema,
-      required: true,
-    },
-    /**
-     * majors is a String because it's just for display purposes when viewing class rosters.
-     */
-    majors: {
-      type: String,
-      required: true,
+      default: null,
     },
   },
   { _id: false }
@@ -164,8 +131,8 @@ const classSchema = new Schema({
     default: 0,
   },
   waitlist: {
-    type: [waitlistedStudentSchema],
-    required: true,
+    type: [Schema.Types.ObjectId],
+    ref: "User",
     default: [],
   },
   waitlistCapacity: {
@@ -183,7 +150,7 @@ classSchema.index({ "course.subject": 1, "term.year": 1, "term.semester": 1 });
 // Indices for querying an instructor's and student's classes respectively
 classSchema.index({ instructors: 1 });
 classSchema.index({ "enrolledStudents.student": 1 });
-classSchema.index({ "waitlist.student": 1 });
+classSchema.index({ waitlist: 1 });
 
 const ClassModel = mongoose.model("Class", classSchema);
 

@@ -1,33 +1,37 @@
 import { semesterToOrderMap } from "../models/shared/termSchema.js";
 import AcademicCalendarDao from "../dao/academicCalendarDao.js";
-import getCurrentDate from "../routeHandlers/search/getCurrentDate.js";
+import getCurrentDate from "../routeHandlers/currentDate/getCurrentDate.js";
 
 class TempRes {
-    constructor() {
-        this.code = 200;
-        this.message = '';
-        this.data = null;
-    }
+  constructor() {
+    this.code = 200;
+    this.message = "";
+    this.data = null;
+  }
 
-    status(code) {
-        this.code = code;
-        return this;
-    }
+  status(code) {
+    this.code = code;
+    return this;
+  }
 
-    json(data) {
-        this.data = data;
-        return data;
-    }
+  json(data) {
+    this.data = data;
+    return data;
+  }
 }
 
 /**
  * Get the current academic term.
- * @returns {Object} - The current academic term
+ * @returns {Promise<Object>} - The current academic term
  */
 export async function getCurrentTerm() {
   // 1. Get the current date
   const currentDateResult = await getCurrentDate(null, new TempRes());
-  if (!currentDateResult.success) return generateAssumedTerm(month, year);
+  if (!currentDateResult.success) { 
+    const month = (new Date()).getMonth() + 1;
+    const year = (new Date()).getFullYear();
+    return generateAssumedTerm(month, year);
+  }
 
   const adjustedDate = currentDateResult.data;
   const day = adjustedDate.getDate();
@@ -99,11 +103,10 @@ export function str2term(termStr) {
  *
  * @param {{
  *    semester: String;
- *    semesterOrder: Number;
  *    year: Number;
  * }} term
  * @returns {Number}
  */
 export function getTermValue(term) {
-  return term.year * 4 + (term.semesterOrder - 1);
+  return term.year * 4 + (semesterToOrderMap[term.semester] - 1);
 }

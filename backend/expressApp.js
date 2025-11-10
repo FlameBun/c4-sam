@@ -13,7 +13,15 @@ import ShareMessages from "./models/shareMessages.js";
 import courseCatalogRouter from "./routers/courseRouter.js";
 import dashboardRouter from "./routers/dashboardRouter.js";
 import academicHistoryRouter from "./routers/academicHistoryRouter.js";
+import studentClassScheduleRouter from "./routers/studentClassRouter.js";
 import { authenticate } from "./middleware/authenticate.js";
+import currentDateRouter from "./routers/currentDateRouter.js";
+import registrationRouter from "./routers/registrationRouter.js";
+import instructorRouter from "./routers/instructorRouter.js";
+import schedulePlanningRouter from "./routers/schedulePlanningRouter.js";
+import programChangeRequestRouter from "./routers/programChangeRequest.js";
+import registrationScheduleRouter from "./routers/registrationSchedule.js";
+import degreeRequirementsRouter from "./routers/degreeRequirementsRouter.js";
 
 export const app = express();
 
@@ -48,6 +56,14 @@ app.use("/api/edit", editRouter);
 app.use("/api/courses", courseCatalogRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/academic-history", academicHistoryRouter);
+app.use("/api/current-date", currentDateRouter);
+app.use("/api/registration", registrationRouter);
+app.use("/api/instructor", instructorRouter);
+app.use("/api/schedule", schedulePlanningRouter);
+app.use("/api/program-change-request", programChangeRequestRouter);
+app.use("/api/studentClass", studentClassScheduleRouter);
+app.use("/api/registration-schedule", registrationScheduleRouter);
+app.use("/api/degree-requirements", degreeRequirementsRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes

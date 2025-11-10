@@ -1,34 +1,32 @@
 import { gradeToPointValueMap } from "./gradeToPointValueMap.js";
 
 /**
- * Calculates cumulative GPA based on the list of classes and transfer courses provided.
+ * Calculates cumulative GPA based on the list of classes provided. Note that grades from other
+ * institutions normally are not included in the Stony Brook GPA.
  *
  * EDGE CASE: For now, this does not account for classes that are allowed to be repeated more than
  * once for applicable credit.
  *
  * @param {[{
- *    subject: String,
- *    courseNum: Number,
+ *    course: {
+ *      subject: String,
+ *      courseNum: Number,
+ *    },
  *    grade: String | null,
  *    credits: Number
  * }]} classes
- * @param {[{
- *    class: String
- *    university: String,
- *    subject: String | null,
- *    courseNum: Number | null,
- *    grade: String | null,
- *    credits: Number
- * }]} transferCourses
  * @returns {Number} Cumulative GPA
  */
-export function calculateCumGpa(classes, transferCourses) {
+export function calculateCumGpa(classes) {
   const courseToGradeCreditMap = {}; // Map: String => { grade: String, credits: Number }
 
-  // For both SBU classes and transfer courses, make sure to take the highest grade of each course
-  // (in case there are retaken courses).
+  // Make sure to take the highest grade of each course (in case there are retaken courses)
   for (const sbuClass of classes) {
-    const { subject, courseNum, grade: gradeA, credits: creditsA } = sbuClass;
+    const {
+      course: { subject, courseNum },
+      grade: gradeA,
+      credits: creditsA,
+    } = sbuClass;
 
     // Ensure grade is applicable to GPA
     if (!(gradeA in gradeToPointValueMap)) {
@@ -36,37 +34,6 @@ export function calculateCumGpa(classes, transferCourses) {
     }
 
     const key = `${subject} ${courseNum}`;
-    if (key in courseToGradeCreditMap) {
-      const { grade: gradeB } = courseToGradeCreditMap[key];
-      if (gradeToPointValueMap[gradeA] > gradeToPointValueMap[gradeB]) {
-        courseToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
-      }
-    } else {
-      courseToGradeCreditMap[key] = { grade: gradeA, credits: creditsA };
-    }
-  }
-
-  for (const transferCourse of transferCourses) {
-    const {
-      class: transferClass,
-      university,
-      subject,
-      courseNum,
-      grade: gradeA,
-      credits: creditsA,
-    } = transferCourse;
-
-    // Ensure grade is applicable to GPA; transfer courses may not have associated grades
-    if (!(gradeA in gradeToPointValueMap)) {
-      continue;
-    }
-
-    // Transfer courses may not be associated with an equivalent SBU course
-    const key =
-      subject === null || courseNum === null
-        ? `${university} ${transferClass}`
-        : `${subject} ${courseNum}`;
-
     if (key in courseToGradeCreditMap) {
       const { grade: gradeB } = courseToGradeCreditMap[key];
       if (gradeToPointValueMap[gradeA] > gradeToPointValueMap[gradeB]) {

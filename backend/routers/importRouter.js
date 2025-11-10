@@ -7,6 +7,8 @@ import { importClassSchedule } from "../routeHandlers/import/importClassSchedule
 import { importAdmissionRequirements } from "../routeHandlers/import/importAdmissionRequirements.js";
 import { importAcademicCalendar } from "../routeHandlers/import/importAcademicCalendar.js";
 import { authorize } from "../middleware/authorize.js";
+import { validateYamlUpload } from "../routeHandlers/import/middleware/validateYamlUpload.js";
+import { getUserImportLogs } from "../routeHandlers/import/getUserImportLogs.js";
 
 const importRouter = express.Router();
 
@@ -15,7 +17,9 @@ const upload = multer({ storage });
 
 importRouter.use(authorize(["registrar"]));
 
-importRouter.post("/user-data", upload.single("file"), importUsers);
+importRouter.get("/logs/user-data", getUserImportLogs);
+
+importRouter.post("/user-data", upload.single("file"), validateYamlUpload, importUsers);
 importRouter.post("/course-catalog", scrapeCourseCatalog);
 importRouter.post("/class-schedule", upload.single("file"), importClassSchedule);
 importRouter.post("/degree-requirements", upload.single("file"), importDegreeRequirements);

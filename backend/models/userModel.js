@@ -4,6 +4,7 @@ import { classStandingEnum } from "./shared/classStandingEnum.js";
 import { userNameSchema } from "./shared/userNameSchema.js";
 import { gradeEnum } from "./shared/gradeEnum.js";
 import { plannedScheduleSchema } from "./plannedScheduleSchema.js";
+import { courseSubschema } from "./shared/courseSubschema.js";
 
 const userSchema = new Schema(
   {
@@ -162,12 +163,8 @@ const studentSchema = new Schema({
           type: Number,
           required: true,
         },
-        subject: {
-          type: String,
-          required: true,
-        },
-        courseNum: {
-          type: Number,
+        course: {
+          type: courseSubschema,
           required: true,
         },
         section: {
@@ -183,8 +180,9 @@ const studentSchema = new Schema({
           required: true,
         },
         gpnc: {
-          type: Boolean,
-          required: true,
+          type: String,
+          enum: ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+"],
+          default: null,
         },
         grade: {
           type: String,
@@ -211,13 +209,9 @@ const studentSchema = new Schema({
           type: Number,
           required: true,
         },
-        subject: {
-          type: String,
-          default: null,
-        },
-        courseNum: {
-          type: Number,
-          default: null,
+        equivalentCourse: {
+          type: courseSubschema,
+          default: null, // Transfer course may not have an equivalent SBU course
         },
         grade: {
           type: String,
@@ -231,10 +225,16 @@ const studentSchema = new Schema({
   },
   shoppingCart: {
     type: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Class",
-      },
+      new Schema(
+        {
+          classId: {
+            type: Schema.Types.ObjectId,
+            ref: "Class",
+            required: true,
+          }
+        },
+        { _id: false }
+      ),
     ],
     required: true,
     default: [],
@@ -315,11 +315,11 @@ const academicAdvisorSchema = new Schema({
     enum: ["department", "college", "university"],
     required: true,
   },
-  collegeAcronym: {
-    type: String,
+  collegeAcronyms: {
+    type: [String],
   },
-  subject: {
-    type: String,
+  subjects: {
+    type: [String],
   },
 });
 
@@ -336,8 +336,8 @@ userSchema.index({ "minors.minorName": 1 });
 userSchema.index({ collegeAcronym: 1, role: 1 });
 
 // Indices for querying specific levels of academic advisors
-userSchema.index({ role: 1, level: 1, collegeAcronym: 1 });
-userSchema.index({ role: 1, level: 1, subject: 1 });
+userSchema.index({ role: 1, level: 1, collegeAcronyms: 1 });
+userSchema.index({ role: 1, level: 1, subjects: 1 });
 
 // Enforce partial unique index on instructor name
 userSchema.index(

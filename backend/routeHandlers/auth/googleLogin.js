@@ -48,7 +48,7 @@ export async function googleLogin(req, res) {
 
     // Find info of requesting user
     const user = await User.findOne({ email }).select(
-      "sbuId name role level subject collegeAcronym"
+      "sbuId name role level subjects collegeAcronyms"
     );
 
     // Prohibit user from logging in if they do not exist in the database
@@ -60,10 +60,10 @@ export async function googleLogin(req, res) {
     }
 
     // Create JWT that represents the user's authenticated session
-    const { _id, sbuId, name, role, level, subject, collegeAcronym } = user;
+    const { _id, sbuId, name, role, level, subjects, collegeAcronyms } = user;
     const advisorLevel = role === "academic_advisor" ? level : null;
-    const advisorSubject = role === "academic_advisor" ? subject : null;
-    const advisorCollegeAcronym = role === "academic_advisor" ? collegeAcronym : null;
+    const advisorSubjects = role === "academic_advisor" ? subjects : null;
+    const advisorCollegeAcronyms = role === "academic_advisor" ? collegeAcronyms : null;
     const sessionToken = jwt.sign(
       {
         _id,
@@ -72,11 +72,12 @@ export async function googleLogin(req, res) {
         email,
         role,
         advisorLevel,
-        advisorSubject,
-        advisorCollegeAcronym,
+        advisorSubjects,
+        advisorCollegeAcronyms,
       },
       env.JWT_SECRET,
-      { expiresIn: "1h" }
+      // 1 hour in production, 400 days in development
+      { expiresIn: env.NODE_ENV === "production" ? "1h" : "400d" }
     );
 
     // Send JWT in cookie
@@ -84,7 +85,8 @@ export async function googleLogin(req, res) {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 3600000, // 1 hour
+      // 1 hour in production, 400 days in development
+      maxAge: env.NODE_ENV === "production" ? 3600000 : 34560000,
     });
 
     res.status(StatusCodes.OK).json({
@@ -95,8 +97,8 @@ export async function googleLogin(req, res) {
         email,
         role,
         advisorLevel,
-        advisorSubject,
-        advisorCollegeAcronym,
+        advisorSubjects,
+        advisorCollegeAcronyms,
       },
     });
   } catch (error) {

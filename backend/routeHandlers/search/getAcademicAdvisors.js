@@ -38,8 +38,8 @@ export async function getAcademicAdvisors(req, res) {
     if (firstName) filters["name.first"] = { $regex: `^${firstName}`, $options: "i" };
     if (lastName) filters["name.last"] = { $regex: `^${lastName}`, $options: "i" };
     if (level) filters.level = level;
-    if (college) filters.collegeAcronym = college;
-    if (dept) filters.subject = dept;
+    if (college) filters.collegeAcronyms = college;
+    if (dept) filters.subjects = dept;
 
     const limit = 20; // Max academic advisors entries to send back in response
     const skip = (page - 1) * limit; // # of entries to skip in query result
@@ -47,7 +47,7 @@ export async function getAcademicAdvisors(req, res) {
     // Query for both academic advisors and their count for pagination
     const [academicAdvisors, totalEntries] = await Promise.all([
       AcademicAdvisor.find(filters)
-        .select("_id sbuId email name.first name.last level collegeAcronym subject")
+        .select("_id sbuId email name.first name.last level collegeAcronyms subjects")
         .skip(skip)
         .limit(limit)
         .lean(),

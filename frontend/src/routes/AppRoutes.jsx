@@ -10,7 +10,16 @@ import CourseCatalogPage from "../features/courseCatalog/pages/CourseCatalogPage
 import ClassSearchPage from "../features/classSearch/pages/ClassSearchPage";
 import UsersPage from "../features/userSearch/pages/UsersPage";
 import EnrollmentPage from "../features/enrollment/pages/EnrollmentPage";
+import EnrollmentSection from "../features/enrollment/components/EnrollmentSection";
+import EditClassSection from "../features/enrollment/components/EditClassSection";
+import WithdrawClassSection from "../features/enrollment/components/WithdrawClassSection";
 import AcademicHistoryPage from "../features/academicHistory/pages/academicHistoryPage";
+import SchedulePlanningPage from "../features/schedulePlanning/pages/SchedulePlanningPage";
+import ClassRosterPage from "../features/classRoster/pages/ClassRosterPage";
+import ProgramChangeRequestsPage from "../features/requests/pages/ProgramChangeRequestsPage";
+import RegistrationSchedule from "../features/registrationSchedule/pages/RegistrationSchedule";
+import DegreeRequirementsPage from "../features/degreeRequirements/pages/DegreeRequirementsPage";
+import DeclareProgramPage from "../features/declareProgram/pages/DeclareProgramPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -40,12 +49,49 @@ export default function AppRoutes() {
               <EnrollmentPage />
             </Layout>
           }
+        >
+          <Route index element={<EnrollmentSection />} />
+          <Route path="edit-class" element={<EditClassSection />} />
+          <Route path="withdraw-class" element={<WithdrawClassSection />} />
+        </Route>
+
+        <Route
+          path="/enrollment/:tab"
+          element={
+            <Layout>
+              <EnrollmentPage />
+            </Layout>
+          }
         />
         {/* <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
         <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
         <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
         <Route path="/declare-program" element={<DeclareProgramPage />} />
         */}
+        <Route
+          path="/schedule-planning"
+          element={
+            <Layout>
+              <SchedulePlanningPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/degree-requirements/:tab"
+          element={
+            <Layout>
+              <DegreeRequirementsPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/declare-program"
+          element={
+            <Layout>
+              <DeclareProgramPage />
+            </Layout>
+          }
+        />
         <Route
           path="/academic-history"
           element={
@@ -63,6 +109,15 @@ export default function AppRoutes() {
           element={
             <Layout>
               <MyClassesPage />
+            </Layout>
+          }
+        />
+
+        <Route
+          path="/my-classes/:classId"
+          element={
+            <Layout>
+              <ClassRosterPage />
             </Layout>
           }
         />
@@ -85,6 +140,58 @@ export default function AppRoutes() {
             </Layout>
           }
         />
+
+        <Route
+          path="/registration-schedule"
+          element={
+            <Layout>
+              <RegistrationSchedule />
+            </Layout>
+          }
+        />
+
+        <Route
+          path="/import/:tab"
+          element={
+            <Layout>
+              <ImportPage />
+            </Layout>
+          }
+        />
+      </Route>
+
+      {/* Academic advisor-specific routes */}
+      <Route element={<ProtectedRoute allowedRoles={["academic_advisor"]} />}>
+        <Route
+          path="/requests/program-change-requests"
+          element={
+            <Layout>
+              <ProgramChangeRequestsPage />
+            </Layout>
+          }
+        />
+        {/* <Route
+          path="/search/students"
+          element={
+            <Layout>
+              <StudentSearchPage />
+            </Layout>
+          }
+        /> */}
+        {/*
+        <Route path="/students" element={<StudentSearchPage />} />
+        <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
+        */}
+      </Route>
+
+      {/* shared authenticated routes */}
+      <Route
+        element={
+          <ProtectedRoute
+            allowedRoles={["student", "instructor", "academic_advisor", "registrar"]}
+          />
+        }
+      >
         <Route
           path="/course-catalog"
           element={
@@ -103,36 +210,7 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        <Route
-          path="/import/:tab"
-          element={
-            <Layout>
-              <ImportPage />
-            </Layout>
-          }
-        />
       </Route>
-
-      {/* Academic advisor-specific routes */}
-      <Route element={<ProtectedRoute allowedRoles={["academic_advisor"]} />}>
-        {/* <Route
-          path="/search/students"
-          element={
-            <Layout>
-              <StudentSearchPage />
-            </Layout>
-          }
-        /> */}
-        {/*
-        <Route path="/students" element={<StudentSearchPage />} />
-        <Route path="/requests/programs" element={<ProgramRequestsPage />} />
-        <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
-        */}
-      </Route>
-
-      {/* shared routes */}
-      {/* <Route path="/course-catalog" element={<CourseCatalogPage />} />
-      <Route path="/class-search" element={<ClassSearchPage />} /> */}
 
       <Route path="/unauthorized" element={<h1>403 - Forbidden</h1>} />
       <Route path="/404" element={<h1>404 - Page Not Found</h1>} />

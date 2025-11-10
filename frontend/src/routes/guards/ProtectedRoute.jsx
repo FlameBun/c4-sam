@@ -53,7 +53,9 @@ export default function ProtectedRoute({
     authUser.role === "academic_advisor" &&
     authUser.advisorLevel === "college" &&
     allowedCollegeAdvisors &&
-    !allowedCollegeAdvisors.includes(authUser.advisorCollegeAcronym)
+    !allowedCollegeAdvisors.some((collegeAcronym) =>
+      authUser.advisorCollegeAcronyms.includes(collegeAcronym),
+    )
   ) {
     return <Navigate to="/unauthorized" replace />;
   }

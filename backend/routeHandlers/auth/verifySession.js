@@ -13,7 +13,7 @@ export async function verifySession(req, res) {
     }
 
     // Verify JWT and send back user info
-    const { _id, sbuId, name, email, role, advisorLevel, advisorSubject, advisorCollegeAcronym } =
+    const { _id, sbuId, name, email, role, advisorLevel, advisorSubjects, advisorCollegeAcronyms } =
       jwt.verify(token, env.JWT_SECRET);
     res.status(StatusCodes.OK).json({
       user: {
@@ -23,8 +23,8 @@ export async function verifySession(req, res) {
         email,
         role,
         advisorLevel: advisorLevel ?? null,
-        advisorSubject: advisorSubject ?? null,
-        advisorCollegeAcronym: advisorCollegeAcronym ?? null,
+        advisorSubjects: advisorSubjects ?? null,
+        advisorCollegeAcronyms: advisorCollegeAcronyms ?? null,
       },
     });
   } catch (error) {

@@ -12,21 +12,6 @@ export default function UsersPage() {
   const activeTabRoute = role || "students";
   const activeTab = activeTabRoute.toUpperCase();
 
-  // Tracks whether the search button was clicked at least once for each tab
-  const [tabSearchStatus, setTabSearchStatus] = useState({
-    students: false,
-    instructors: false,
-    "academic-advisors": false,
-    registrars: false,
-  });
-
-  const handleSearchStatusChange = () => {
-    setTabSearchStatus((prev) => ({
-      ...prev,
-      [activeTabRoute]: true,
-    }));
-  };
-
   // Page number state per tab
   const [tabPages, setTabPages] = useState({
     students: 1,
@@ -243,8 +228,6 @@ export default function UsersPage() {
         onActiveFiltersChange={handleActiveTabFiltersChange}
         page={tabPages[activeTabRoute]}
         onPageChange={handlePageChange}
-        searchStatus={tabSearchStatus[activeTabRoute]}
-        onSearchStatusChange={handleSearchStatusChange}
       />
     </div>
   );

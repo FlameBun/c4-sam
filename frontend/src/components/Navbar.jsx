@@ -7,6 +7,9 @@ import SchedulePlanningIcon from "../assets/navbarIcons/SchedulePlanningIcon";
 import DegreeRequirementsIcon from "../assets/navbarIcons/DegreeRequirementsIcon";
 import DeclareMajorMinorIcon from "../assets/navbarIcons/DeclareMajorMinorIcon";
 import AcademicHistoryIcon from "../assets/navbarIcons/AcademicHistoryIcon";
+import { MdBookmarkBorder } from "react-icons/md";
+import { LuPenTool } from "react-icons/lu";
+import { GrDocumentText } from "react-icons/gr";
 
 import NavItem from "./navbarSections/NavItem";
 
@@ -19,6 +22,12 @@ function Navbar({ role }) {
         iconClassName: "h-[18px] w-[18px]",
         path: "/search/users/students",
         pathPrefix: "/search/users",
+      },
+      {
+        label: "REGISTRATION SCHEDULE",
+        icon: SchedulePlanningIcon,
+        path: "/registration-schedule",
+        pathPrefix: "/registration-schedule",
       },
       {
         label: "COURSE CATALOG",
@@ -44,20 +53,30 @@ function Navbar({ role }) {
     ],
     student: [
       { label: "DASHBOARD", icon: DashboardIcon, path: "/dashboard", pathPrefix: "/dashboard" },
-      { label: "ENROLLMENT", icon: EnrollmentIcon, path: "/enrollment", pathPrefix: "/enrollment" },
+      {
+        label: "ENROLLMENT",
+        icon: EnrollmentIcon,
+        path: "/enrollment",
+        pathPrefix: "/enrollment",
+      },
       {
         label: "SCHEDULE PLANNING",
         icon: SchedulePlanningIcon,
-        path: "/schedule-planner",
-        pathPrefix: "/schedule-planner",
+        path: "/schedule-planning",
+        pathPrefix: "/schedule-planning",
       },
       {
         label: "DEGREE REQUIREMENTS",
         icon: DegreeRequirementsIcon,
-        path: "/degree-requirements",
+        path: "/degree-requirements/declared",
         pathPrefix: "/degree-requirements",
       },
-      { label: "DECLARE MAJOR/MINOR", icon: DeclareMajorMinorIcon, path: "/declare-program" },
+      {
+        label: "DECLARE MAJOR/MINOR",
+        icon: DeclareMajorMinorIcon,
+        path: "/declare-program",
+        pathPrefix: "/declare-program",
+      },
       {
         label: "ACADEMIC HISTORY",
         icon: AcademicHistoryIcon,
@@ -65,8 +84,71 @@ function Navbar({ role }) {
         pathPrefix: "/academic-history",
       },
     ],
-    advisor: [],
-    instructor: [],
+    academic_advisor: [
+      {
+        label: "STUDENTS",
+        icon: PiUsersThreeFill,
+        iconClassName: "h-[18px] w-[18px]",
+        path: "/search//students",
+        pathPrefix: "/search/students",
+      },
+      {
+        label: "COURSE CATALOG",
+        icon: MdClass,
+        iconClassName: "w-[20px] h-[20px]",
+        path: "/course-catalog",
+        pathPrefix: "/course-catalog",
+      },
+      {
+        label: "CLASS SEARCH",
+        icon: EnrollmentIcon,
+        path: "/class-search",
+        pathPrefix: "/class-search",
+      },
+      {
+        label: "REQUESTS",
+        icon: LuPenTool,
+        iconClassName: "w-[18px] h-[18px]",
+        path: "/requests/program-change-requests",
+        pathPrefix: "/requests",
+      },
+    ],
+    instructor: [
+      {
+        label: "MY CLASSES",
+        icon: MdBookmarkBorder,
+        iconClassName: "w-[18px] h-[18px]",
+        path: "/my-classes",
+        pathPrefix: "/my-classes",
+      },
+      {
+        label: "COURSE CATALOG",
+        icon: MdClass,
+        iconClassName: "w-[20px] h-[20px]",
+        path: "/course-catalog",
+        pathPrefix: "/course-catalog",
+      },
+      {
+        label: "CLASS SEARCH",
+        icon: EnrollmentIcon,
+        path: "/class-search",
+        pathPrefix: "/class-search",
+      },
+      {
+        label: "REQUESTS",
+        icon: LuPenTool,
+        iconClassName: "w-[18px] h-[18px]",
+        path: "/requests",
+        pathPrefix: "/requests",
+      },
+      {
+        label: "WAIVERS",
+        icon: GrDocumentText,
+        iconClassName: "w-[18px] h-[18px]",
+        path: "/waivers",
+        pathPrefix: "/waivers",
+      },
+    ],
   };
 
   return (
