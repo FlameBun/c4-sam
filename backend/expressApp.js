@@ -20,7 +20,6 @@ import registrationRouter from "./routers/registrationRouter.js";
 import instructorRouter from "./routers/instructorRouter.js";
 import schedulePlanningRouter from "./routers/schedulePlanningRouter.js";
 import programChangeRequestRouter from "./routers/programChangeRequest.js";
-import shoppingCartRouter from "./routers/shoppingCartRouter.js";
 import registrationScheduleRouter from "./routers/registrationSchedule.js";
 import degreeRequirementsRouter from "./routers/degreeRequirementsRouter.js";
 
@@ -63,7 +62,6 @@ app.use("/api/instructor", instructorRouter);
 app.use("/api/schedule", schedulePlanningRouter);
 app.use("/api/program-change-request", programChangeRequestRouter);
 app.use("/api/studentClass", studentClassScheduleRouter);
-app.use("/api/shoppingCart", shoppingCartRouter);
 app.use("/api/registration-schedule", registrationScheduleRouter);
 app.use("/api/degree-requirements", degreeRequirementsRouter);
 

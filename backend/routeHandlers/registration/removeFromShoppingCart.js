@@ -10,21 +10,21 @@ import { Student } from "../../models/userModel.js";
 export async function removeFromShoppingCart(req, res) {
   try {
     // TEMPORARY: For testing without auth, accept student ID from header
-    const studentId = req.headers['x-test-student-id'] || req.authUser?._id;
+    const studentId = req.headers["x-test-student-id"] || req.authUser?._id;
     if (!studentId) {
       return res.status(401).json({
         message: "Unauthorized. Student ID not found.",
-        data: null
+        data: null,
       });
     }
-    
+
     const { classIds } = req.body;
 
     // Validate request body
     if (!classIds || !Array.isArray(classIds) || classIds.length === 0) {
       return res.status(400).json({
         message: "Invalid request. Please provide an array of classIds to remove.",
-        data: null
+        data: null,
       });
     }
 
@@ -34,7 +34,7 @@ export async function removeFromShoppingCart(req, res) {
     if (!student) {
       return res.status(404).json({
         message: "Student not found.",
-        data: null
+        data: null,
       });
     }
 
@@ -51,7 +51,7 @@ export async function removeFromShoppingCart(req, res) {
           removalResults.push({
             classId: null,
             success: false,
-            message: "Invalid classId."
+            message: "Invalid classId.",
           });
           continue;
         }
@@ -65,7 +65,7 @@ export async function removeFromShoppingCart(req, res) {
           removalResults.push({
             classId: classId.toString(),
             success: false,
-            message: "Class not found in shopping cart."
+            message: "Class not found in shopping cart.",
           });
           continue;
         }
@@ -76,15 +76,14 @@ export async function removeFromShoppingCart(req, res) {
         removalResults.push({
           classId: classId.toString(),
           success: true,
-          message: "Successfully removed from shopping cart."
+          message: "Successfully removed from shopping cart.",
         });
-
       } catch (classError) {
         console.error(`Error removing class ${classId}:`, classError);
         removalResults.push({
           classId: classId?.toString() || "unknown",
           success: false,
-          message: "Error processing this removal."
+          message: "Error processing this removal.",
         });
       }
     }
@@ -93,8 +92,8 @@ export async function removeFromShoppingCart(req, res) {
     await student.save();
 
     // Count successes and failures
-    const successCount = removalResults.filter(r => r.success).length;
-    const failureCount = removalResults.filter(r => !r.success).length;
+    const successCount = removalResults.filter((r) => r.success).length;
+    const failureCount = removalResults.filter((r) => !r.success).length;
 
     return res.status(200).json({
       message: "Success",
@@ -103,19 +102,17 @@ export async function removeFromShoppingCart(req, res) {
         summary: {
           total: removalResults.length,
           successful: successCount,
-          failed: failureCount
+          failed: failureCount,
         },
         removedCount: initialCartSize - student.shoppingCart.length,
-        remainingCartItems: student.shoppingCart.length
-      }
+        remainingCartItems: student.shoppingCart.length,
+      },
     });
-
   } catch (error) {
     console.error("Error in removeFromShoppingCart:", error);
     return res.status(500).json({
       message: "Internal server error. Unexpected failure in removing courses from shopping cart.",
-      data: null
+      data: null,
     });
   }
 }
-

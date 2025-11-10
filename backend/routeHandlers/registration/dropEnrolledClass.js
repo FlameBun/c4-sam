@@ -54,28 +54,48 @@ export async function dropEnrolledClass(req, res) {
         }
 
         const initialEnrollmentCount = targetClass.enrolledStudents.length;
+        const initialWaitlistLength = targetClass.waitlist.length;
 
         const enrolledIndex = targetClass.enrolledStudents.findIndex(
           (enrolledEntry) => enrolledEntry.student.toString() === targetStudentId.toString()
         );
 
-        if (enrolledIndex === -1) {
+        if (enrolledIndex !== -1) {
+          targetClass.enrolledStudents.splice(enrolledIndex, 1);
+          await targetClass.save();
+
           removalResults.push({
             classId: currentClassId.toString(),
-            success: false,
-            message: "Student is not enrolled in this class.",
+            success: true,
+            message: "Successfully dropped class.",
+            removedFrom: "enrolled",
+            enrollmentSizeChange: initialEnrollmentCount - targetClass.enrolledStudents.length,
           });
           continue;
         }
 
-        targetClass.enrolledStudents.splice(enrolledIndex, 1);
-        await targetClass.save();
+        const waitlistIndex = targetClass.waitlist.findIndex(
+          (waitlistedId) => waitlistedId.toString() === targetStudentId.toString()
+        );
+
+        if (waitlistIndex !== -1) {
+          targetClass.waitlist.splice(waitlistIndex, 1);
+          await targetClass.save();
+
+          removalResults.push({
+            classId: currentClassId.toString(),
+            success: true,
+            message: "Successfully removed from waitlist.",
+            removedFrom: "waitlist",
+            waitlistSizeChange: initialWaitlistLength - targetClass.waitlist.length,
+          });
+          continue;
+        }
 
         removalResults.push({
           classId: currentClassId.toString(),
-          success: true,
-          message: "Successfully dropped class.",
-          enrollmentSizeChange: initialEnrollmentCount - targetClass.enrolledStudents.length,
+          success: false,
+          message: "Student is neither enrolled nor waitlisted for this class.",
         });
       } catch (classError) {
         console.error(`Error dropping class ${currentClassId}:`, classError);

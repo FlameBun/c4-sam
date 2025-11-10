@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
+import { getRegistrationHolds } from "../api/getRegistrationHolds";
 
 export default function EnrollmentSection() {
   const navigate = useNavigate();
@@ -16,14 +17,23 @@ export default function EnrollmentSection() {
   const [enrollmentDate, setEnrollmentDate] = useState(null);
   const [enrollmentTime, setEnrollmentTime] = useState(null);
 
-  const { data, isFetching } = useQuery({
+  const { data: classes, isFetching: isClassLoading } = useQuery({
     queryKey: ["student-classes"],
     queryFn: () => getStudentClassSchedule(),
   });
 
+  console.log(classes);
+
+  const { data: holds, isFetching: isHoldsLoading } = useQuery({
+    queryKey: ["registration-holds"],
+    queryFn: () => getRegistrationHolds(),
+  });
+
+  console.log(holds);
+
   useEffect(() => {
-    if (data?.enrollmentDate) {
-      const dateObj = new Date(data.enrollmentDate);
+    if (classes?.enrollmentDate) {
+      const dateObj = new Date(classes.enrollmentDate);
 
       const year = dateObj.getUTCFullYear();
       const monthNames = [
@@ -59,7 +69,35 @@ export default function EnrollmentSection() {
       setEnrollmentDate("-- / -- / ----");
       setEnrollmentTime("-- : --");
     }
-  }, [data]);
+  }, [classes]);
+
+  // format date and time
+  function formatDateTime(dateTimeString) {
+    const dateObj = new Date(dateTimeString);
+
+    const date = { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" };
+
+    const rawDate = dateObj.toLocaleDateString("en-US", date);
+
+    const day = dateObj.toLocaleString("en-US", { day: "numeric", timeZone: "America/New_York" });
+    const getOrdinal = (n) => {
+      const s = ["th", "st", "nd", "rd"];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    };
+
+    const formattedDate = rawDate.replace(day, getOrdinal(Number(day)));
+
+    const time = {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "America/New_York",
+    };
+    const formattedTime = dateObj.toLocaleTimeString("en-US", time);
+
+    return { formattedDate, formattedTime };
+  }
 
   return (
     <>
@@ -74,9 +112,6 @@ export default function EnrollmentSection() {
             >
               <option value="Fall 2025" className="bg-white text-black">
                 Fall 2025
-              </option>
-              <option value="Spring 2026" className="bg-white text-black">
-                Spring 2026
               </option>
             </select>
           </div>
@@ -106,11 +141,11 @@ export default function EnrollmentSection() {
           </div>
 
           {/* sample data */}
-          {isFetching ? (
+          {isClassLoading ? (
             <div>Loading...</div>
           ) : (
             <>
-              {data.enrolledClassQuery.length > 0 && (
+              {classes.enrolledClassQuery.length > 0 && (
                 <>
                   <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
                     ENROLLED
@@ -127,7 +162,7 @@ export default function EnrollmentSection() {
                       <div className="text-center">UNITS</div>
                     </div>
 
-                    {data.enrolledClassQuery.map((enrolledClass) => (
+                    {classes.enrolledClassQuery.map((enrolledClass) => (
                       <>
                         <div className="mt-2 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 rounded-[10px] border py-3 pr-2 pl-4 text-[13px]">
                           <div className="flex items-center justify-center">
@@ -139,7 +174,9 @@ export default function EnrollmentSection() {
                                 {enrolledClass.course.subject} {enrolledClass.course.courseNum}-
                                 {enrolledClass.section}
                               </p>
-                              <p>({enrolledClass.classNum})</p>
+                              <p>
+                                {enrolledClass.classNum !== null && `(${enrolledClass.classNum})`}
+                              </p>
                             </div>
                           </div>
                           <div className="flex items-center justify-center text-center">
@@ -171,7 +208,7 @@ export default function EnrollmentSection() {
                 </>
               )}
 
-              {data.waitlistClassQuery.length > 0 && (
+              {classes.waitlistClassQuery.length > 0 && (
                 <>
                   <div>
                     <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
@@ -190,7 +227,7 @@ export default function EnrollmentSection() {
                       </div>
                     </div>
 
-                    {data.waitlistClassQuery.map((waitlistClass) => (
+                    {classes.waitlistClassQuery.map((waitlistClass) => (
                       <div className="mt-2 grid grid-cols-[0.7fr_1.2fr_3fr_1.75fr_2fr_1.75fr_0.75fr] gap-3 rounded-[10px] border py-3 pr-2 pl-4 text-[13px]">
                         <div className="flex flex-col items-center justify-center">
                           <WaitlistIcon />
@@ -233,11 +270,12 @@ export default function EnrollmentSection() {
                 </>
               )}
 
-              {data.enrolledClassQuery.length === 0 && data.waitlistClassQuery.length === 0 && (
-                <div className="flex h-[55vh] items-center justify-center text-[13px] text-[#6b000d]">
-                  No Classes
-                </div>
-              )}
+              {classes.enrolledClassQuery.length === 0 &&
+                classes.waitlistClassQuery.length === 0 && (
+                  <div className="flex h-[55vh] items-center justify-center text-[13px] text-[#6b000d]">
+                    No Classes
+                  </div>
+                )}
             </>
           )}
         </div>
@@ -263,10 +301,35 @@ export default function EnrollmentSection() {
           </div>
 
           {/* registration holds */}
-          <div className="mt-10 border-b text-[15px]">REGISTRATION HOLDS</div>
+          <div className="mt-8 border-b text-[15px]">REGISTRATION HOLDS</div>
+          <div className="h-[22vh] overflow-y-auto">
+            {!isHoldsLoading &&
+              (holds.holds.length > 0 ? (
+                holds?.holds?.map(({ _doc }) => {
+                  const { formattedDate, formattedTime } = formatDateTime(_doc.createdAt);
+
+                  return (
+                    <div key={_doc._id} className="mt-2 rounded-[10px] border px-3 py-2">
+                      <p className="text-[12px] text-[#6b000d]">
+                        {formattedDate} {formattedTime} • {_doc.placedBy.name.first}{" "}
+                        {_doc.placedBy.name.last}
+                      </p>
+                      <p className="pt-0.5 text-[14px]">
+                        {_doc.type.charAt(0).toUpperCase() + _doc.type.slice(1)} Hold
+                      </p>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="flex h-[22vh] items-center justify-center text-[13px] text-[#6b000d]">
+                  No Registration Holds
+                </div>
+              ))}
+          </div>
 
           {/* waivers & permissions */}
-          <div className="mt-10 border-b text-[15px]">WAIVERS & PERMISSIONS</div>
+          <div className="mt-8 border-b text-[15px]">WAIVERS & PERMISSIONS</div>
+          <div className="h-[22vh] overflow-y-auto"></div>
         </div>
       </div>
     </>

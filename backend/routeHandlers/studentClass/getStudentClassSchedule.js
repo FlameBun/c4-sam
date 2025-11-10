@@ -147,7 +147,6 @@ export async function getStudentClassSchedule(req, res) {
     let enrollmentDate = null;
 
     if (registrationSchedule && classStanding) {
-      console.log("here");
       const thresholds = {
         U1: registrationSchedule.thresholdU1,
         U2: registrationSchedule.thresholdU2,
@@ -161,9 +160,6 @@ export async function getStudentClassSchedule(req, res) {
       const priority = cumCredits >= threshold ? "upper" : "lower";
 
       const dateField = `${priority}${classStanding}EnrollmentDate`;
-
-      console.log(dateField);
-      console.log(registrationSchedule[dateField]);
 
       enrollmentDate = registrationSchedule[dateField] || null;
     }

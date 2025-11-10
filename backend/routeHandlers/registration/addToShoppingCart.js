@@ -15,21 +15,21 @@ import ClassModel from "../../models/classModel.js";
 export async function addToShoppingCart(req, res) {
   try {
     // TEMPORARY: For testing without auth, accept student ID from header
-    const studentId = req.headers['x-test-student-id'] || req.authUser?._id;
+    const studentId = req.headers["x-test-student-id"] || req.authUser?._id;
     if (!studentId) {
       return res.status(401).json({
         message: "Unauthorized. Student ID not found.",
-        data: null
+        data: null,
       });
     }
-    
+
     const { courses } = req.body;
 
     // Validate request body
     if (!courses || !Array.isArray(courses) || courses.length === 0) {
       return res.status(400).json({
         message: "Invalid request. Please provide an array of courses to add.",
-        data: null
+        data: null,
       });
     }
 
@@ -39,7 +39,7 @@ export async function addToShoppingCart(req, res) {
     if (!student) {
       return res.status(404).json({
         message: "Student not found.",
-        data: null
+        data: null,
       });
     }
 
@@ -55,7 +55,7 @@ export async function addToShoppingCart(req, res) {
           additionResults.push({
             classId: null,
             success: false,
-            message: "Missing classId."
+            message: "Missing classId.",
           });
           continue;
         }
@@ -67,7 +67,7 @@ export async function addToShoppingCart(req, res) {
           additionResults.push({
             classId: classId.toString(),
             success: false,
-            message: "Class not found."
+            message: "Class not found.",
           });
           continue;
         }
@@ -83,7 +83,7 @@ export async function addToShoppingCart(req, res) {
             courseInfo: classDoc.course,
             section: classDoc.section,
             success: false,
-            message: "Class is already in shopping cart."
+            message: "Class is already in shopping cart.",
           });
           continue;
         }
@@ -99,7 +99,7 @@ export async function addToShoppingCart(req, res) {
             courseInfo: classDoc.course,
             section: classDoc.section,
             success: false,
-            message: "Already enrolled in this class."
+            message: "Already enrolled in this class.",
           });
           continue;
         }
@@ -109,8 +109,11 @@ export async function addToShoppingCart(req, res) {
         const isClassFull = classDoc.enrolledStudents.length >= classDoc.enrolledCapacity;
 
         if (isClassFull) {
-          const calculatedWaitlistCapacity = Math.floor(classDoc.enrolledCapacity * 0.20);
-          const effectiveWaitlistCapacity = Math.max(classDoc.waitlistCapacity, calculatedWaitlistCapacity);
+          const calculatedWaitlistCapacity = Math.floor(classDoc.enrolledCapacity * 0.2);
+          const effectiveWaitlistCapacity = Math.max(
+            classDoc.waitlistCapacity,
+            calculatedWaitlistCapacity
+          );
           const hasWaitlistRoom = classDoc.waitlist.length < effectiveWaitlistCapacity;
           const alreadyOnWaitlist = classDoc.waitlist.some(
             (waitlistedId) => waitlistedId.toString() === studentId.toString()
@@ -122,7 +125,7 @@ export async function addToShoppingCart(req, res) {
               courseInfo: classDoc.course,
               section: classDoc.section,
               success: false,
-              message: "Already on waitlist for this class."
+              message: "Already on waitlist for this class.",
             });
             continue;
           }
@@ -133,7 +136,7 @@ export async function addToShoppingCart(req, res) {
               courseInfo: classDoc.course,
               section: classDoc.section,
               success: false,
-              message: "Class is full and waitlist is also full."
+              message: "Class is full and waitlist is also full.",
             });
             continue;
           }
@@ -142,13 +145,13 @@ export async function addToShoppingCart(req, res) {
           await classDoc.save();
           waitlistInfo = {
             addedToWaitlist: true,
-            waitlistPosition: classDoc.waitlist.length
+            waitlistPosition: classDoc.waitlist.length,
           };
         }
 
         // Add to shopping cart
         student.shoppingCart.push({
-          classId: classId
+          classId: classId,
         });
 
         additionResults.push({
@@ -160,15 +163,14 @@ export async function addToShoppingCart(req, res) {
           success: true,
           message: waitlistInfo
             ? "Class is full. Successfully added to waitlist."
-            : "Successfully added to shopping cart."
+            : "Successfully added to shopping cart.",
         });
-
       } catch (courseError) {
         console.error(`Error adding course ${courseItem.classId}:`, courseError);
         additionResults.push({
           classId: courseItem.classId?.toString() || "unknown",
           success: false,
-          message: "Error processing this course."
+          message: "Error processing this course.",
         });
       }
     }
@@ -177,8 +179,8 @@ export async function addToShoppingCart(req, res) {
     await student.save();
 
     // Count successes and failures
-    const successCount = additionResults.filter(r => r.success).length;
-    const failureCount = additionResults.filter(r => !r.success).length;
+    const successCount = additionResults.filter((r) => r.success).length;
+    const failureCount = additionResults.filter((r) => !r.success).length;
 
     return res.status(200).json({
       message: "Success",
@@ -187,18 +189,16 @@ export async function addToShoppingCart(req, res) {
         summary: {
           total: additionResults.length,
           successful: successCount,
-          failed: failureCount
+          failed: failureCount,
         },
-        totalCartItems: student.shoppingCart.length
-      }
+        totalCartItems: student.shoppingCart.length,
+      },
     });
-
   } catch (error) {
     console.error("Error in addToShoppingCart:", error);
     return res.status(500).json({
       message: "Internal server error. Unexpected failure in adding courses to shopping cart.",
-      data: null
+      data: null,
     });
   }
 }
-
