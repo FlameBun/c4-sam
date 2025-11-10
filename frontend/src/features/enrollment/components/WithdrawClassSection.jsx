@@ -1,7 +1,38 @@
 import { useNavigate } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
+import { useState } from "react";
+import { dropEnrolledClasses } from "../api/dropEnrolledClasses";
+import toast from "react-hot-toast";
 
 export default function WithdrawClassSection() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [selectedClassIds, setSelectedClassIds] = useState([]);
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["student-classes"],
+    queryFn: () => getStudentClassSchedule(),
+  });
+
+  function handleCheckboxChange(classId) {
+    setSelectedClassIds((prev) =>
+      prev.includes(classId) ? prev.filter((id) => id !== classId) : [...prev, classId],
+    );
+  }
+
+  const dropClassMutation = useMutation({
+    mutationFn: (classIds) => dropEnrolledClasses({ classIds }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["student-classes"]);
+      setSelectedClassIds([]);
+    },
+    onError: () => {
+      toast.error("Failed to withdraw from class(es)");
+    },
+  });
+
+  console.log(data);
 
   return (
     <>
@@ -15,148 +46,157 @@ export default function WithdrawClassSection() {
           <option value="Fall 2025" className="bg-white text-black">
             Fall 2025
           </option>
-          <option value="Spring 2026" className="bg-white text-black">
-            Spring 2026
-          </option>
         </select>
       </div>
 
-      {/* sample data */}
-      <div className="mt-3 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">ENROLLED</div>
-      <div></div>
+      {isFetching ? (
+        <div className="flex h-[50vh] items-center justify-center">Loading...</div>
+      ) : (
+        <>
+          {data.enrolledClassQuery.length > 0 && (
+            <>
+              <div className="mt-3 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
+                ENROLLED
+              </div>
 
-      <div className="mt-4 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 border-b text-[12px]">
-        <div className="text-center">SELECT</div>
-        <div className="text-center">CLASS</div>
-        <div className="text-center">TITLE</div>
-        <div className="text-center">TIME</div>
-        <div className="text-center">LOCATION</div>
-        <div className="text-center">INSTRUCTOR</div>
-        <div className="text-center">UNITS</div>
-      </div>
+              <div className="mt-4 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 border-b text-[12px]">
+                <div className="text-center">SELECT</div>
+                <div className="text-center">CLASS</div>
+                <div className="text-center">TITLE</div>
+                <div className="text-center">TIME</div>
+                <div className="text-center">LOCATION</div>
+                <div className="text-center">INSTRUCTOR</div>
+                <div className="text-center">UNITS</div>
+              </div>
 
-      <div className="mt-2 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 rounded-[10px] border py-2 text-[13px]">
-        <div className="flex items-center justify-center">
-          <input type="checkbox" id="class" className="h-[14px] w-[14px]" />
-        </div>
-        <div className="flex items-center justify-center text-center leading-4">
-          <div>
-            <p>CSE 416-02</p>
-            <p>(89908)</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-center text-center">
-          Software Engineering (Lecture)
-        </div>
-        <div className="flex items-center justify-center text-center leading-4">
-          <div>
-            <p>MoWe</p>
-            <p>3:30PM - 4:50PM</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-center">FREY HALL 317</div>
-        <div className="flex items-center justify-center">Scott Stoller</div>
-        <div className="flex items-center justify-center">3</div>
-      </div>
+              {data.enrolledClassQuery.map((enrolledClass) => (
+                <div className="mt-2 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 rounded-[10px] border py-2 text-[13px]">
+                  <div className="flex items-center justify-center">
+                    <input
+                      type="checkbox"
+                      id="class"
+                      className="h-[14px] w-[14px]"
+                      checked={selectedClassIds.includes(enrolledClass._id)}
+                      onChange={() => handleCheckboxChange(enrolledClass._id)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-center text-center leading-4">
+                    <div>
+                      <p>
+                        {enrolledClass.course.subject} {enrolledClass.course.courseNum}-
+                        {enrolledClass.section}
+                      </p>
+                      <p>{enrolledClass.classNum !== null && `(${enrolledClass.classNum})`}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-center text-center">
+                    {enrolledClass.course.title} ({enrolledClass.component})
+                  </div>
+                  <div className="flex items-center justify-center text-center leading-4">
+                    <div>
+                      <p>{enrolledClass.days}</p>
+                      <p>
+                        {enrolledClass.startTime} - {enrolledClass.endTime}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-center">
+                    {enrolledClass.location.building} {enrolledClass.location.room}
+                  </div>
+                  <div className="flex items-center justify-center">
+                    {enrolledClass.instructors.map((instructor) => (
+                      <p>{instructor}</p>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-center"></div>
+                </div>
+              ))}
+            </>
+          )}
 
-      <div className="mt-2 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 rounded-[10px] border py-2 text-[13px]">
-        <div className="flex items-center justify-center">
-          <input type="checkbox" id="class" className="h-[14px] w-[14px]" />
-        </div>
-        <div className="flex items-center justify-center text-center leading-4">
-          <div>
-            <p>BIO 201-02</p>
-            <p>(89908)</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-center text-center">
-          Fundamentals of Biology: Organisms to Ecosystems (Lecture)
-        </div>
-        <div className="flex items-center justify-center text-center leading-4">
-          <div>
-            <p>MoWe</p>
-            <p>3:30PM - 4:50PM</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-center">FREY HALL 317</div>
-        <div className="flex items-center justify-center text-center leading-4">
-          Christieann Aprea
-        </div>
-        <div className="flex items-center justify-center">3</div>
-      </div>
+          {data.waitlistClassQuery.length > 0 && (
+            <>
+              <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
+                WAITLISTED
+              </div>
 
-      <div className="mt-2 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 rounded-[10px] border py-2 text-[13px]">
-        <div className="flex items-center justify-center">
-          <input type="checkbox" id="class" className="h-[14px] w-[14px]" />
-        </div>
-        <div className="flex items-center justify-center text-center leading-4">
-          <div>
-            <p>CSE 416-02</p>
-            <p>(89908)</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-center text-center">
-          Software Engineering (Lecture)
-        </div>
-        <div className="flex items-center justify-center text-center leading-4">
-          <div>
-            <p>MoWe</p>
-            <p>3:30PM - 4:50PM</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-center">FREY HALL 317</div>
-        <div className="flex items-center justify-center">Scott Stoller</div>
-        <div className="flex items-center justify-center">3</div>
-      </div>
+              <div className="mt-4 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 border-b text-[12px]">
+                <div className="text-center">SELECT</div>
+                <div className="text-center">CLASS</div>
+                <div className="text-center">TITLE</div>
+                <div className="text-center">TIME</div>
+                <div className="text-center">LOCATION</div>
+                <div className="text-center">INSTRUCTOR</div>
+                <div className="text-center">UNITS</div>
+              </div>
 
-      <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">WAITLISTED</div>
-      <div></div>
+              {data.waitlistClassQuery.map((waitlistedClass) => (
+                <div className="mt-2 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 rounded-[10px] border py-2 text-[13px]">
+                  <div className="flex items-center justify-center">
+                    <input
+                      type="checkbox"
+                      id="class"
+                      className="h-[14px] w-[14px]"
+                      checked={selectedClassIds.includes(waitlistedClass._id)}
+                      onChange={() => handleCheckboxChange(waitlistedClass._id)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-center text-center leading-4">
+                    <div>
+                      <p>
+                        {waitlistedClass.course.subject} {waitlistedClass.course.courseNum}-
+                        {waitlistedClass.section}
+                      </p>
+                      <p>{waitlistedClass.classNum !== null && `(${waitlistedClass.classNum})`}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-center text-center">
+                    {waitlistedClass.course.title} ({waitlistedClass.component})
+                  </div>
+                  <div className="flex items-center justify-center text-center leading-4">
+                    <div>
+                      <p>{waitlistedClass.days}</p>
+                      <p>
+                        {waitlistedClass.startTime} - {waitlistedClass.endTime}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-center">
+                    {waitlistedClass.location.building} {waitlistedClass.location.room}
+                  </div>
+                  <div className="flex items-center justify-center">
+                    {waitlistedClass.instructors.map((instructor) => (
+                      <p>{instructor}</p>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-center"></div>
+                </div>
+              ))}
+            </>
+          )}
 
-      <div className="mt-4 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 border-b text-[12px]">
-        <div className="text-center">SELECT</div>
-        <div className="text-center">CLASS</div>
-        <div className="text-center">TITLE</div>
-        <div className="text-center">TIME</div>
-        <div className="text-center">LOCATION</div>
-        <div className="text-center">INSTRUCTOR</div>
-        <div className="text-center">UNITS</div>
-      </div>
-
-      <div className="mt-2 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 rounded-[10px] border py-2 text-[13px]">
-        <div className="flex items-center justify-center">
-          <input type="checkbox" id="class" className="h-[14px] w-[14px]" />
-        </div>
-        <div className="flex items-center justify-center text-center leading-4">
-          <div>
-            <p>CSE 416-02</p>
-            <p>(89908)</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-center text-center">
-          Software Engineering (Lecture)
-        </div>
-        <div className="flex items-center justify-center text-center leading-4">
-          <div>
-            <p>MoWe</p>
-            <p>3:30PM - 4:50PM</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-center">FREY HALL 317</div>
-        <div className="flex items-center justify-center">Scott Stoller</div>
-        <div className="flex items-center justify-center">3</div>
-      </div>
-
-      <div className="mt-5 flex gap-5 text-[13px]">
-        <button className="w-[110px] cursor-pointer rounded-[10px] bg-[#6b000d] text-white">
-          CONFIRM
-        </button>
-        <button
-          className="w-[110px] cursor-pointer rounded-[10px] border text-[#6b000d]"
-          onClick={() => navigate("/enrollment")}
-        >
-          CANCEL
-        </button>
-      </div>
+          {data.enrolledClassQuery.length > 0 || data.waitlistClassQuery.length > 0 ? (
+            <div className="mt-5 flex gap-5 text-[13px]">
+              <button
+                className="w-[110px] cursor-pointer rounded-[10px] bg-[#6b000d] text-white"
+                onClick={() => dropClassMutation.mutate(selectedClassIds)}
+              >
+                CONFIRM
+              </button>
+              <button
+                className="w-[110px] cursor-pointer rounded-[10px] border text-[#6b000d]"
+                onClick={() => navigate("/enrollment")}
+              >
+                CANCEL
+              </button>
+            </div>
+          ) : (
+            <div className="flex h-[50vh] items-center justify-center text-[13px] text-[#6b000d]">
+              No Classes
+            </div>
+          )}
+        </>
+      )}
     </>
   );
 }

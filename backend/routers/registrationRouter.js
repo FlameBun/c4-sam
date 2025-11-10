@@ -7,11 +7,12 @@ import { removeRegistrationHold } from "../routeHandlers/registration/removeRegi
 import { addToShoppingCart } from "../routeHandlers/registration/addToShoppingCart.js";
 import { removeFromShoppingCart } from "../routeHandlers/registration/removeFromShoppingCart.js";
 import { dropEnrolledClass } from "../routeHandlers/registration/dropEnrolledClass.js";
+import { getStudentShoppingCart } from "../routeHandlers/registration/getStudentShoppingCart.js";
 
 const registrationRouter = express.Router();
 
 // Attempt to register for all classes in student's shopping cart
-registrationRouter.post("/register-classes",authorize(["student"]), registerClasses);
+registrationRouter.post("/register-classes", authorize(["student"]), registerClasses);
 
 // Fetch student's registration holds
 registrationRouter.get("/holds", authorize(["student"]), getRegistrationHolds);
@@ -29,6 +30,9 @@ registrationRouter.post(
   authorize(["registrar", "academic_advisor"]),
   removeRegistrationHold
 );
+
+// Fetch courses in shopping cart
+registrationRouter.get("/shopping-cart", authorize(["student"]), getStudentShoppingCart);
 
 // Add courses to shopping cart
 registrationRouter.post("/shopping-cart/add", authorize(["student"]), addToShoppingCart);

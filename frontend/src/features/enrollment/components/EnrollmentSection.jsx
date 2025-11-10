@@ -22,6 +22,8 @@ export default function EnrollmentSection() {
     queryFn: () => getStudentClassSchedule(),
   });
 
+  console.log(classes);
+
   const { data: holds, isFetching: isHoldsLoading } = useQuery({
     queryKey: ["registration-holds"],
     queryFn: () => getRegistrationHolds(),
@@ -175,7 +177,9 @@ export default function EnrollmentSection() {
                                 {enrolledClass.course.subject} {enrolledClass.course.courseNum}-
                                 {enrolledClass.section}
                               </p>
-                              <p>({enrolledClass.classNum})</p>
+                              <p>
+                                {enrolledClass.classNum !== null && `(${enrolledClass.classNum})`}
+                              </p>
                             </div>
                           </div>
                           <div className="flex items-center justify-center text-center">

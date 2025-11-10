@@ -10,6 +10,8 @@ export default function ShoppingCart() {
     queryFn: () => getStudentShoppingCart(),
   });
 
+  console.log(data);
+
   const shoppingCart = data?.groupedArray || [];
 
   const totalClasses = shoppingCart?.reduce((acc, sem) => acc + (sem.classes?.length || 0), 0) || 0;
@@ -25,8 +27,6 @@ export default function ShoppingCart() {
 
       if (successes.length > 0) {
         toast.success(`${successes.length} class(es) successfully registered!`);
-
-        queryClient.invalidateQueries(["shopping-cart"]);
       }
 
       failures.forEach((f) => {
