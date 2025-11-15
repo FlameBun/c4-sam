@@ -2,12 +2,15 @@ import { Schema } from "mongoose";
 import { termSchema } from "./shared/termSchema.js";
 
 const plannedCourseSchema = new Schema({
-  /* Consider whether to add Course reference */
   subject: {
     type: String,
     required: true,
   },
   courseNum: {
+    type: Number,
+    required: true,
+  },
+  credits: {
     type: Number,
     required: true,
   },

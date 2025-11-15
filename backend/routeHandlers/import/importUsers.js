@@ -264,6 +264,7 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
         termToPlannedCoursesMap[key].push({
           subject: department,
           courseNum: course_num,
+          credits,
           workload: credits,
         });
       }

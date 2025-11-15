@@ -22,6 +22,7 @@ import schedulePlanningRouter from "./routers/schedulePlanningRouter.js";
 import programChangeRequestRouter from "./routers/programChangeRequest.js";
 import registrationScheduleRouter from "./routers/registrationSchedule.js";
 import degreeRequirementsRouter from "./routers/degreeRequirementsRouter.js";
+import exportRouter from "./routers/exportRouter.js";
 
 export const app = express();
 
@@ -51,6 +52,7 @@ app.use(authenticate);
 
 // Protected routes (requires authentication)
 app.use("/api/import", importRouter);
+app.use("/api/export", exportRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/edit", editRouter);
 app.use("/api/courses", courseCatalogRouter);
