@@ -461,6 +461,7 @@
             "subject": "CSE",
             "courseNum": 356,
             "workload": 3,
+            "credits": 3,
             "_id": {
               "$oid": "69114faad45d5c6640d33f96"
             }
@@ -469,6 +470,7 @@
             "subject": "CSE",
             "courseNum": 363,
             "workload": 3,
+            "credits": 3,
             "_id": {
               "$oid": "69114faad45d5c6640d33f97"
             }
@@ -744,6 +746,7 @@
             "subject": "CSE",
             "courseNum": 356,
             "workload": 3,
+            "credits": 3,
             "_id": {
               "$oid": "69114faad45d5c6640d33fa7"
             }
@@ -752,6 +755,7 @@
             "subject": "CSE",
             "courseNum": 363,
             "workload": 3,
+            "credits": 3,
             "_id": {
               "$oid": "69114faad45d5c6640d33fa8"
             }
