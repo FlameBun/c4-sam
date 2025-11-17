@@ -8,11 +8,11 @@ import { semesterToOrderMap } from "../../models/shared/termSchema.js";
 export async function registerClasses(req, res) {
   try {
     // TEMPORARY: For testing without auth, accept student ID from header
-    const studentId = req.headers["x-test-student-id"] || req.authUser?._id;
+    const studentId = req.headers['x-test-student-id'] || req.authUser?._id;
     if (!studentId) {
       return res.status(401).json({
         message: "Unauthorized. Student ID not found.",
-        data: null,
+        data: null
       });
     }
 
@@ -23,14 +23,14 @@ export async function registerClasses(req, res) {
     if (!student) {
       return res.status(404).json({
         message: "Student not found.",
-        data: null,
+        data: null
       });
     }
 
     if (!student.shoppingCart || student.shoppingCart.length === 0) {
       return res.status(400).json({
         message: "Shopping cart is empty. Add classes to your shopping cart before registering.",
-        data: null,
+        data: null
       });
     }
 
@@ -53,7 +53,7 @@ export async function registerClasses(req, res) {
 
     // Array to store registration results for each class
     const registrationResults = [];
-
+    
     // Arrays to track which classes to keep/remove from shopping cart
     const classesToRemoveFromCart = [];
     const classesToKeepInCart = [];
@@ -66,14 +66,14 @@ export async function registerClasses(req, res) {
           registrationResults.push({
             classId: null,
             success: false,
-            message: "Invalid class in shopping cart.",
+            message: "Invalid class in shopping cart."
           });
           continue;
         }
 
         const classId = cartItem.classId._id;
         const classItem = cartItem.classId;
-
+        
         // Fetch the latest class data
         const currentClass = await ClassModel.findById(classId);
 
@@ -83,7 +83,7 @@ export async function registerClasses(req, res) {
             courseInfo: classItem.course || {},
             section: classItem.section,
             success: false,
-            message: "Class no longer exists.",
+            message: "Class no longer exists."
           });
           classesToRemoveFromCart.push(classId);
           continue;
@@ -100,7 +100,7 @@ export async function registerClasses(req, res) {
             courseInfo: currentClass.course,
             section: currentClass.section,
             success: false,
-            message: "Already enrolled in this class.",
+            message: "Already enrolled in this class."
           });
           classesToRemoveFromCart.push(classId);
           continue;
@@ -115,7 +115,7 @@ export async function registerClasses(req, res) {
             courseInfo: currentClass.course,
             section: currentClass.section,
             success: false,
-            message: `Missing prerequisites: ${unmetPrerequisites.join("; ")}.`,
+            message: `Missing prerequisites: ${unmetPrerequisites.join("; ")}.`
           });
           classesToKeepInCart.push(classId);
           continue;
@@ -124,25 +124,22 @@ export async function registerClasses(req, res) {
         // Check if class is full
         if (currentClass.enrolledStudents.length >= currentClass.enrolledCapacity) {
           // Calculate waitlist capacity as 20% of room capacity (enrolledCapacity)
-          const calculatedWaitlistCapacity = Math.floor(currentClass.enrolledCapacity * 0.2);
-          const effectiveWaitlistCapacity = Math.max(
-            currentClass.waitlistCapacity,
-            calculatedWaitlistCapacity
-          );
+          const calculatedWaitlistCapacity = Math.floor(currentClass.enrolledCapacity * 0.20);
+          const effectiveWaitlistCapacity = Math.max(currentClass.waitlistCapacity, calculatedWaitlistCapacity);
           const hasWaitlistRoom = currentClass.waitlist.length < effectiveWaitlistCapacity;
-
+          
           // Check if student is already on waitlist
           const alreadyOnWaitlist = currentClass.waitlist.some(
             (waitlistedId) => waitlistedId.toString() === studentId.toString()
           );
-
+          
           if (alreadyOnWaitlist) {
             registrationResults.push({
               classId: classId.toString(),
               courseInfo: currentClass.course,
               section: currentClass.section,
               success: false,
-              message: "Already on waitlist for this class.",
+              message: "Already on waitlist for this class."
             });
             classesToRemoveFromCart.push(classId);
             continue;
@@ -151,9 +148,9 @@ export async function registerClasses(req, res) {
           if (hasWaitlistRoom) {
             // Add student to waitlist
             currentClass.waitlist.push(studentId);
-
+            
             await currentClass.save();
-
+            
             registrationResults.push({
               classId: classId.toString(),
               courseInfo: currentClass.course,
@@ -161,9 +158,9 @@ export async function registerClasses(req, res) {
               success: true,
               onWaitlist: true,
               waitlistPosition: currentClass.waitlist.length,
-              message: "Class is full. Successfully added to waitlist.",
+              message: "Class is full. Successfully added to waitlist."
             });
-
+            
             classesToRemoveFromCart.push(classId);
             continue;
           } else if (!hasWaitlistRoom) {
@@ -172,7 +169,7 @@ export async function registerClasses(req, res) {
               courseInfo: currentClass.course,
               section: currentClass.section,
               success: false,
-              message: "Class is full and waitlist is also full.",
+              message: "Class is full and waitlist is also full."
             });
             classesToKeepInCart.push(classId);
             continue;
@@ -201,7 +198,7 @@ export async function registerClasses(req, res) {
             courseInfo: currentClass.course,
             section: currentClass.section,
             success: false,
-            message: `Time conflict with ${currentClass.course.subject} ${currentClass.course.courseNum} - ${currentClass.section} and ${conflictingClass.course.subject} ${conflictingClass.course.courseNum} - ${conflictingClass.section}.`,
+            message: `Time conflict with ${conflictingClass.course.subject} ${conflictingClass.course.courseNum} - ${conflictingClass.section}.`
           });
           classesToKeepInCart.push(classId);
           continue;
@@ -213,7 +210,7 @@ export async function registerClasses(req, res) {
           gpnc: null,
           grade: null,
           instructorSubmittedGrade: null,
-          credits: currentClass.course.credits || 3,
+          credits: currentClass.course.credits || 3
         });
 
         await currentClass.save();
@@ -223,9 +220,9 @@ export async function registerClasses(req, res) {
           courseInfo: currentClass.course,
           section: currentClass.section,
           success: true,
-          message: "Successfully registered.",
+          message: "Successfully registered."
         });
-
+        
         classesToRemoveFromCart.push(classId);
         studentEnrolledClasses.push({
           course: currentClass.course,
@@ -235,6 +232,7 @@ export async function registerClasses(req, res) {
           startTime: currentClass.startTime,
           endTime: currentClass.endTime,
         });
+
       } catch (classError) {
         console.error(`Error registering for class ${cartItem.classId?._id}:`, classError);
         registrationResults.push({
@@ -242,7 +240,7 @@ export async function registerClasses(req, res) {
           courseInfo: cartItem.classId?.course || {},
           section: cartItem.classId?.section,
           success: false,
-          message: "Error processing registration for this class.",
+          message: "Error processing registration for this class."
         });
         classesToKeepInCart.push(cartItem.classId?._id);
       }
@@ -250,17 +248,16 @@ export async function registerClasses(req, res) {
 
     // Update shopping cart - remove successfully registered classes
     student.shoppingCart = student.shoppingCart.filter(
-      (cartItem) =>
-        !classesToRemoveFromCart.some(
-          (removeId) => removeId.toString() === cartItem.classId._id.toString()
-        )
+      (cartItem) => !classesToRemoveFromCart.some(
+        (removeId) => removeId.toString() === cartItem.classId.toString()
+      )
     );
 
     await student.save();
 
     // Count successes and failures
-    const successCount = registrationResults.filter((r) => r.success).length;
-    const failureCount = registrationResults.filter((r) => !r.success).length;
+    const successCount = registrationResults.filter(r => r.success).length;
+    const failureCount = registrationResults.filter(r => !r.success).length;
 
     return res.status(200).json({
       message: "Success",
@@ -269,16 +266,17 @@ export async function registerClasses(req, res) {
         summary: {
           total: registrationResults.length,
           successful: successCount,
-          failed: failureCount,
+          failed: failureCount
         },
-        remainingCartItems: student.shoppingCart.length,
-      },
+        remainingCartItems: student.shoppingCart.length
+      }
     });
+
   } catch (error) {
     console.error("Error in registerClasses:", error);
     return res.status(500).json({
       message: "Internal server error. Unexpected failure in registering student for classes.",
-      data: null,
+      data: null
     });
   }
 }
@@ -293,48 +291,118 @@ function checkTimeConflict(class1, class2) {
   }
 
   // Check if time ranges overlap
-  const start1 = parseTime(class1.startTime);
+  // Pass the endTime as context to help infer AM/PM for startTime if missing
+  const start1 = parseTime(class1.startTime, class1.endTime);
   const end1 = parseTime(class1.endTime);
-  const start2 = parseTime(class2.startTime);
+  const start2 = parseTime(class2.startTime, class2.endTime);
   const end2 = parseTime(class2.endTime);
 
+  // If any time couldn't be parsed (returns 0 or null), skip conflict check
+  // This handles TBA or invalid time formats
+  if (start1 === null || end1 === null || start2 === null || end2 === null) {
+    return false;
+  }
+
   // Two time ranges overlap if one starts before the other ends
-  return start1 < end2 && start2 < end1;
+  // But they don't overlap if one ends exactly when the other starts
+  return (start1 < end2 && start2 < end1);
 }
 
 /**
  * Helper function to check if two class day strings have overlapping days
  */
 function doClassDaysOverlap(days1, days2) {
-  const daySet1 = new Set(days1.split("").filter((c) => c !== " "));
-  const daySet2 = new Set(days2.split("").filter((c) => c !== " "));
-
+  const daySet1 = new Set(days1.split('').filter(c => c !== ' '));
+  const daySet2 = new Set(days2.split('').filter(c => c !== ' '));
+  
   for (const day of daySet1) {
     if (daySet2.has(day)) {
       return true;
     }
   }
-
+  
   return false;
 }
 
 /**
- * Helper function to parse time string (e.g., "10:00 AM") to minutes since midnight
+ * Helper function to parse time string (e.g., "10:00 AM" or "12:30") to minutes since midnight
+ * @param {string} timeString - The time string to parse
+ * @param {string} contextTime - Optional context time (e.g., endTime) to help infer AM/PM if missing
+ * @returns {number|null} Minutes since midnight, or null if time is TBA or invalid
  */
-function parseTime(timeString) {
-  const match = timeString.match(/(\d+):(\d+)\s*(AM|PM)/i);
-  if (!match) return 0;
+function parseTime(timeString, contextTime = null) {
+  // Handle TBA or empty strings
+  if (!timeString || timeString.trim().toUpperCase() === 'TBA') {
+    return null;
+  }
+
+  // Try to match with AM/PM first
+  let match = timeString.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  
+  if (match) {
+    let hours = parseInt(match[1]);
+    const minutes = parseInt(match[2]);
+    const period = match[3].toUpperCase();
+    
+    if (period === 'PM' && hours !== 12) {
+      hours += 12;
+    } else if (period === 'AM' && hours === 12) {
+      hours = 0;
+    }
+    
+    return hours * 60 + minutes;
+  }
+
+  // If no AM/PM, try to match just the time
+  match = timeString.match(/(\d+):(\d+)/);
+  if (!match) {
+    return null;
+  }
 
   let hours = parseInt(match[1]);
   const minutes = parseInt(match[2]);
-  const period = match[3].toUpperCase();
 
-  if (period === "PM" && hours !== 12) {
-    hours += 12;
-  } else if (period === "AM" && hours === 12) {
-    hours = 0;
+  // If we have a context time, use it to infer AM/PM
+  if (contextTime) {
+    const contextMatch = contextTime.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (contextMatch) {
+      const contextPeriod = contextMatch[3].toUpperCase();
+      const contextHours12 = parseInt(contextMatch[1]); // 12-hour format
+      
+      // Convert context to 24-hour for comparison
+      let contextHours24 = contextHours12;
+      if (contextPeriod === 'PM' && contextHours12 !== 12) {
+        contextHours24 = contextHours12 + 12;
+      } else if (contextPeriod === 'AM' && contextHours12 === 12) {
+        contextHours24 = 0;
+      }
+      
+      // Infer AM/PM based on context
+      if (contextPeriod === 'PM') {
+        // If context is PM, the start time is likely also PM (same day)
+        // Special case: if hours is 12, it's noon (12 PM)
+        if (hours === 12) {
+          // 12:XX is noon (12 PM), so hours stays 12
+        } else if (hours >= 1 && hours <= 11) {
+          // For class schedules, if endTime is PM, startTime is almost always PM too
+          hours += 12; // Convert to 24-hour (PM)
+        }
+      } else {
+        // Context is AM
+        if (hours === 12) {
+          hours = 0; // Midnight (12 AM)
+        }
+        // Otherwise keep hours as-is (AM, 1-11)
+      }
+    } else {
+      // Context doesn't have AM/PM either, can't reliably infer
+      return null;
+    }
+  } else {
+    // No context, can't reliably determine AM/PM
+    return null;
   }
-
+  
   return hours * 60 + minutes;
 }
 
@@ -546,7 +614,8 @@ function doesStudentMeetRequirement(requirement, studentCourseIndex) {
     return false;
   }
 
-  const minimumGradeValue = getComparableGradeValue(minGrade) ?? getComparableGradeValue("C");
+  const minimumGradeValue =
+    getComparableGradeValue(minGrade) ?? getComparableGradeValue("C");
 
   const relevantCourses = [];
   if (higher) {
@@ -578,8 +647,7 @@ function formatRequirement(requirement) {
   }
 
   const { subject, courseNum, minGrade, higher } = requirement;
-  const base =
-    subject && courseNum !== undefined ? `${subject} ${courseNum}` : "unspecified course";
+  const base = subject && courseNum !== undefined ? `${subject} ${courseNum}` : "unspecified course";
   const courseText = higher ? `${base} or higher` : base;
   return minGrade ? `${courseText} (min grade ${minGrade})` : courseText;
 }
