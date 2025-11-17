@@ -68,7 +68,7 @@ function Navbar({ role }) {
       {
         label: "DEGREE REQUIREMENTS",
         icon: DegreeRequirementsIcon,
-        path: "/degree-requirements/declared",
+        path: "/degree-requirements/declared-degree-requirements",
         pathPrefix: "/degree-requirements",
       },
       {
