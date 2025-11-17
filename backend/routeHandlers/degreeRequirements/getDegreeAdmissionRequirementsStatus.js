@@ -44,48 +44,36 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       }
     ).lean();
 
-    // Create query object for major degree requirements
     const allMajors = [...majors, ...plannedMajors];
-    const majorDegreeRequirementsFilters = allMajors.map((major) => ({
-      "major.majorName": major.majorName,
-      "major.degree": major.degree,
-      "version.semester": major.degreeRequirementsVersion.semester,
-      "version.year": major.degreeRequirementsVersion.year,
-    }));
-    const majorDegreeRequirementsQuery = MajorDegreeRequirements.find({
-      $or: majorDegreeRequirementsFilters,
-    }).lean();
-
-    // Create query object for minor degree requirements
     const allMinors = [...minors, ...plannedMinors];
-    const minorDegreeRequirementsFilters = allMinors.map((minor) => ({
-      "minor.minorName": minor.minorName,
-      "version.semester": minor.degreeRequirementsVersion.semester,
-      "version.year": minor.degreeRequirementsVersion.year,
-    }));
-    const minorDegreeRequirementsQuery = MinorDegreeRequirements.find({
-      $or: minorDegreeRequirementsFilters,
-    }).lean();
 
-    // Create query object for admission requirements for student's planned majors
-    const plannedMajorAdmissionRequirementsFilters = plannedMajors.map((major) => ({
+    // Create filters for major degree/admission requirements
+    const majorRequirementsFilters = allMajors.map((major) => ({
       "major.majorName": major.majorName,
       "major.degree": major.degree,
       "version.semester": major.degreeRequirementsVersion.semester,
       "version.year": major.degreeRequirementsVersion.year,
     }));
-    const plannedMajorAdmissionRequirementsQuery = MajorAdmissionRequirements.find({
-      $or: plannedMajorAdmissionRequirementsFilters,
-    }).lean();
 
-    // Create query object for admission requirements for student's planned minors
-    const plannedMinorAdmissionRequirementsFilters = plannedMinors.map((minor) => ({
+    // Create filters for minor degree/admission requirements
+    const minorRequirementsFilters = allMinors.map((minor) => ({
       "minor.minorName": minor.minorName,
       "version.semester": minor.degreeRequirementsVersion.semester,
       "version.year": minor.degreeRequirementsVersion.year,
     }));
-    const plannedMinorAdmissionRequirementsQuery = MinorAdmissionRequirements.find({
-      $or: plannedMinorAdmissionRequirementsFilters,
+
+    // Create query objects for major/minor degree/admission requirements
+    const majorDegreeRequirementsQuery = MajorDegreeRequirements.find({
+      $or: majorRequirementsFilters,
+    }).lean();
+    const minorDegreeRequirementsQuery = MinorDegreeRequirements.find({
+      $or: minorRequirementsFilters,
+    }).lean();
+    const majorAdmissionRequirementsQuery = MajorAdmissionRequirements.find({
+      $or: majorRequirementsFilters,
+    }).lean();
+    const minorAdmissionRequirementsQuery = MinorAdmissionRequirements.find({
+      $or: minorRequirementsFilters,
     }).lean();
 
     // Execute queries
@@ -93,17 +81,17 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       knownClasses,
       majorDegreeRequirements,
       minorDegreeRequirements,
-      plannedMajorAdmissionRequirements,
-      plannedMinorAdmissionRequirements,
+      majorAdmissionRequirements,
+      minorAdmissionRequirements,
     ] = await Promise.all([
       knownClassesQuery,
       majorDegreeRequirementsQuery,
       minorDegreeRequirementsQuery,
-      plannedMajorAdmissionRequirementsQuery,
-      plannedMinorAdmissionRequirementsQuery,
+      majorAdmissionRequirementsQuery,
+      minorAdmissionRequirementsQuery,
     ]);
 
-    // Build list of classes to use for degree requirement evaluation
+    // Build list of classes to use for degree/admission requirement evaluation
     const classes = await buildClasses(knownClasses, unknownClasses, transferCourses);
 
     // Evaluate the student's university-level graduation requirements
@@ -129,10 +117,10 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       }
     }
 
-    // Evaluate the admission requirements
+    // Evaluate each admission requirements
     for (const admissionRequirements of [
-      ...plannedMajorAdmissionRequirements,
-      ...plannedMinorAdmissionRequirements,
+      ...majorAdmissionRequirements,
+      ...minorAdmissionRequirements,
     ]) {
       evaluateAdmissionRequirementsStatus(admissionRequirements, classes, student.cumGpa);
     }
@@ -151,6 +139,14 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
         generalRequirements,
         majorDegreeRequirements: majorsToMajorDegreeRequirements(majors, majorDegreeRequirements),
         minorDegreeRequirements: minorsToMinorDegreeRequirements(minors, minorDegreeRequirements),
+        majorAdmissionRequirements: majorsToMajorAdmissionRequirements(
+          majors,
+          majorAdmissionRequirements
+        ),
+        minorAdmissionRequirements: minorsToMinorAdmissionRequirements(
+          minors,
+          minorAdmissionRequirements
+        ),
       },
       plannedPrograms: {
         majorDegreeRequirements: majorsToMajorDegreeRequirements(
@@ -163,11 +159,11 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
         ),
         majorAdmissionRequirements: majorsToMajorAdmissionRequirements(
           plannedMajors,
-          plannedMajorAdmissionRequirements
+          majorAdmissionRequirements
         ),
         minorAdmissionRequirements: minorsToMinorAdmissionRequirements(
           plannedMinors,
-          plannedMinorAdmissionRequirements
+          minorAdmissionRequirements
         ),
       },
     });
