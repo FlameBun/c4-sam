@@ -231,7 +231,7 @@ const studentSchema = new Schema({
             type: Schema.Types.ObjectId,
             ref: "Class",
             required: true,
-          }
+          },
         },
         { _id: false }
       ),
@@ -291,23 +291,23 @@ const studentSchema = new Schema({
 });
 
 // Pre-validation middleware for students' number of majors/minors
-studentSchema.pre("validate", function (next) {
-  if (this.majors.length + this.plannedMajors.length > 2) {
-    this.invalidate(
-      "majors",
-      "Students cannot have more than two total majors (including planned majors)."
-    );
-  }
+// studentSchema.pre("validate", function (next) {
+//   if (this.majors.length + this.plannedMajors.length > 2) {
+//     this.invalidate(
+//       "majors",
+//       "Students cannot have more than two total majors (including planned majors)."
+//     );
+//   }
 
-  if (this.minors.length + this.plannedMinors.length > 3) {
-    this.invalidate(
-      "minors",
-      "Students cannot have more than three total minors (including planned minors)."
-    );
-  }
+//   if (this.minors.length + this.plannedMinors.length > 3) {
+//     this.invalidate(
+//       "minors",
+//       "Students cannot have more than three total minors (including planned minors)."
+//     );
+//   }
 
-  next();
-});
+//   next();
+// });
 
 const academicAdvisorSchema = new Schema({
   level: {
