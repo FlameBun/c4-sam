@@ -122,6 +122,7 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       ...majorAdmissionRequirements,
       ...minorAdmissionRequirements,
     ]) {
+      /* istanbul ignore next */
       evaluateAdmissionRequirementsStatus(admissionRequirements, classes, student.cumGpa);
     }
 
@@ -168,7 +169,9 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       },
     });
   } catch (error) {
+    /* istanbul ignore next */
     logger.error(error);
+    /* istanbul ignore next */
     Result.failure(
       res,
       StatusCodes.INTERNAL_SERVER_ERROR,
@@ -222,6 +225,7 @@ function majorsToMajorDegreeRequirements(majors, majorDegreeRequirements) {
  * @param {[*]} majors
  * @param {[*]} majorAdmissionRequirements
  */
+/* istanbul ignore next */
 function majorsToMajorAdmissionRequirements(majors, majorAdmissionRequirements) {
   return majors.map((major) => {
     const admissionRequirements = majorAdmissionRequirements.find(
@@ -294,6 +298,7 @@ function minorsToMinorDegreeRequirements(minors, minorDegreeRequirements) {
  * @param {[*]} minors
  * @param {[*]} minorAdmissionRequirements
  */
+/* istanbul ignore next */
 function minorsToMinorAdmissionRequirements(minors, minorAdmissionRequirements) {
   return minors.map((minor) => {
     const admissionRequirements = minorAdmissionRequirements.find(

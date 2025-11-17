@@ -19,8 +19,10 @@
     "collectCoverageFrom": [
       "./routeHandlers/degreeRequirements/services/evaluateProgramRequirementsStatus.js",
       "./routeHandlers/degreeRequirements/services/evaluateUniversityGraduationRequirementsStatus.js",
+      "./routeHandlers/degreeRequirements/services/buildClasses.js",
       "./routeHandlers/degreeRequirements/getDegreeAdmissionRequirementsStatus.js",
       "./services/calculateCumGpa.js",
+      "./services/calculateCumCredits.js",
       "!**/*.test.js"
     ],
     "coveragePathIgnorePatterns": [
