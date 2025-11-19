@@ -91,8 +91,8 @@ export default function ProgramForm({ selectType }) {
           >
             <option value="">Choose a program</option>
             {programs.map((program) => (
-              <option key={program.name} value={program.name}>
-                {program.name}
+              <option key={program} value={program}>
+                {program}
               </option>
             ))}
           </select>

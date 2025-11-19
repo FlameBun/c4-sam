@@ -20,8 +20,10 @@ export function usePrograms(mode) {
       const data = isAdd ? await getPrograms(type) : await getStudentPrograms(type);
 
       if (mounted) {
-      setPrograms(Array.isArray(data?.programs) ? data.programs : []);
-      setLoading(false);
+        const programsData = Array.isArray(data?.programs) ? data.programs : [];
+        const programNames = programsData.map((program) => type === "major" ? program.majorName : program.minorName);
+        setPrograms(programNames);
+        setLoading(false);
       }
     };
 
