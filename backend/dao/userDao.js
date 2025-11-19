@@ -16,49 +16,49 @@ export default class UserDao {
 
     const student = await User.findById(_id).lean();
 
-    // if (!student?.plannedSchedule?.plannedTerms?.length) {
-    //   return {
-    //     success: true,
-    //     code: 200,
-    //     message: ShareMessages.SUCCESS,
-    //     data: student,
-    //   };
-    // }
+    if (!student?.plannedSchedule?.plannedTerms?.length) {
+      return {
+        success: true,
+        code: 200,
+        message: ShareMessages.SUCCESS,
+        data: student,
+      };
+    }
 
-    // const key = (s, n) => `${s}__${n}`;
-    // const pairs = new Map();
+    const key = (s, n) => `${s}__${n}`;
+    const pairs = new Map();
 
-    // for (const term of student.plannedSchedule.plannedTerms) {
-    //   for (const pc of term.plannedCourses || []) {
-    //     if (pc?.subject && pc?.courseNum) {
-    //       pairs.set(key(pc.subject, pc.courseNum), {
-    //         subject: pc.subject,
-    //         courseNum: pc.courseNum,
-    //       });
-    //     }
-    //   }
-    // }
+    for (const term of student.plannedSchedule.plannedTerms) {
+      for (const pc of term.plannedCourses || []) {
+        if (pc?.subject && pc?.courseNum) {
+          pairs.set(key(pc.subject, pc.courseNum), {
+            subject: pc.subject,
+            courseNum: pc.courseNum,
+          });
+        }
+      }
+    }
 
-    // let unitsByKey = new Map();
-    // if (pairs.size) {
-    //   const foundCourses = await Course.find({ $or: Array.from(pairs.values()) })
-    //     .select({ subject: 1, courseNum: 1, credits: 1 })
-    //     .lean();
+    let unitsByKey = new Map();
+    if (pairs.size) {
+      const foundCourses = await Course.find({ $or: Array.from(pairs.values()) })
+        .select({ subject: 1, courseNum: 1, credits: 1 })
+        .lean();
 
-    //   for (const c of foundCourses) {
-    //     const k = key(c.subject, c.courseNum);
-    //     const credits = Array.isArray(c.credits) ? c.credits : [];
-    //     const units = credits.length ? credits[credits.length - 1] : 0;
-    //     unitsByKey.set(k, units);
-    //   }
-    // }
+      for (const c of foundCourses) {
+        const k = key(c.subject, c.courseNum);
+        const credits = Array.isArray(c.credits) ? c.credits : [];
+        const units = credits.length ? credits[credits.length - 1] : 0;
+        unitsByKey.set(k, units);
+      }
+    }
 
-    // for (const term of student.plannedSchedule.plannedTerms) {
-    //   for (const pc of term.plannedCourses || []) {
-    //     const k = key(pc.subject, pc.courseNum);
-    //     pc.units = unitsByKey.get(k) ?? 0;
-    //   }
-    // }
+    for (const term of student.plannedSchedule.plannedTerms) {
+      for (const pc of term.plannedCourses || []) {
+        const k = key(pc.subject, pc.courseNum);
+        pc.units = unitsByKey.get(k) ?? 0;
+      }
+    }
 
     return {
       success: true,

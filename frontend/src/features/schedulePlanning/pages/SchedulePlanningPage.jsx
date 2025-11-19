@@ -145,7 +145,7 @@ export default function SchedulePlanningPage() {
       const plannedTerms = plan.plannedTerms.map((pt) => {
         if (pt.term.year === term.year && pt.term.semester === term.semester) {
           const plannedCourses = pt.plannedCourses.map((c, i) =>
-            i === index ? { ...c, workload: newWorkload } : c
+            i === index ? { ...c, workload: newWorkload } : c 
           );
           return { ...pt, plannedCourses };
         }
