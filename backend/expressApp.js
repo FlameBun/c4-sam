@@ -20,9 +20,9 @@ import registrationRouter from "./routers/registrationRouter.js";
 import instructorRouter from "./routers/instructorRouter.js";
 import schedulePlanningRouter from "./routers/schedulePlanningRouter.js";
 import programChangeRequestRouter from "./routers/programChangeRequest.js";
-import shoppingCartRouter from "./routers/shoppingCartRouter.js";
 import registrationScheduleRouter from "./routers/registrationSchedule.js";
 import degreeRequirementsRouter from "./routers/degreeRequirementsRouter.js";
+import exportRouter from "./routers/exportRouter.js";
 
 export const app = express();
 
@@ -52,6 +52,7 @@ app.use(authenticate);
 
 // Protected routes (requires authentication)
 app.use("/api/import", importRouter);
+app.use("/api/export", exportRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/edit", editRouter);
 app.use("/api/courses", courseCatalogRouter);
@@ -63,7 +64,6 @@ app.use("/api/instructor", instructorRouter);
 app.use("/api/schedule", schedulePlanningRouter);
 app.use("/api/program-change-request", programChangeRequestRouter);
 app.use("/api/studentClass", studentClassScheduleRouter);
-app.use("/api/shoppingCart", shoppingCartRouter);
 app.use("/api/registration-schedule", registrationScheduleRouter);
 app.use("/api/degree-requirements", degreeRequirementsRouter);
 

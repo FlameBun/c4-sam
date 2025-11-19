@@ -72,23 +72,21 @@ export default function ProgramRequirements({ programRequirements }) {
               </>
             )}
 
-          {programRequirements.requirements.map((requirement) => {
-            if (
-              ["courseSet", "courseSetCreditFulfillment", "courseSetGpaFulfillment"].includes(
-                requirement.type,
-              )
-            ) {
-              return <CourseSet key={requirement._id} requirement={requirement} nestedLevel={0} />;
-            } else if (requirement.type === "courseSetCollection") {
-              return (
-                <CourseSetCollection
-                  key={requirement._id}
-                  requirement={requirement}
-                  nestedLevel={0}
-                />
-              );
-            }
-          })}
+          {programRequirements.requirements.map((requirement) =>
+            ["courseSet", "courseSetCreditFulfillment", "courseSetGpaFulfillment"].includes(
+              requirement.type,
+            ) ? (
+              <CourseSet key={requirement._id} requirement={requirement} nestedLevel={0} />
+            ) : requirement.type === "courseSetCollection" ? (
+              <CourseSetCollection
+                key={requirement._id}
+                requirement={requirement}
+                nestedLevel={0}
+              />
+            ) : requirement.type === "courseSetCollectionGroup" ? (
+              <CourseSetCollectionGroup key={requirement._id} requirement={requirement} />
+            ) : null,
+          )}
           <div className="col-span-6 border-t border-gray-400"></div>
         </div>
       ) : (
@@ -326,6 +324,59 @@ function CourseSetCollection({ requirement, nestedLevel }) {
           ))
         : requirement.courseSets.map((courseSet) => (
             <CourseSet key={courseSet._id} requirement={courseSet} nestedLevel={nestedLevel + 1} />
+          ))}
+    </>
+  );
+}
+
+/**
+ * A React component displaying the status of the courseSetCollectionGroup requirement.
+ *
+ * @param {{
+ *  requirement: any;
+ * }}
+ */
+function CourseSetCollectionGroup({ requirement }) {
+  const satisfiedAndInProgressCourseSetCollections = [
+    ...requirement.satisfiedCourseSetCollections,
+    ...requirement.inProgressCourseSetCollections,
+  ];
+
+  const numCourseSetCollectionsLeft =
+    requirement.numCourseSetCollectionsRequired - satisfiedAndInProgressCourseSetCollections.length;
+
+  return (
+    <>
+      <div
+        className={`flex gap-4 border-t border-gray-400 px-4 py-3.5 ${
+          ["satisfied", "pending"].includes(requirement.status) ? "col-span-6" : ""
+        }`}
+      >
+        <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
+        <h3>{requirement.name}</h3>
+      </div>
+      {requirement.status === "unsatisfied" && (
+        <>
+          <div className="border-t border-gray-400 px-4 py-3.5 font-bold">Still Needed:</div>
+          <div className={`col-span-4 border-t border-gray-400 px-4 py-3.5`}>
+            Choose From <Bold>{numCourseSetCollectionsLeft}</Bold> of the Following:
+          </div>
+        </>
+      )}
+      {["satisfied", "pending"].includes(requirement.status)
+        ? satisfiedAndInProgressCourseSetCollections.map((courseSetCollection) => (
+            <CourseSetCollection
+              key={courseSetCollection._id}
+              requirement={courseSetCollection}
+              nestedLevel={1}
+            />
+          ))
+        : requirement.courseSetCollections.map((courseSetCollection) => (
+            <CourseSetCollection
+              key={courseSetCollection._id}
+              requirement={courseSetCollection}
+              nestedLevel={1}
+            />
           ))}
     </>
   );

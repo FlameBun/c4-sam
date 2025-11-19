@@ -3,6 +3,7 @@ import { StatusCodes } from "http-status-codes";
 import Result from "../../models/result.js";
 import { Student } from "../../models/userModel.js";
 import Course from "../../models/courseModel.js";
+import ClassModel from "../../models/classModel.js";
 import { getTermValue } from "../../services/termUtils.js";
 
 export async function getStudentShoppingCart(req, res) {
@@ -16,14 +17,22 @@ export async function getStudentShoppingCart(req, res) {
     const shoppingCartQuery = await Student.findById(authUser._id)
       .populate({
         path: "shoppingCart",
-        model: "Class",
         populate: {
-          path: "course",
+          path: "classId",
+          model: "Class",
+          populate: {
+            path: "course",
+          },
         },
       })
       .lean();
 
-    const classes = shoppingCartQuery?.shoppingCart;
+    const classIds =
+      shoppingCartQuery?.shoppingCart?.map((item) => item.classId?._id).filter(Boolean) || [];
+
+    const classes = await ClassModel.find({ _id: { $in: classIds } })
+      .populate("course")
+      .lean();
 
     // query for the courses corresponding to the student's classses
     const subjectCourseNumPairs = classes.map((sbuClass) => ({
@@ -73,7 +82,7 @@ export async function getStudentShoppingCart(req, res) {
     // group classes by term
     const groupedShoppingCart = {};
 
-    for (const cls of shoppingCartQuery.shoppingCart) {
+    for (const cls of classes) {
       const key = `${cls.term.semester} ${cls.term.year}`;
       if (!groupedShoppingCart[key]) {
         groupedShoppingCart[key] = [];

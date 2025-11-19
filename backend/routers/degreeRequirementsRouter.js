@@ -7,10 +7,10 @@ import { getDegreeAdmissionRequirementsStatus } from "../routeHandlers/degreeReq
  */
 const degreeRequirementsRouter = express.Router();
 
-// Fetches student's degree and admission requirements statuses
+// Fetches student's degree requirements statuses for their declared and planned majors and minors
 degreeRequirementsRouter.get(
   "/status",
-  authorize(["student"]),
+  authorize(["student", "registrar", "academic_advisor"]),
   getDegreeAdmissionRequirementsStatus
 );
 

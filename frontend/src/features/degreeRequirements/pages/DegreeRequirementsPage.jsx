@@ -1,24 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, useParams } from "react-router-dom";
 import Tab from "../../../components/Tab";
-import DeclaredProgramsSection from "../components/tabs/DeclaredProgramsSection";
+import DeclaredProgramsDegreeRequirementsSection from "../components/tabs/DeclaredProgramsDegreeRequirementsSection";
+import DeclaredProgramsAdmissionRequirementsSection from "../components/tabs/DeclaredProgramsAdmissionRequirements";
 import PlannedProgramsDegreeRequirementsSection from "../components/tabs/PlannedProgramsDegreeRequirementsSection";
-import { getDegreeAdmissionRequirementsStatus } from "../api/getDegreeAdmissionRequirements";
 import PlannedProgramsAdmissionRequirements from "../components/tabs/PlannedProgramsAdmissionRequirements";
+import { getDegreeAdmissionRequirementsStatus } from "../api/getDegreeAdmissionRequirements";
 
 export default function DegreeRequirementsPage() {
   const { tab } = useParams();
 
   let activeTabLabel;
   switch (tab) {
-    case "declared":
-      activeTabLabel = "DECLARED PROGRAMS";
+    case "declared-degree-requirements":
+      activeTabLabel = "DECLARED PROGRAMS (DEGREE REQ)";
+      break;
+    case "declared-admission-requirements":
+      activeTabLabel = "DECLARED PROGRAMS (ADMISSION REQ)";
       break;
     case "planned-degree-requirements":
-      activeTabLabel = "PLANNED PROGRAMS (DEGREE REQUIREMENTS)";
+      activeTabLabel = "PLANNED PROGRAMS (DEGREE REQ)";
       break;
     case "planned-admission-requirements":
-      activeTabLabel = "PLANNED PROGRAMS (ADMISSION REQUIREMENTS)";
+      activeTabLabel = "PLANNED PROGRAMS (ADMISSION REQ)";
       break;
     default:
       activeTabLabel = null;
@@ -40,14 +44,20 @@ export default function DegreeRequirementsPage() {
   return (
     <div className="flex w-full flex-col overflow-y-auto pr-8 pl-15">
       <div className="mt-10 flex border-b text-[12px]">
-        <Tab route="/degree-requirements/declared" activeTab={activeTabLabel}>
-          DECLARED PROGRAMS
+        <Tab route="/degree-requirements/declared-degree-requirements" activeTab={activeTabLabel}>
+          DECLARED PROGRAMS (DEGREE REQ)
+        </Tab>
+        <Tab
+          route="/degree-requirements/declared-admission-requirements"
+          activeTab={activeTabLabel}
+        >
+          DECLARED PROGRAMS (ADMISSION REQ)
         </Tab>
         <Tab route="/degree-requirements/planned-degree-requirements" activeTab={activeTabLabel}>
-          PLANNED PROGRAMS (DEGREE REQUIREMENTS)
+          PLANNED PROGRAMS (DEGREE REQ)
         </Tab>
         <Tab route="/degree-requirements/planned-admission-requirements" activeTab={activeTabLabel}>
-          PLANNED PROGRAMS (ADMISSION REQUIREMENTS)
+          PLANNED PROGRAMS (ADMISSION REQ)
         </Tab>
       </div>
       {isError ? (
@@ -60,14 +70,21 @@ export default function DegreeRequirementsPage() {
         </div>
       ) : (
         <>
-          {tab === "declared" && (
-            <DeclaredProgramsSection
-              college={data.collegeAcronym}
+          {tab === "declared-degree-requirements" && (
+            <DeclaredProgramsDegreeRequirementsSection
               majors={data.majors}
               minors={data.minors}
               generalRequirements={data.declaredPrograms.generalRequirements}
               majorDegreeRequirements={data.declaredPrograms.majorDegreeRequirements}
               minorDegreeRequirements={data.declaredPrograms.minorDegreeRequirements}
+            />
+          )}
+          {tab === "declared-admission-requirements" && (
+            <DeclaredProgramsAdmissionRequirementsSection
+              majors={data.majors}
+              minors={data.minors}
+              majorAdmissionRequirements={data.declaredPrograms.majorAdmissionRequirements}
+              minorAdmissionRequirements={data.declaredPrograms.minorAdmissionRequirements}
             />
           )}
           {tab === "planned-degree-requirements" && (

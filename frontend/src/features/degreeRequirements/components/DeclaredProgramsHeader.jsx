@@ -1,6 +1,6 @@
 import StatusIcon from "./StatusIcon";
 
-export default function DeclaredProgramsHeader({ college, majors, minors, generalRequirements }) {
+export default function DeclaredProgramsHeader({ majors, minors }) {
   return (
     <div className="relative text-sm">
       <div className="absolute top-0 right-3 flex gap-6 rounded-sm border px-4 py-0.5">
@@ -17,12 +17,6 @@ export default function DeclaredProgramsHeader({ college, majors, minors, genera
           <div>Unsatisfied</div>
         </div>
       </div>
-      {college && (
-        <div>
-          <span className="font-bold">College: </span>
-          {college}
-        </div>
-      )}
       {majors.length > 0 && (
         <div>
           <span className="font-bold">Majors: </span>
@@ -35,10 +29,6 @@ export default function DeclaredProgramsHeader({ college, majors, minors, genera
           {minors.join(", ")}
         </div>
       )}
-      <div>
-        <span className="font-bold">Cumulative GPA: </span>
-        {generalRequirements.gpaRequirement.cumGpa.toFixed(2)}
-      </div>
     </div>
   );
 }

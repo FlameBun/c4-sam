@@ -1,8 +1,10 @@
 import { StatusCodes } from "http-status-codes";
 import { Student } from "../../models/userModel.js";
+import { Types } from "mongoose";
 import { logger } from "../../config/logger.js";
 import Result from "../../models/result.js";
 import Joi from "joi";
+import RegistrationHold from "../../models/registrationHoldModel.js";
 
 const studentQuerySchema = Joi.object({
   sbuId: Joi.string().trim().allow(""),
@@ -75,6 +77,58 @@ export async function getStudents(req, res) {
       Student.countDocuments(filters),
     ]);
 
+    // Query for student's registration holds
+    const registrationHoldFilters = students.map((student) => ({
+      blockedStudent: student._id,
+    }));
+    const registrationHolds = await RegistrationHold.find({
+      $or: registrationHoldFilters,
+    })
+      .select("-_id blockedStudent type")
+      .lean();
+
+    if (req.authUser.role === "registrar") {
+      // Determine whether or not each student has a financial hold
+      for (const student of students) {
+        student.hasHold = checkStudentHasHold(student, registrationHolds, "financial");
+      }
+    } else {
+      const advisor = req.authUser;
+
+      /**
+       * Determine whether or not each student has an advising hold. If the academic advisor is not
+       * allowed to know due to their advisor level and the colleges/departments they're in, the
+       * `hasHold` field for the student is set to null.
+       */
+      if (advisor.advisorLevel === "university") {
+        for (const student of students) {
+          student.hasHold = checkStudentHasHold(student, registrationHolds, "advising");
+        }
+      } else if (advisor.advisorLevel === "college") {
+        for (const student of students) {
+          if (advisor.advisorCollegeAcronyms.includes(student.collegeAcronym)) {
+            student.hasHold = checkStudentHasHold(student, registrationHolds, "advising");
+          } else {
+            student.hasHold = null;
+          }
+        }
+      } else if (advisor.advisorLevel === "department") {
+        for (const student of students) {
+          if (
+            advisor.advisorSubjects.some((subject) =>
+              student.majors.some((major) => major.majorName === subject)
+            )
+          ) {
+            student.hasHold = checkStudentHasHold(student, registrationHolds, "advising");
+          } else {
+            student.hasHold = null;
+          }
+        }
+      } else {
+        logger.warn(`Unknown academic advisor level: ${advisor.advisorLevel}`);
+      }
+    }
+
     Result.success(res, StatusCodes.OK, "Success", {
       students,
       totalEntries,
@@ -88,4 +142,24 @@ export async function getStudents(req, res) {
       "Internal server error. Could not fetch students."
     );
   }
+}
+
+/**
+ * Returns true if `student` has a registration hold of `holdType` based on `registrationHolds`.
+ * Otherwise, returns false.
+ *
+ * @param {{
+ *  _id: Types.ObjectId;
+ * }} student
+ * @param {[{
+ *  blockedStudent: Types.ObjectId;
+ *  type: "advising" | "financial";
+ * }]} registrationHolds
+ * @param {"advising" | "financial"} holdType
+ * @returns {Boolean}
+ */
+function checkStudentHasHold(student, registrationHolds, holdType) {
+  return registrationHolds.some(
+    (hold) => hold.blockedStudent.equals(student._id) && hold.type === holdType
+  );
 }

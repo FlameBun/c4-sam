@@ -1,11 +1,28 @@
 import { useState } from "react";
 
+function parseCourseText(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+
+  // Accept forms like: "CSE 114", "CSE114", "CSE-114"
+  const match = trimmed.match(
+    /^([A-Za-z]{2,6})\s*-?\s*([0-9]{2,3}[A-Za-z]?)$/
+  );
+  if (!match) return null;
+
+  const [, subjectRaw, numRaw] = match;
+  return {
+    subject: subjectRaw.toUpperCase(),
+    courseNum: numRaw,
+  };
+}
+
 export default function TermCard({
   plannedTerm,
   readOnly = false,
   onAddCourse,
   onRemoveCourse,
-  onChangeCourseWorkload, 
+  onChangeCourseWorkload,
   onChangeWorkloadLimit,
 }) {
   const { term, workloadLimit, plannedCourses = [] } = plannedTerm || {};
@@ -14,36 +31,46 @@ export default function TermCard({
   const [newCourseText, setNewCourseText] = useState("");
   const [newWorkload, setNewWorkload] = useState("");
 
+  const confirmAdd = () => {
+    if (readOnly || !onAddCourse) return;
+
+    const parsed = parseCourseText(newCourseText);
+    const wlNum = Number(newWorkload);
+
+    if (!parsed || Number.isNaN(wlNum)) return;
+
+    onAddCourse({
+      ...parsed,
+      workload: newWorkload.trim(),
+    });
+
+    setAdding(false);
+    setNewCourseText("");
+    setNewWorkload("");
+  };
+
+  const cancelAdd = () => {
+    setAdding(false);
+    setNewCourseText("");
+    setNewWorkload("");
+  };
+
   const totals = plannedCourses.reduce(
     (acc, c) => {
-      const units = c.units ?? c.workload ?? 0;
-      const wl = c.workload ?? units;
-      acc.units += Number(units) || 0;
-      acc.workload += Number(wl) || 0;
+      const unitsRaw = c.units ?? c.workload ?? 0;
+      const wlRaw = c.workload ?? unitsRaw;
+
+      const unitsNum = Number(unitsRaw);
+      const wlNum = Number(wlRaw);
+
+      acc.units += Number.isFinite(unitsNum) ? unitsNum : 0;
+      acc.workload += Number.isFinite(wlNum) ? wlNum : 0;
       return acc;
     },
     { units: 0, workload: 0 }
   );
 
-  const parseCourseText = (txt) => {
-    const m = (txt || "").trim().match(/^([A-Za-z]+)\s*-?\s*(\d+)$/);
-    if (!m) return null;
-    return { subject: m[1].toUpperCase(), courseNum: Number(m[2]) };
-  };
-
-  const confirmAdd = () => {
-    const parsed = parseCourseText(newCourseText);
-    const wl = Number(newWorkload);
-    if (!parsed || Number.isNaN(wl)) return;
-    onAddCourse &&
-      onAddCourse({
-        ...parsed,
-        workload: wl,
-      });
-    setAdding(false);
-    setNewCourseText("");
-    setNewWorkload("");
-  };
+  if (!term) return null;
 
   return (
     <div className="ml-1 mr-1 text-[13px]">
@@ -68,40 +95,36 @@ export default function TermCard({
             WORKLOAD LIMIT:
           </span>
           <input
-            min="0"
-            value={workloadLimit ?? 0}
-            onChange={(e) =>
-              !readOnly &&
-              onChangeWorkloadLimit &&
-              onChangeWorkloadLimit(Number(e.target.value || 0))
-            }
+            value={workloadLimit ?? ""}
+            onChange={(e) => {
+              if (readOnly || !onChangeWorkloadLimit) return;
+              onChangeWorkloadLimit(e.target.value);
+            }}
             readOnly={readOnly}
-            className="rounded-md bg-gray-200 px-2 py-1 text-[12px] font-semibold text-gray-700 w-12 text-center"
+            className="w-12 rounded-md bg-gray-200 px-2 py-1 text-center text-[12px] font-semibold text-gray-700"
           />
         </div>
       </div>
 
       {adding && !readOnly && (
-        <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 border-b border-gray-200 pb-2 mb-2">
+        <div className="mb-2 grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 border-b border-gray-200 pb-2">
           <input
             value={newCourseText}
             onChange={(e) => setNewCourseText(e.target.value)}
-            className="text-[12px] font-medium border rounded px-2 py-1"
+            className="rounded border px-2 py-1 text-[12px] font-medium"
           />
           <div className="w-14 text-center text-[12px]">0</div>
           <input
-            type="number"
-            inputMode="numeric"
             placeholder="0"
             value={newWorkload}
             onChange={(e) => setNewWorkload(e.target.value)}
-            className="w-20 rounded-full px-3 py-1 text-center text-[12px] font-semibold bg-gray-200 text-gray-800"
+            className="w-20 rounded-full bg-gray-200 px-3 py-1 text-center text-[12px] font-semibold text-gray-800"
           />
           <div className="ml-auto flex items-center gap-1">
             <button
               type="button"
               onClick={confirmAdd}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[16px] text-gray-700 hover:bg-gray-100 hover:cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[16px] text-gray-700 hover:bg-gray-100 hover:cursor-pointer"
               aria-label="Confirm add"
               title="Add"
             >
@@ -109,33 +132,31 @@ export default function TermCard({
             </button>
             <button
               type="button"
-              onClick={() => {
-                setAdding(false);
-                setNewCourseText("");
-                setNewWorkload("");
-              }}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[16px] text-gray-700 hover:bg-gray-100 hover:cursor-pointer"
+              onClick={cancelAdd}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[16px] text-gray-700 hover:bg-gray-100 hover:cursor-pointer"
               aria-label="Cancel add"
               title="Cancel"
             >
-              ×
+              ✕
             </button>
           </div>
         </div>
       )}
 
-      <div className="mb-1 grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 border-b border-gray-300 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-700">
+      <div className="mb-1 grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-700">
         <div>Course</div>
-        <div className="text-center w-14">Units</div>
-        <div className="text-center w-20">Workload</div>
+        <div className="w-14 text-center">Units</div>
+        <div className="w-20 text-center">Workload</div>
         <div className="w-8" />
       </div>
 
       <div className="space-y-2">
         {plannedCourses.length ? (
           plannedCourses.map((c, idx) => {
-            const units = c.units ?? c.workload ?? 0;
-            const wl = c.workload ?? units;
+            const unitsRaw = c.units ?? c.workload ?? 0;
+            const wlRaw = c.workload ?? unitsRaw;
+            const unitsDisplay = unitsRaw ?? "";
+
             return (
               <div
                 key={`${c.subject}-${c.courseNum}-${idx}`}
@@ -146,31 +167,36 @@ export default function TermCard({
                 </div>
 
                 <div className="w-14 text-center text-[12px]">
-                  {units}
+                  {unitsDisplay}
                 </div>
 
                 <input
-                  value={wl}
+                  value={wlRaw ?? ""}
                   onChange={(e) =>
                     !readOnly &&
                     onChangeCourseWorkload &&
-                    onChangeCourseWorkload(idx, Number(e.target.value || 0))
+                    onChangeCourseWorkload(idx, e.target.value)
                   }
                   readOnly={readOnly}
-                  className="w-20 rounded-full px-3 py-1 text-center text-[12px] font-semibold bg-gray-200 text-gray-800"
+                  className="w-20 rounded-full bg-gray-200 px-3 py-1 text-center text-[12px] font-semibold text-gray-800"
                   title="Change workload"
                 />
 
                 <button
                   type="button"
-                  onClick={() => !readOnly && onRemoveCourse && onRemoveCourse(idx)}
+                  onClick={() =>
+                    !readOnly && onRemoveCourse && onRemoveCourse(idx)
+                  }
                   disabled={readOnly}
-                  className={`ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md text-[16px] text-gray-700 hover:bg-gray-100 hover:cursor-pointer ${
-                    readOnly ? "opacity-60 cursor-not-allowed hover:cursor-default" : ""
+                  className={`ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full text-[16px] text-gray-700 hover:bg-gray-100 hover:cursor-pointer ${
+                    readOnly
+                      ? "opacity-60 cursor-not-allowed hover:cursor-default"
+                      : ""
                   }`}
                   aria-label="Remove course"
+                  title="Remove"
                 >
-                  x
+                  ×
                 </button>
               </div>
             );

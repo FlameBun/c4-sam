@@ -38,6 +38,23 @@ export class CourseDao {
       data: items
     };
   }
+
+  /**
+   * Get course units by subject and course number.
+   * Returns null if course not found.
+   * @param {string} subject 
+   * @param {number} courseNum 
+   * @returns {Promise<number|null>} The units of the course or null if not found
+   */
+  static async searchCourseUnitsBySubjectAndNumber(subject, courseNum) {
+    const course = await Course.findOne(
+      { subject: subject, courseNum: courseNum },
+      { title: 1, subject: 1, courseNum: 1, credits: 1 }
+    ).lean();
+    const credits = Array.isArray(course.credits) ? course.credits : [];
+    if (!credits.length) return null;
+    return credits.length ? credits[credits.length - 1] : 0;
+  }
 }
 
 function compareSubjectThenNum(a, b) {

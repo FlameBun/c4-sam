@@ -1,16 +1,12 @@
 import mongoose from "mongoose";
 import { User } from "../models/userModel.js";
 import Course from "../models/courseModel.js";
-import { logger } from "../config/logger.js";
 import ShareMessages from "../models/shareMessages.js";
 
 export default class UserDao {
   static async getStudentById(_id) {
-    logger.info(`Fetching student by ID: ${_id}`);
-
     const exists = await User.exists({ _id, role: "student" });
     if (!exists) {
-      logger.warn(`Student with ID ${_id} not found.`);
       return {
         success: false,
         code: 404,
@@ -21,9 +17,6 @@ export default class UserDao {
     const student = await User.findById(_id).lean();
 
     if (!student?.plannedSchedule?.plannedTerms?.length) {
-      logger.info(
-        `Student ${_id} has no planned schedule or planned terms. Returning basic data.`
-      );
       return {
         success: true,
         code: 200,
@@ -101,7 +94,6 @@ export default class UserDao {
           updateResult.modifiedCount === 0 &&
           !(await User.exists({ _id, role: "student" }))
         ) {
-          logger.warn(`No schedule plan updated for student with ID: ${_id}`);
           result = {
             success: false,
             code: 404,
@@ -115,10 +107,8 @@ export default class UserDao {
           };
         }
       });
-      logger.info(`Schedule plan saved for student with ID: ${_id}`);
       return result;
     } catch (error) {
-      logger.error("Error saving schedule plan:", error);
       return {
         success: false,
         code: 500,

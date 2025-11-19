@@ -68,14 +68,14 @@ function Navbar({ role }) {
       {
         label: "DEGREE REQUIREMENTS",
         icon: DegreeRequirementsIcon,
-        path: "/degree-requirements/declared",
+        path: "/degree-requirements/declared-degree-requirements",
         pathPrefix: "/degree-requirements",
       },
       {
         label: "DECLARE MAJOR/MINOR",
         icon: DeclareMajorMinorIcon,
         path: "/declare-program",
-        pathPrefix: "/declare-program"
+        pathPrefix: "/declare-program",
       },
       {
         label: "ACADEMIC HISTORY",

@@ -71,8 +71,6 @@ export default function RegistrationSchedule() {
     (schedule) => String(schedule._id) === String(selectedTerm),
   );
 
-  console.log(currentSchedule);
-
   // initialize selectedTerm to the first term once schedules load
   useEffect(() => {
     if (!selectedTerm && schedules.length > 0) {

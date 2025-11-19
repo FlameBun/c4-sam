@@ -1,12 +1,38 @@
 import { useContext } from "react";
 import { AuthContext } from "../../../contexts/AuthContext";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import ClassRow from "./ClassRow";
 import EditCapacityButton from "./EditCapacityButton";
+import { addToShoppingCart } from "../api/addToShoppingCart";
+import toast from "react-hot-toast";
 
 export default function ClassCard({ sbuClass, onUpdateCapacity }) {
   const { authUser } = useContext(AuthContext);
 
-  function handleAddToCart() {}
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: (coursesPayload) => addToShoppingCart(coursesPayload),
+    onSuccess: (data) => {
+      const results = data?.data?.additionResults || [];
+      const successes = results.filter((r) => r.success);
+      const failures = results.filter((r) => !r.success);
+
+      // Success toast
+      if (successes.length > 0) {
+        toast.success(`${successes.length} class(es) added to cart!`);
+        queryClient.invalidateQueries(["shopping-cart"]);
+      }
+
+      // Failure toast(s)
+      failures.forEach((f) => {
+        toast.error(f.message || "Failed to add class to cart");
+      });
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.message || "Something went wrong.");
+    },
+  });
 
   return (
     <>
@@ -50,7 +76,14 @@ export default function ClassCard({ sbuClass, onUpdateCapacity }) {
                   <div className="absolute top-1/2 right-4 -translate-y-1/2">
                     <button
                       className="cursor-pointer rounded-[10px] border px-2 py-1 text-xs"
-                      onClick={handleAddToCart}
+                      onClick={() => {
+                        const coursesPayload = [
+                          { classId: sbuClass._id.toString() },
+                          { classId: assocSection._id.toString() },
+                        ];
+
+                        mutation.mutate(coursesPayload);
+                      }}
                     >
                       Add to Cart
                     </button>
@@ -67,7 +100,9 @@ export default function ClassCard({ sbuClass, onUpdateCapacity }) {
                 <div className="absolute top-1/2 right-4 -translate-y-1/2">
                   <button
                     className="cursor-pointer rounded-[10px] border px-2 py-1 text-xs"
-                    onClick={handleAddToCart}
+                    onClick={() => {
+                      mutation.mutate([{ classId: sbuClass._id.toString() }]);
+                    }}
                   >
                     Add to Cart
                   </button>

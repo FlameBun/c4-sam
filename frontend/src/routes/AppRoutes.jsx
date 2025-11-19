@@ -184,25 +184,33 @@ export default function AppRoutes() {
         */}
       </Route>
 
-      {/* shared routes */}
+      {/* shared authenticated routes */}
       <Route
-        path="/course-catalog"
         element={
-          <Layout>
-            <CourseCatalogPage />
-          </Layout>
+          <ProtectedRoute
+            allowedRoles={["student", "instructor", "academic_advisor", "registrar"]}
+          />
         }
-      />
-      <Route
-        path="/class-search"
-        element={
-          <Layout>
-            <div className="flex grow overflow-x-auto">
-              <ClassSearchPage />
-            </div>
-          </Layout>
-        }
-      />
+      >
+        <Route
+          path="/course-catalog"
+          element={
+            <Layout>
+              <CourseCatalogPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/class-search"
+          element={
+            <Layout>
+              <div className="flex grow overflow-x-auto">
+                <ClassSearchPage />
+              </div>
+            </Layout>
+          }
+        />
+      </Route>
 
       <Route path="/unauthorized" element={<h1>403 - Forbidden</h1>} />
       <Route path="/404" element={<h1>404 - Page Not Found</h1>} />

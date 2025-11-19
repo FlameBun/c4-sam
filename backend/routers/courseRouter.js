@@ -8,11 +8,18 @@ const router = express.Router();
 router.get("/prefixes", async (req, res) => {
   try {
     const prefixes = await Course.distinct("subject");
-    const sortedPrefixes = prefixes.sort();
+    const subjectNameMap = subjectToProgramNameMap;
+
+    const prefixData = prefixes
+      .map((subject) => ({
+        code: subject,
+        name: subjectNameMap[subject] || null,
+      }))
+      .sort((a, b) => a.code.localeCompare(b.code));
 
     res.status(200).json({
       success: true,
-      data: sortedPrefixes,
+      data: prefixData,
     });
   } catch (error) {
     console.error("Error fetching prefixes:", error);

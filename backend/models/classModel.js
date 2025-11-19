@@ -150,7 +150,7 @@ classSchema.index({ "course.subject": 1, "term.year": 1, "term.semester": 1 });
 // Indices for querying an instructor's and student's classes respectively
 classSchema.index({ instructors: 1 });
 classSchema.index({ "enrolledStudents.student": 1 });
-classSchema.index({ "waitlist.student": 1 });
+classSchema.index({ waitlist: 1 });
 
 const ClassModel = mongoose.model("Class", classSchema);
 
