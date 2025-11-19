@@ -76,7 +76,7 @@ function validWorkload(plan) {
       const units = Number(c?.units);
 
       // Only validate when both are finite numbers
-      if (Number.isFinite(workload) && Number.isFinite(units) && workload > units) 
+      if (Number.isFinite(workload) && Number.isFinite(units)) 
         return false;
     }
   }
