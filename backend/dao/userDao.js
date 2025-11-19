@@ -1,16 +1,12 @@
 import mongoose from "mongoose";
 import { User } from "../models/userModel.js";
 import Course from "../models/courseModel.js";
-import { logger } from "../config/logger.js";
 import ShareMessages from "../models/shareMessages.js";
 
 export default class UserDao {
   static async getStudentById(_id) {
-    logger.info(`Fetching student by ID: ${_id}`);
-
     const exists = await User.exists({ _id, role: "student" });
     if (!exists) {
-      logger.warn(`Student with ID ${_id} not found.`);
       return {
         success: false,
         code: 404,
@@ -20,52 +16,49 @@ export default class UserDao {
 
     const student = await User.findById(_id).lean();
 
-    if (!student?.plannedSchedule?.plannedTerms?.length) {
-      logger.info(
-        `Student ${_id} has no planned schedule or planned terms. Returning basic data.`
-      );
-      return {
-        success: true,
-        code: 200,
-        message: ShareMessages.SUCCESS,
-        data: student,
-      };
-    }
+    // if (!student?.plannedSchedule?.plannedTerms?.length) {
+    //   return {
+    //     success: true,
+    //     code: 200,
+    //     message: ShareMessages.SUCCESS,
+    //     data: student,
+    //   };
+    // }
 
-    const key = (s, n) => `${s}__${n}`;
-    const pairs = new Map();
+    // const key = (s, n) => `${s}__${n}`;
+    // const pairs = new Map();
 
-    for (const term of student.plannedSchedule.plannedTerms) {
-      for (const pc of term.plannedCourses || []) {
-        if (pc?.subject && pc?.courseNum) {
-          pairs.set(key(pc.subject, pc.courseNum), {
-            subject: pc.subject,
-            courseNum: pc.courseNum,
-          });
-        }
-      }
-    }
+    // for (const term of student.plannedSchedule.plannedTerms) {
+    //   for (const pc of term.plannedCourses || []) {
+    //     if (pc?.subject && pc?.courseNum) {
+    //       pairs.set(key(pc.subject, pc.courseNum), {
+    //         subject: pc.subject,
+    //         courseNum: pc.courseNum,
+    //       });
+    //     }
+    //   }
+    // }
 
-    let unitsByKey = new Map();
-    if (pairs.size) {
-      const foundCourses = await Course.find({ $or: Array.from(pairs.values()) })
-        .select({ subject: 1, courseNum: 1, credits: 1 })
-        .lean();
+    // let unitsByKey = new Map();
+    // if (pairs.size) {
+    //   const foundCourses = await Course.find({ $or: Array.from(pairs.values()) })
+    //     .select({ subject: 1, courseNum: 1, credits: 1 })
+    //     .lean();
 
-      for (const c of foundCourses) {
-        const k = key(c.subject, c.courseNum);
-        const credits = Array.isArray(c.credits) ? c.credits : [];
-        const units = credits.length ? credits[credits.length - 1] : 0;
-        unitsByKey.set(k, units);
-      }
-    }
+    //   for (const c of foundCourses) {
+    //     const k = key(c.subject, c.courseNum);
+    //     const credits = Array.isArray(c.credits) ? c.credits : [];
+    //     const units = credits.length ? credits[credits.length - 1] : 0;
+    //     unitsByKey.set(k, units);
+    //   }
+    // }
 
-    for (const term of student.plannedSchedule.plannedTerms) {
-      for (const pc of term.plannedCourses || []) {
-        const k = key(pc.subject, pc.courseNum);
-        pc.units = unitsByKey.get(k) ?? 0;
-      }
-    }
+    // for (const term of student.plannedSchedule.plannedTerms) {
+    //   for (const pc of term.plannedCourses || []) {
+    //     const k = key(pc.subject, pc.courseNum);
+    //     pc.units = unitsByKey.get(k) ?? 0;
+    //   }
+    // }
 
     return {
       success: true,
@@ -101,7 +94,6 @@ export default class UserDao {
           updateResult.modifiedCount === 0 &&
           !(await User.exists({ _id, role: "student" }))
         ) {
-          logger.warn(`No schedule plan updated for student with ID: ${_id}`);
           result = {
             success: false,
             code: 404,
@@ -115,10 +107,8 @@ export default class UserDao {
           };
         }
       });
-      logger.info(`Schedule plan saved for student with ID: ${_id}`);
       return result;
     } catch (error) {
-      logger.error("Error saving schedule plan:", error);
       return {
         success: false,
         code: 500,
