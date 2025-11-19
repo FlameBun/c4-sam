@@ -83,7 +83,7 @@ export default function TermCard({
           type="button"
           onClick={() => !readOnly && setAdding((v) => !v)}
           disabled={readOnly}
-          className={`mb-2 inline-flex items-center gap-2 rounded-full border border-dashed border-gray-400 px-3 py-1 text-[12px] font-medium text-[#990000] hover:bg-gray-50 hover:cursor-pointer ${
+          className={`mb-2 inline-flex items-center gap-2 rounded-md border border-dashed border-gray-400 p-3 font-medium text-[#990000] hover:bg-gray-50 hover:cursor-pointer ${
             readOnly ? "opacity-60 cursor-not-allowed hover:cursor-default" : ""
           }`}
         >
@@ -111,7 +111,6 @@ export default function TermCard({
           <input
             value={newCourseText}
             onChange={(e) => setNewCourseText(e.target.value)}
-            placeholder="e.g. CSE 114"
             className="rounded border px-2 py-1 text-[12px] font-medium"
           />
           <div className="w-14 text-center text-[12px]">0</div>

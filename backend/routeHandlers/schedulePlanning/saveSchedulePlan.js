@@ -1,4 +1,5 @@
 import UserDao from "../../dao/userDao.js";
+import { CourseDao } from "../../dao/courseDao.js";
 import ShareMessages from "../../models/shareMessages.js";
 import Result from "../../models/result.js";
 import { logger } from "../../config/logger.js";
@@ -12,51 +13,109 @@ export default async function saveSchedulePlan(req, res) {
   const { authUser } = req;
   const { plan } = req.body;
 
-  const sanitizedPlan = sanitizePlan(plan);
-
+  const sanitizedPlan = await sanitizePlan(plan);
   if (!validWorkload(sanitizedPlan)) {
-    logger.error("Invalid workload in schedule plan");
-    return Result.failure(res, 400, "Workload cannot exceed units for any planned course.");
+    logger.error("Course not found or invalid workload in schedule plan");
+    return Result.failure(
+      res,
+      400,
+      "Course not found or invalid workload in schedule plan."
+    );
   }
 
   const result = await UserDao.saveSchedulePlan(authUser._id, sanitizedPlan);
-  if (!result.success) 
+  if (!result.success)
     return Result.failure(res, result.code, result.message);
   return Result.success(res, result.code, ShareMessages.SUCCESS);
 }
 
 function validArguments(req) {
   const { authUser } = req;
-  if (!authUser || !authUser._id || authUser.role !== "student" || !req.body.plan) 
+  if (!authUser || !authUser._id || authUser.role !== "student" || !req.body.plan)
     return false;
   return true;
 }
 
 /**
- * Sanitize a schedule plan by removing archived terms and
- * filtering out planned terms that are after the planned graduation term.
- * @param {*} plan the schedule plan to sanitize,
+ * Sanitize a schedule plan by:
+ * - removing archived terms
+ * - filtering out planned terms that are after the planned graduation term
+ * - filling in units/workload for planned courses:
+ *    - if units == 0 and workload == 0, look up course in CourseDao
+ *    - if units > 0 and workload == 0, set workload = units
+ *
+ * @param {Object} plan the schedule plan to sanitize
  * @returns sanitized plan
  */
-function sanitizePlan(plan) {
+async function sanitizePlan(plan) {
   if (!plan || typeof plan !== "object") return plan;
 
   const cleaned = { ...plan };
   delete cleaned._archivedTerms;
 
   const grad = cleaned.plannedGraduationTerm;
-  if (!isValidTerm(grad)) 
-    return cleaned;
-
-  normalizeTermInPlace(grad);
+  const gradIsValid = isValidTerm(grad);
+  if (gradIsValid) {
+    normalizeTermInPlace(grad);
+  }
 
   if (Array.isArray(cleaned.plannedTerms)) {
-    cleaned.plannedTerms = cleaned.plannedTerms
+    let terms = cleaned.plannedTerms
       .map((pt) => {
         if (pt && pt.term) normalizeTermInPlace(pt.term);
         return pt;
       })
-      .filter((pt) => pt && pt.term && isEarlierOrSame(pt.term, grad));
+      .filter(
+        (pt) =>
+          pt &&
+          pt.term &&
+          (!gradIsValid || isEarlierOrSame(pt.term, grad))
+      );
+
+    for (const term of terms) {
+      if (!Array.isArray(term.plannedCourses)) continue;
+
+      for (const course of term.plannedCourses) {
+        if (!course) continue;
+
+        const unitsNum = Number(course.units);
+        const workloadNum = Number(course.workload);
+
+        const hasUnits = Number.isFinite(unitsNum) && unitsNum > 0;
+        const hasWorkload = Number.isFinite(workloadNum) && workloadNum > 0;
+        const zeroUnits = !Number.isFinite(unitsNum) || unitsNum === 0;
+        const zeroWorkload = !Number.isFinite(workloadNum) || workloadNum === 0;
+
+        if (
+          zeroUnits &&
+          zeroWorkload &&
+          course.subject &&
+          course.courseNum != null
+        ) {
+          try {
+            const units = await CourseDao.searchCourseUnitsBySubjectAndNumber(
+              course.subject,
+              course.courseNum
+            );
+
+            if (units == null) 
+              return null;
+
+            course.units = units;
+            course.workload = units;
+          } catch (err) {
+            logger.error(
+              `Failed to fetch course info for ${course.subject} ${course.courseNum}: ${err.message}`
+            );
+          }
+        }
+        else if (hasUnits && zeroWorkload) {
+          course.workload = unitsNum;
+        }
+      }
+    }
+
+    cleaned.plannedTerms = terms;
   }
 
   return cleaned;
@@ -64,6 +123,7 @@ function sanitizePlan(plan) {
 
 function validWorkload(plan) {
   if (!plan || !Array.isArray(plan.plannedTerms)) return false;
+  console.log("1");
 
   for (let ti = 0; ti < plan.plannedTerms.length; ti++) {
     const term = plan.plannedTerms[ti];
@@ -76,7 +136,7 @@ function validWorkload(plan) {
       const units = Number(c?.units);
 
       // Only validate when both are finite numbers
-      if (Number.isFinite(workload) && Number.isFinite(units)) 
+      if (!Number.isFinite(workload) && !Number.isFinite(units)) 
         return false;
     }
   }
