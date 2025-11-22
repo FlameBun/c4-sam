@@ -588,6 +588,43 @@ students:
     - {department: CSE, course_num: 356, semester: Spring, year: 2026, credits: 3}
     - {department: CSE, course_num: 351, semester: Spring, year: 2026, credits: 3}
 
+- SBU_ID: 838195823
+  first_name: Blake
+  last_name: Griffin
+  email: blake.griffin.1@stonybrook.edu
+  university_entry: {semester: Fall, year: 2022}
+  direct_admit: CSE
+  AOI:
+  college: CEAS
+  majors: [AMS]
+  degrees: [BS]
+  major_requirement_versions: [{semester: Fall, year: 2025}]
+  minors: [BIO]
+  minor_requirement_versions: [{semester: Fall, year: 2025}]
+  planned_majors: [CSE]
+  planned_major_requirement_versions: [{semester: Fall, year: 2024}]
+  planned_degrees: [BS]
+  planned_minors: [POL]
+  planned_minor_requirement_versions: [{semester: Fall, year: 2025}]
+  graduation: {semester: Spring, year: 2028}
+  transfer_courses: []
+  classes:
+    # ----- UNKNOWN CLASSES -----
+    # Fall 2023
+    - {class_id: 91133, department: AMS, course_num: 301, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91134, department: AMS, course_num: 361, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+    # Spring 2023
+    - {class_id: 91837, department: AMS, course_num: 310, section: "01", semester: Spring, year: 2023, credits: 3, GPNC: null, grade: A}
+    # Fall 2022
+    - {class_id: 91832, department: AMS, course_num: 210, section: "01", semester: Fall, year: 2022, credits: 3, GPNC: null, grade: A}
+    # Fall 2021
+    - {class_id: 91139, department: AMS, course_num: 326, section: "01", semester: Fall, year: 2021, credits: 3, GPNC: null, grade: A}
+    - {class_id: 91831, department: AMS, course_num: 475, section: "01", semester: Fall, year: 2021, credits: 3, GPNC: null, grade: B+}
+    - {class_id: 91831, department: AMS, course_num: 487, section: "01", semester: Fall, year: 2021, credits: 2, GPNC: null, grade: B+}
+    # - {class_id: 91831, department: AMS, course_num: 488, section: "01", semester: Fall, year: 2021, credits: 1, GPNC: null, grade: B+}
+    - {class_id: 89908, department: CSE, course_num: 312, section: "02", semester: Fall, year: 2021, credits: 3, GPNC: null, grade: null}
+  course_plan: []
+
 - SBU_ID: 100234567
   first_name: Diana
   last_name: Davis
