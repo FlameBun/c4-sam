@@ -13,7 +13,10 @@ export default function DeclaredProgramsDegreeRequirementsSection({
   return (
     <div className="ml-1 flex flex-col gap-5 overflow-y-auto py-6">
       <DeclaredProgramsHeader majors={majors} minors={minors} />
-      <GeneralGraduationRequirements generalRequirements={generalRequirements} />
+      <GeneralGraduationRequirements
+        generalRequirements={generalRequirements}
+        programRequirements={[...majorDegreeRequirements, ...minorDegreeRequirements]}
+      />
       <SbcRequirements generalRequirements={generalRequirements} />
       {[...majorDegreeRequirements, ...minorDegreeRequirements].map((degreeRequirements) => (
         <ProgramRequirements

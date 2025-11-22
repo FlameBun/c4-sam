@@ -1,10 +1,46 @@
 import RequirementCard from "../RequirementCard";
 import StatusIcon from "../StatusIcon";
 
-export default function GeneralGraduationRequirements({ generalRequirements }) {
+export default function GeneralGraduationRequirements({
+  generalRequirements,
+  programRequirements,
+}) {
+  const statusReqList = [
+    generalRequirements.gpaRequirement.status,
+    generalRequirements.creditRequirement.status,
+    generalRequirements.upperDivisionCreditRequirement.status,
+    generalRequirements.sbcRequirements.status,
+    ...programRequirements.map((programRequirement) => programRequirement.status),
+  ];
+
+  const numSatisfiedReqs = statusReqList.filter((status) => status === "satisfied").length;
+  const numInProgressReqs = statusReqList.filter((status) => status === "pending").length;
+
+  let overallStatus; // Overall status of general requirements
+  if (numSatisfiedReqs === statusReqList.length) {
+    overallStatus = "satisfied";
+  } else if (numSatisfiedReqs + numInProgressReqs === statusReqList.length) {
+    overallStatus = "pending";
+  } else {
+    overallStatus = "unsatisfied";
+  }
+
   return (
     <RequirementCard>
-      <h2 className="mb-9 text-xl font-bold">General Graduation Requirements</h2>
+      <div className="mb-9 flex items-center gap-3">
+        <h2 className="text-xl font-bold">General Graduation Requirements</h2>
+        <div
+          className={`border px-2.5 py-0.5 text-xs ${
+            overallStatus === "unsatisfied"
+              ? "text-red-700"
+              : overallStatus === "pending"
+                ? "text-blue-500"
+                : "text-green-700"
+          }`}
+        >
+          {generalRequirements.sbcRequirements.status.toUpperCase()}
+        </div>
+      </div>
       <div className="flex gap-2 border-t border-gray-400 px-5 py-3.5">
         <StatusIcon
           className="mt-0.5 shrink-0 text-base"
@@ -44,13 +80,26 @@ export default function GeneralGraduationRequirements({ generalRequirements }) {
           </div>
         </div>
       </div>
-      <div className="flex gap-2 border-y border-gray-400 px-5 py-3.5">
+      <div className="flex gap-2 border-t border-gray-400 px-5 py-3.5">
         <StatusIcon
           className="mt-0.5 shrink-0 text-base"
           status={generalRequirements.sbcRequirements.status}
         />
         <div className="grow text-sm">Stony Brook Curriculum Requirements</div>
       </div>
+      {programRequirements.map((programRequirement) => (
+        <div className="flex gap-2 border-t border-gray-400 px-5 py-3.5">
+          <StatusIcon className="mt-0.5 shrink-0 text-base" status={programRequirement.status} />
+          <div className="grow text-sm">
+            {["majorDegreeRequirements", "unknownMajorDegreeRequirements"].includes(
+              programRequirement.type,
+            )
+              ? `Major in ${programRequirement.major.majorName} (${programRequirement.major.degree})`
+              : `Minor in ${programRequirement.minor.minorName}`}
+          </div>
+        </div>
+      ))}
+      <div className="border-t border-gray-400"></div>
     </RequirementCard>
   );
 }
