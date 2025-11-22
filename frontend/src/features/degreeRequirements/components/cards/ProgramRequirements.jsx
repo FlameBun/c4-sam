@@ -13,16 +13,36 @@ export default function ProgramRequirements({ programRequirements }) {
   return (
     <RequirementCard>
       <div className="mb-6">
-        <h2 className="text-xl font-bold">
+        <div className="flex items-center gap-3">
+          <h2 className="text-xl font-bold">
+            {[
+              "majorDegreeRequirements",
+              "unknownMajorDegreeRequirements",
+              "majorAdmissionRequirements",
+              "unknownMajorAdmissionRequirements",
+            ].includes(programRequirements.type)
+              ? `Major in ${programRequirements.major.majorName} (${programRequirements.major.degree})`
+              : `Minor in ${programRequirements.minor.minorName}`}
+          </h2>
           {[
             "majorDegreeRequirements",
-            "unknownMajorDegreeRequirements",
+            "minorDegreeRequirements",
             "majorAdmissionRequirements",
-            "unknownMajorAdmissionRequirements",
-          ].includes(programRequirements.type)
-            ? `Major in ${programRequirements.major.majorName} (${programRequirements.major.degree})`
-            : `Minor in ${programRequirements.minor.minorName}`}
-        </h2>
+            "minorAdmissionRequirements",
+          ].includes(programRequirements.type) && (
+            <div
+              className={`border px-2.5 py-0.5 text-xs ${
+                programRequirements.status === "unsatisfied"
+                  ? "text-red-700"
+                  : programRequirements.status === "pending"
+                    ? "text-blue-500"
+                    : "text-green-700"
+              }`}
+            >
+              {programRequirements.status.toUpperCase()}
+            </div>
+          )}
+        </div>
         <div className="text-sm text-gray-600">
           {["majorDegreeRequirements", "minorDegreeRequirements"].includes(programRequirements.type)
             ? "Degree Requirements"
@@ -43,35 +63,6 @@ export default function ProgramRequirements({ programRequirements }) {
           <h3 className="px-4 py-3.5 font-bold">Credits</h3>
           <h3 className="px-4 py-3.5 font-bold">Term</h3>
 
-          {/* Only admission requirements can potentially have a minimum cumulative GPA requirement */}
-          {["majorAdmissionRequirements", "minorAdmissionRequirements"].includes(
-            programRequirements.type,
-          ) &&
-            programRequirements.minCumGpaRequirement !== null && (
-              <>
-                <div className="flex gap-4 border-t border-gray-400 px-4 py-3.5">
-                  <StatusIcon
-                    className="mt-0.5 shrink-0 text-base"
-                    status={programRequirements.minCumGpaRequirement.status}
-                  />
-                  <div className="grow">
-                    <h3>{`Minimum Cumulative GPA Requirement`}</h3>
-                    <div className="flex gap-10 text-xs text-gray-600">
-                      <div>
-                        GPA Required:{" "}
-                        {programRequirements.minCumGpaRequirement.minCumGpaRequired.toFixed(2)}
-                      </div>
-                      <div>
-                        Current GPA:{" "}
-                        {programRequirements.minCumGpaRequirement.currentCumGpa.toFixed(2)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-span-5 flex gap-4 border-t border-gray-400 px-4 py-3.5"></div>
-              </>
-            )}
-
           {programRequirements.requirements.map((requirement) =>
             ["courseSet", "courseSetCreditFulfillment", "courseSetGpaFulfillment"].includes(
               requirement.type,
@@ -85,6 +76,10 @@ export default function ProgramRequirements({ programRequirements }) {
               />
             ) : requirement.type === "courseSetCollectionGroup" ? (
               <CourseSetCollectionGroup key={requirement._id} requirement={requirement} />
+            ) : requirement.type === "minorRequirement" ? (
+              <MinorRequirement key={requirement._id} requirement={requirement} />
+            ) : requirement.type === "cumGpaRequirement" ? (
+              <CumGpaRequirement key={requirement._id} requirement={requirement} />
             ) : null,
           )}
           <div className="col-span-6 border-t border-gray-400"></div>
@@ -379,5 +374,61 @@ function CourseSetCollectionGroup({ requirement }) {
             />
           ))}
     </>
+  );
+}
+
+/**
+ * A React component displaying the status of the cumulative GPA requirement.
+ *
+ * @param {{
+ *  requirement: {
+ *    _id: String;
+ *    name: String;
+ *    type: "cumGpaRequirement";
+ *    minCumGpaRequired: Number;
+ *    currentCumGpa: Number;
+ *    status: "satisfied" | "pending" | "unsatisfied";
+ *  };
+ * }}
+ */
+function CumGpaRequirement({ requirement }) {
+  return (
+    <div className="col-span-6 flex gap-4 border-t border-gray-400 px-4 py-3.5">
+      <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
+      <div className="grow">
+        <h3>{`Minimum Cumulative GPA Requirement`}</h3>
+        <div className="flex gap-10 text-xs text-gray-600">
+          <div>GPA Required: {requirement.minCumGpaRequired.toFixed(2)}</div>
+          <div>Current GPA: {requirement.currentCumGpa.toFixed(2)}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A React component displaying the status of the minor requirement.
+ *
+ * @param {{
+ *  requirement: {
+ *    _id: String;
+ *    name: String;
+ *    type: "minorRequirement";
+ *    applicableMinor: String;
+ *    status: "satisfied" | "pending" | "unsatisfied";
+ *  };
+ * }}
+ */
+function MinorRequirement({ requirement }) {
+  return (
+    <div className="col-span-6 flex gap-4 border-t border-gray-400 px-4 py-3.5">
+      <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
+      <div className="grow">
+        <h3>{requirement.name}</h3>
+        <div className="flex gap-10 text-xs text-gray-600">
+          Current Minor in CAS: {requirement.applicableMinor ?? "N/A"}
+        </div>
+      </div>
+    </div>
   );
 }
