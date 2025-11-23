@@ -57,14 +57,14 @@ export async function getStudentClassSchedule(req, res) {
 
       // Get the course from the nearest term
       const nearestCourse = matchingCourses.reduce((nearestCourse, course) => {
-        const diff = Math.abs(getTermValue(course.term) - currentTermValue);
-        const nearestDiff = Math.abs(getTermValue(nearestCourse.term) - currentTermValue);
+        const diff = Math.abs(getTermValue(course.version) - currentTermValue);
+        const nearestDiff = Math.abs(getTermValue(nearestCourse.version) - currentTermValue);
 
         if (diff < nearestDiff) return course;
         if (diff > nearestDiff) return nearestCourse;
 
         // Prefer course from past term if there is a tie-breaker in closeness to the current term
-        if (getTermValue(course.term) < currentTermValue) {
+        if (getTermValue(course.version) < currentTermValue) {
           return course;
         } else {
           return nearestCourse;
@@ -112,14 +112,14 @@ export async function getStudentClassSchedule(req, res) {
 
       // Get the course from the nearest term
       const nearestCourse = matchingCourses.reduce((nearestCourse, course) => {
-        const diff = Math.abs(getTermValue(course.term) - currentTermValue);
-        const nearestDiff = Math.abs(getTermValue(nearestCourse.term) - currentTermValue);
+        const diff = Math.abs(getTermValue(course.version) - currentTermValue);
+        const nearestDiff = Math.abs(getTermValue(nearestCourse.version) - currentTermValue);
 
         if (diff < nearestDiff) return course;
         if (diff > nearestDiff) return nearestCourse;
 
         // Prefer course from past term if there is a tie-breaker in closeness to the current term
-        if (getTermValue(course.term) < currentTermValue) {
+        if (getTermValue(course.version) < currentTermValue) {
           return course;
         } else {
           return nearestCourse;
