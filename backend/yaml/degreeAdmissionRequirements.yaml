@@ -548,10 +548,121 @@ majorDegreeRequirements:
         excludedCourses:
           - subject: CSE
             courseNum: 312
-      - name: Upper Division Writing Requirement
+      - name: Upper Division Writing Requirement (Fulfill WRTD)
         type: "courseSet"
-        numCoursesRequired: -1
-        courses: [{ subject: AMS, courseNum: 300, minGradeRequired: "S" }]
+        numCoursesRequired: 1
+        courses:
+          - subject: AMS
+            courseNum: 300
+            minGradeRequired: "S"
+          - subject: AMS
+            courseNum: 313
+            minGradeRequired: "D"
+          - subject: AMS
+            courseNum: 318
+            minGradeRequired: "D"
+          - subject: AMS
+            courseNum: 333
+            minGradeRequired: "D"
+          - subject: AMS
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: AMS
+            courseNum: 487
+            minGradeRequired: "S"
+          - subject: CSE
+            courseNum: 300
+            minGradeRequired: "D"
+          - subject: BIO
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: PSY
+            courseNum: 310
+            minGradeRequired: "D"
+          - subject: PSY
+            courseNum: 382
+            minGradeRequired: "D"
+          - subject: PSY
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: PSY
+            courseNum: 495
+            minGradeRequired: "D"
+          - subject: PSY
+            courseNum: 496
+            minGradeRequired: "D"
+          - subject: ECO
+            courseNum: 359
+            minGradeRequired: "S"
+          - subject: ECO
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: POL
+            courseNum: 368
+            minGradeRequired: "D"
+          - subject: POL
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: POL
+            courseNum: 496
+            minGradeRequired: "D"
+          - subject: ARH
+            courseNum: 308
+            minGradeRequired: "D"
+          - subject: ARH
+            courseNum: 400
+            minGradeRequired: "D"
+          - subject: ARH
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: CHE
+            courseNum: 303
+            minGradeRequired: "D"
+          - subject: CHE
+            courseNum: 304
+            minGradeRequired: "D"
+          - subject: CHE
+            courseNum: 311
+            minGradeRequired: "D"
+          - subject: CHE
+            courseNum: 384
+            minGradeRequired: "D"
+          - subject: CHE
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: EGL
+            courseNum: 301
+            minGradeRequired: "D"
+          - subject: EGL
+            courseNum: 319
+            minGradeRequired: "D"
+          - subject: EGL
+            courseNum: 380
+            minGradeRequired: "D"
+          - subject: HIS
+            courseNum: 401
+            minGradeRequired: "D"
+          - subject: HIS
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: PHI
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: PHY
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: SOC
+            courseNum: 361
+            minGradeRequired: "D"
+          - subject: SOC
+            courseNum: 459
+            minGradeRequired: "S"
+          - subject: WRT
+            courseNum: 459
+            minGradeRequired: "D"
+          - subject: WRT
+            courseNum: 490
+            minGradeRequired: "D"
   - major: BIO
     degree: BA
     version: { semester: Fall, year: 2025 }

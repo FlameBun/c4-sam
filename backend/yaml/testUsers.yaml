@@ -623,6 +623,7 @@ students:
     - {class_id: 91831, department: AMS, course_num: 487, section: "01", semester: Fall, year: 2021, credits: 2, GPNC: null, grade: B+}
     # - {class_id: 91831, department: AMS, course_num: 488, section: "01", semester: Fall, year: 2021, credits: 1, GPNC: null, grade: B+}
     - {class_id: 89908, department: CSE, course_num: 312, section: "02", semester: Fall, year: 2021, credits: 3, GPNC: null, grade: null}
+    - {class_id: 89908, department: CSE, course_num: 300, section: "02", semester: Fall, year: 2021, credits: 3, GPNC: null, grade: D}
   course_plan: []
 
 - SBU_ID: 100234567
