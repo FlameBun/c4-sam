@@ -106,8 +106,8 @@ function SbcRequirement({ requirement }) {
               </div>
             ) : null}
           </div>
-          <div className="border-t border-gray-400 px-4 py-3.5">{`${cls.course.title}`}</div>
-          <div className="border-t border-gray-400 px-4 py-3.5">{`${cls.grade ?? ""}`}</div>
+          <div className="border-t border-gray-400 px-4 py-3.5">{cls.course.title}</div>
+          <div className="border-t border-gray-400 px-4 py-3.5">{cls.grade}</div>
           <div className="border-t border-gray-400 px-4 py-3.5">
             {cls.grade ? `${cls.credits}` : `(${cls.credits})`}
           </div>

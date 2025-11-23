@@ -88,7 +88,10 @@ export default function GeneralGraduationRequirements({
         <div className="grow text-sm">Stony Brook Curriculum Requirements</div>
       </div>
       {programRequirements.map((programRequirement) => (
-        <div className="flex gap-2 border-t border-gray-400 px-5 py-3.5">
+        <div
+          key={programRequirement._id}
+          className="flex gap-2 border-t border-gray-400 px-5 py-3.5"
+        >
           <StatusIcon className="mt-0.5 shrink-0 text-base" status={programRequirement.status} />
           <div className="grow text-sm">
             {["majorDegreeRequirements", "unknownMajorDegreeRequirements"].includes(

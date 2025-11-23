@@ -497,14 +497,6 @@ majorDegreeRequirements:
             courseNum: 310
           - subject: AMS
             courseNum: 311
-      - name: "Probabilities Course"
-        type: "courseSet"
-        numCoursesRequired: 1
-        courses:
-          - subject: AMS
-            courseNum: 310
-          - subject: AMS
-            courseNum: 311
       - name: "Data Analysis or Calculus IV"
         type: "courseSet"
         numCoursesRequired: 1
@@ -515,24 +507,9 @@ majorDegreeRequirements:
             courseNum: 361
           - subject: AMS
             courseNum: 303
-      - name: 12 Credits in Additional AMS Upper Division Electives
+      - name: Additional Upper Division Electives
         type: "courseSetCreditFulfillment"
-        numCreditsRequired: 12
-        courseRanges:
-          - subject: AMS
-            courseNumRange: [302, 499]
-        excludedCourses:
-          - subject: AMS
-            courseNum: 475
-          - subject: AMS
-            courseNum: 476
-          - subject: AMS
-            courseNum: 487
-          - subject: AMS
-            courseNum: 488
-      - name: 6 Credits in Additional AMS/Non-AMS Upper Division Electives
-        type: "courseSetCreditFulfillment"
-        numCreditsRequired: 6
+        numCreditsRequired: 18
         courses:
           - subject: ECO
             courseNum: 321
@@ -545,9 +522,31 @@ majorDegreeRequirements:
             courseNumRange: [302, 499]
           - subject: MAT
             courseNumRange: [310, 499]
+        courseExceptionSets:
+          - maxCredits: 6 # The maximum number of credits that can be used among the courses below to satisfy this courseSetCreditFulfillment
+            courses:
+              - subject: AMS
+                courseNum: 475
+              - subject: AMS
+                courseNum: 476
+              - subject: AMS
+                courseNum: 487
+              - subject: AMS
+                courseNum: 488
+              - subject: ECO
+                courseNum: 321
+              - subject: ECO
+                courseNum: 348
+            courseRanges:
+              - subject: CSE
+                courseNumRange: [302, 499]
+              - subject: MAT
+                courseNumRange: [310, 499]
         excludedCourses:
           - subject: CSE
             courseNum: 312
+        # A note describing any interesting details may be included for any requirement of any type
+        note: "At most 6 credits can be counted from the following courses: AMS 475, AMS 476, AMS 487, AMS 488, ECO 321, ECO 348, CSE designated courses numbered 302 and above (excluding 312), and MAT designated courses numbered 310 and above."
       - name: Upper Division Writing Requirement (Fulfill WRTD)
         type: "courseSet"
         numCoursesRequired: 1
@@ -2850,6 +2849,7 @@ minorDegreeRequirements:
               - subject: BIO
                 courseNum: 449
                 minGradeRequired: "S"
+        note: "A grade of Satisfactory in at most 2 credits of biology independent research (BIO 484, BIO 486, BIO 487, BIO 489) and at most 1 credit of tutorial readings (BIO 444, BIO 446, BIO 447, BIO 449) may be applied toward the minor."
   - minor: POL
     version: { semester: Fall, year: 2025 }
     restricted: false

@@ -2,6 +2,8 @@ import { Fragment } from "react";
 import StatusIcon from "../StatusIcon";
 import Bold from "../Bold";
 import RequirementCard from "../RequirementCard";
+import { FaCircleInfo } from "react-icons/fa6";
+import * as Popover from "@radix-ui/react-popover";
 
 /**
  * A React component displaying the status of either the specified program's degree requirements or
@@ -189,7 +191,26 @@ function CourseSet({ requirement, nestedLevel }) {
       >
         <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
         <div className="grow">
-          <h3>{requirement.name}</h3>
+          <div className="flex gap-1.5">
+            {requirement.note !== null && (
+              <Popover.Root>
+                <Popover.Trigger asChild>
+                  <FaCircleInfo className="mt-0.5 cursor-pointer text-base text-blue-500" />
+                </Popover.Trigger>
+
+                <Popover.Portal>
+                  <Popover.Content
+                    side="bottom"
+                    align="center"
+                    className="m-1.5 w-3xs rounded-md border bg-white p-3 text-xs shadow-lg focus:ring-0 focus:outline-none"
+                  >
+                    <p>{requirement.note}</p>
+                  </Popover.Content>
+                </Popover.Portal>
+              </Popover.Root>
+            )}
+            <h3>{requirement.name}</h3>
+          </div>
           {requirement.type === "courseSetGpaFulfillment" && (
             <div className="flex gap-10 text-xs text-gray-600">
               <div>GPA Required: {requirement.minGpaRequired.toFixed(2)}</div>
@@ -208,8 +229,8 @@ function CourseSet({ requirement, nestedLevel }) {
               </div>
             ) : null}
           </div>
-          <div className="border-t border-gray-400 px-4 py-3.5">{`${cls.course.title}`}</div>
-          <div className="border-t border-gray-400 px-4 py-3.5">{`${cls.grade ?? ""}`}</div>
+          <div className="border-t border-gray-400 px-4 py-3.5">{cls.course.title}</div>
+          <div className="border-t border-gray-400 px-4 py-3.5">{cls.grade}</div>
           <div className="border-t border-gray-400 px-4 py-3.5">
             {cls.grade ? `${cls.credits}` : `(${cls.credits})`}
           </div>
