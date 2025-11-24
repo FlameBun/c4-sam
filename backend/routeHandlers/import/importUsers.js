@@ -354,6 +354,13 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
                 credits: sbuClass.credits,
               })),
               transfer_courses.map((transferCourse) => ({
+                equivalentCourse:
+                  transferCourse.department !== null && transferCourse.course_num !== null
+                    ? {
+                        subject: transferCourse.department,
+                        courseNum: transferCourse.course_num,
+                      }
+                    : null,
                 grade: transferCourse.grade,
                 credits: transferCourse.credits,
               }))
@@ -378,6 +385,13 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
                 credits: sbuClass.credits,
               })),
               transfer_courses.map((transferCourse) => ({
+                equivalentCourse:
+                  transferCourse.department !== null && transferCourse.course_num !== null
+                    ? {
+                        subject: transferCourse.department,
+                        courseNum: transferCourse.course_num,
+                      }
+                    : null,
                 grade: transferCourse.grade,
                 credits: transferCourse.credits,
               }))

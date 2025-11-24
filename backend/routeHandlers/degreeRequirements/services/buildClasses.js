@@ -1,4 +1,5 @@
 import Course from "../../../models/courseModel.js";
+import { gradeToPointValueMap } from "../../../services/gradeToPointValueMap.js";
 import { getTermValue } from "../../../services/termUtils.js";
 
 /**
@@ -36,8 +37,13 @@ export async function buildClasses(knownClasses, unknownClasses, transferCourses
   );
   classes.push(
     ...transferCourses
-      // Include only transfer courses that have equivalent SBU courses
-      .filter((transferCourse) => transferCourse.equivalentCourse !== null)
+      // Include only transfer courses that have equivalent SBU courses with transferable credit
+      .filter(
+        (transferCourse) =>
+          transferCourse.equivalentCourse !== null &&
+          transferCourse.grade in gradeToPointValueMap &&
+          gradeToPointValueMap[transferCourse.grade] >= gradeToPointValueMap["C"]
+      )
       .map((transferCourse) => ({
         _id: transferCourse._id,
         type: "transferCourse",
