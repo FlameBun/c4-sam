@@ -1210,9 +1210,28 @@ majorDegreeRequirements:
       - name: Electives
         type: "courseSetCreditFulfillment"
         numCreditsRequired: 12
+        courses:
+          - subject: POL
+            courseNum: 447
+          - subject: POL
+            courseNum: 477
+          - subject: POL
+            courseNum: 487
+          - subject: POL
+            courseNum: 488
+            minGradeRequired: "S"
+          - subject: POL
+            courseNum: 489
+            minGradeRequired: "S"
+          - subject: POL
+            courseNum: 490
+          - subject: POL
+            courseNum: 495
+          - subject: POL
+            courseNum: 496
         courseRanges:
           - subject: POL
-            courseNumRange: [200, 499]
+            courseNumRange: [200, 402]
         excludedCourses:
           - subject: POL
             courseNum: 201
@@ -1224,9 +1243,28 @@ majorDegreeRequirements:
         type: "courseSetCreditFulfillment"
         courseReuseEnabled: true
         numCreditsRequired: 12
+        courses:
+          - subject: POL
+            courseNum: 447
+          - subject: POL
+            courseNum: 477
+          - subject: POL
+            courseNum: 487
+          - subject: POL
+            courseNum: 488
+            minGradeRequired: "S"
+          - subject: POL
+            courseNum: 489
+            minGradeRequired: "S"
+          - subject: POL
+            courseNum: 490
+          - subject: POL
+            courseNum: 495
+          - subject: POL
+            courseNum: 496
         courseRanges:
           - subject: POL
-            courseNumRange: [300, 499]
+            courseNumRange: [200, 402]
         excludedCourses:
           - subject: POL
             courseNum: 201
@@ -1235,33 +1273,589 @@ majorDegreeRequirements:
           - subject: POL
             courseNum: 476
       - name: Study in Related Areas
-        type: "courseSet"
-        numCoursesRequired: 2
-        courseRanges:
-          - subject: AAS
-            courseNumRange: [300, 499]
-          - subject: AFS
-            courseNumRange: [300, 499]
-          - subject: ANT
-            courseNumRange: [300, 499]
-          - subject: BUS
-            courseNumRange: [300, 499]
-          - subject: ECO
-            courseNumRange: [300, 499]
-          - subject: GLI
-            courseNumRange: [300, 499]
-          - subject: HIS
-            courseNumRange: [300, 499]
-          - subject: JRN
-            courseNumRange: [300, 499]
-          - subject: PHI
-            courseNumRange: [300, 499]
-          - subject: PSY
-            courseNumRange: [300, 499]
-          - subject: SOC
-            courseNumRange: [300, 499]
-          - subject: WST
-            courseNumRange: [300, 499]
+        type: "courseSetCollectionGroup"
+        numCourseSetCollectionsRequired: 1
+        courseSetCollections:
+          - name: Asian and Asian American Studies (AAS)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: AAS
+                    courseNum: 447
+                  - subject: AAS
+                    courseNum: 472
+                  - subject: AAS
+                    courseNum: 473
+                  - subject: AAS
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: AAS
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: AAS
+                    courseNum: 487
+                  - subject: AAS
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: AAS
+                    courseNum: 495
+                courseRanges:
+                  - subject: AAS
+                    courseNumRange: [300, 440]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: AAS
+                    courseNum: 447
+                  - subject: AAS
+                    courseNum: 472
+                  - subject: AAS
+                    courseNum: 473
+                  - subject: AAS
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: AAS
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: AAS
+                    courseNum: 487
+                  - subject: AAS
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: AAS
+                    courseNum: 495
+                courseRanges:
+                  - subject: AAS
+                    courseNumRange: [300, 440]
+          - name: Africana Studies (AFS)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: AFS
+                    courseNum: 447
+                  - subject: AFS
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: AFS
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: AFS
+                    courseNum: 477
+                  - subject: AFS
+                    courseNum: 487
+                  - subject: AFS
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: AFS
+                    courseNum: 491
+                courseRanges:
+                  - subject: AFS
+                    courseNumRange: [300, 422]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: AFS
+                    courseNum: 447
+                  - subject: AFS
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: AFS
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: AFS
+                    courseNum: 477
+                  - subject: AFS
+                    courseNum: 487
+                  - subject: AFS
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: AFS
+                    courseNum: 491
+                courseRanges:
+                  - subject: AFS
+                    courseNumRange: [300, 422]
+          - name: Anthropology (ANT)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: ANT
+                    courseNum: 447
+                    minGradeRequired: "S"
+                  - subject: ANT
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: ANT
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: ANT
+                    courseNum: 487
+                  - subject: ANT
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: ANT
+                    courseNum: 495
+                  - subject: ANT
+                    courseNum: 496
+                courseRanges:
+                  - subject: ANT
+                    courseNumRange: [300, 419]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: ANT
+                    courseNum: 447
+                    minGradeRequired: "S"
+                  - subject: ANT
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: ANT
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: ANT
+                    courseNum: 487
+                  - subject: ANT
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: ANT
+                    courseNum: 495
+                  - subject: ANT
+                    courseNum: 496
+                courseRanges:
+                  - subject: ANT
+                    courseNumRange: [300, 419]
+          - name: Business (BUS)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: BUS
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: BUS
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: BUS
+                    courseNum: 487
+                  - subject: BUS
+                    courseNum: 488
+                  - subject: BUS
+                    courseNum: 495
+                  - subject: BUS
+                    courseNum: 496
+                courseRanges:
+                  - subject: BUS
+                    courseNumRange: [301, 449]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: BUS
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: BUS
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: BUS
+                    courseNum: 487
+                  - subject: BUS
+                    courseNum: 488
+                  - subject: BUS
+                    courseNum: 495
+                  - subject: BUS
+                    courseNum: 496
+                courseRanges:
+                  - subject: BUS
+                    courseNumRange: [301, 449]
+          - name: Economics (ECO)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: ECO
+                    courseNum: 359
+                    minGradeRequired: "S"
+                  - subject: ECO
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: ECO
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: ECO
+                    courseNum: 487
+                  - subject: ECO
+                    courseNum: 488
+                    minGradeRequired: "S"
+                courseRanges:
+                  - subject: ECO
+                    courseNumRange: [300, 357]
+                  - subject: ECO
+                    courseNumRange: [360, 389]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: ECO
+                    courseNum: 359
+                    minGradeRequired: "S"
+                  - subject: ECO
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: ECO
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: ECO
+                    courseNum: 487
+                  - subject: ECO
+                    courseNum: 488
+                    minGradeRequired: "S"
+                courseRanges:
+                  - subject: ECO
+                    courseNumRange: [300, 357]
+                  - subject: ECO
+                    courseNumRange: [360, 389]
+          - name: Globalization Studies and International Relations (GLI)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: GLI
+                    courseNum: 450
+                  - subject: GLI
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: GLI
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: GLI
+                    courseNum: 487
+                  - subject: GLI
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: GLI
+                    courseNum: 495
+                courseRanges:
+                  - subject: GLI
+                    courseNumRange: [300, 402]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: GLI
+                    courseNum: 450
+                  - subject: GLI
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: GLI
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: GLI
+                    courseNum: 487
+                  - subject: GLI
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: GLI
+                    courseNum: 495
+                courseRanges:
+                  - subject: GLI
+                    courseNumRange: [300, 402]
+          - name: History (HIS)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: HIS
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: HIS
+                    courseNum: 495
+                  - subject: HIS
+                    courseNum: 496
+                courseRanges:
+                  - subject: HIS
+                    courseNumRange: [300, 487]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: HIS
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: HIS
+                    courseNum: 495
+                  - subject: HIS
+                    courseNum: 496
+                courseRanges:
+                  - subject: HIS
+                    courseNumRange: [300, 487]
+          - name: Journalism (JRN)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: JRN
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 487
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 489
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 490
+                courseRanges:
+                  - subject: JRN
+                    courseNumRange: [300, 439]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: JRN
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 487
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 489
+                    minGradeRequired: "S"
+                  - subject: JRN
+                    courseNum: 490
+                courseRanges:
+                  - subject: JRN
+                    courseNumRange: [300, 439]
+          - name: Philosophy (PHI)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: PHI
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: PHI
+                    courseNum: 476
+                    minGradeRequired: "S"
+                courseRanges:
+                  - subject: PHI
+                    courseNumRange: [300, 473]
+                  - subject: PHI
+                    courseNumRange: [487, 495]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: PHI
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: PHI
+                    courseNum: 476
+                    minGradeRequired: "S"
+                courseRanges:
+                  - subject: PHI
+                    courseNumRange: [300, 473]
+                  - subject: PHI
+                    courseNumRange: [487, 495]
+          - name: Psychology (PSY)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: PSY
+                    courseNum: 447
+                  - subject: PSY
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: PSY
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: PSY
+                    courseNum: 487
+                  - subject: PSY
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: PSY
+                    courseNum: 495
+                  - subject: PSY
+                    courseNum: 496
+                courseRanges:
+                  - subject: PSY
+                    courseNumRange: [300, 382]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: PSY
+                    courseNum: 447
+                  - subject: PSY
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: PSY
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: PSY
+                    courseNum: 487
+                  - subject: PSY
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: PSY
+                    courseNum: 495
+                  - subject: PSY
+                    courseNum: 496
+                courseRanges:
+                  - subject: PSY
+                    courseNumRange: [300, 382]
+          - name: Sociology (SOC)
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: SOC
+                    courseNum: 447
+                  - subject: SOC
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: SOC
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: SOC
+                    courseNum: 487
+                  - subject: SOC
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: SOC
+                    courseNum: 495
+                  - subject: SOC
+                    courseNum: 496
+                courseRanges:
+                  - subject: SOC
+                    courseNumRange: [300, 395]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: SOC
+                    courseNum: 447
+                  - subject: SOC
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: SOC
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: SOC
+                    courseNum: 487
+                  - subject: SOC
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: SOC
+                    courseNum: 495
+                  - subject: SOC
+                    courseNum: 496
+                courseRanges:
+                  - subject: SOC
+                    courseNumRange: [300, 395]
+          - name: "Women's, Gender, and Sexuality Studies (WST)"
+            type: "courseSetCollection"
+            numCourseSetsRequired: -1
+            courseSets:
+              - name: "Minimum of Two Courses"
+                type: "courseSet"
+                numCoursesRequired: 2
+                courses:
+                  - subject: WST
+                    courseNum: 447
+                  - subject: WST
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: WST
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: WST
+                    courseNum: 487
+                  - subject: WST
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: WST
+                    courseNum: 495
+                  - subject: WST
+                    courseNum: 496
+                courseRanges:
+                  - subject: WST
+                    courseNumRange: [300, 408]
+              - name: "Minimum of 6 Credits"
+                type: "courseSetCreditFulfillment"
+                numCreditsRequired: 6
+                courses:
+                  - subject: WST
+                    courseNum: 447
+                  - subject: WST
+                    courseNum: 475
+                    minGradeRequired: "S"
+                  - subject: WST
+                    courseNum: 476
+                    minGradeRequired: "S"
+                  - subject: WST
+                    courseNum: 487
+                  - subject: WST
+                    courseNum: 488
+                    minGradeRequired: "S"
+                  - subject: WST
+                    courseNum: 495
+                  - subject: WST
+                    courseNum: 496
+                courseRanges:
+                  - subject: WST
+                    courseNumRange: [300, 408]
       - name: Methodology Requirement
         type: "courseSet"
         numCoursesRequired: 1
