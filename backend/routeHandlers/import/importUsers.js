@@ -224,9 +224,14 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
       }
 
       // Find the Classes in MongoDB associated with the imported student's classes
-      const classDocs = await ClassModel.find({ $or: classFilters })
-        .select("_id classNum course.subject course.courseNum section term.semester term.year")
-        .lean();
+      const classDocs =
+        classFilters.length > 0
+          ? await ClassModel.find({ $or: classFilters })
+              .select(
+                "_id classNum course.subject course.courseNum section term.semester term.year"
+              )
+              .lean()
+          : [];
 
       // Build classDocMap
       for (const classDoc of classDocs) {
