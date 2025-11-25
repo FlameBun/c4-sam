@@ -50,8 +50,8 @@ const degreeRequirementWaiverSchema = new Schema(
 degreeRequirementWaiverSchema.index(
   {
     student: 1,
-    "waivedCourse.course": 1,
     "waivedCourse.subject": 1,
+    "waivedCourse.courseNum": 1,
   },
   { unique: true }
 );
