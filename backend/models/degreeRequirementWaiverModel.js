@@ -37,7 +37,15 @@ const degreeRequirementWaiverSchema = new Schema(
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
-degreeRequirementWaiverSchema.index({ student: 1 });
+// Student cannot be waived more than once for the same course
+degreeRequirementWaiverSchema.index(
+  {
+    student: 1,
+    "waivedCourse.course": 1,
+    "waivedCourse.subject": 1,
+  },
+  { unique: true }
+);
 
 export const DegreeRequirementWaiver = mongoose.model(
   "DegreeRequirementWaiver",

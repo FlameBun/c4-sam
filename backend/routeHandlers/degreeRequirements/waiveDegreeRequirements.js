@@ -27,6 +27,16 @@ export async function waiveDegreeRequirements(req, res) {
     Result.success(res, StatusCodes.NO_CONTENT, ShareMessages.SUCCESS);
   } catch (error) {
     logger.error(error);
+
+    // Check if the error is due to a duplicate DegreeRequirementWaiver
+    if (error.code === 11000) {
+      return Result.failure(
+        res,
+        StatusCodes.CONFLICT,
+        `The student has already been waived for ${course.subject} ${course.courseNum}.`
+      );
+    }
+
     Result.failure(
       res,
       StatusCodes.INTERNAL_SERVER_ERROR,
