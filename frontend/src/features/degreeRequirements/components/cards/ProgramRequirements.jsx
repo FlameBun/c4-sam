@@ -242,15 +242,21 @@ function CourseSet({ requirement, nestedLevel }) {
               <div className="text-xs text-gray-600">
                 ({cls.universityClass} @ {cls.university})
               </div>
+            ) : cls.type === "degreeRequirementWaiver" ? (
+              <div className="text-xs font-semibold text-red-900">Waived</div>
             ) : null}
           </div>
           <div className="border-t border-gray-400 px-4 py-3.5">{cls.course.title}</div>
           <div className="border-t border-gray-400 px-4 py-3.5">{cls.grade}</div>
           <div className="border-t border-gray-400 px-4 py-3.5">
-            {cls.grade ? `${cls.credits}` : `(${cls.credits})`}
+            {cls.type === "degreeRequirementWaiver" || cls.grade
+              ? `${cls.credits}`
+              : `(${cls.credits})`}
           </div>
           <div className="border-t border-gray-400 px-4 py-3.5">
-            {cls.type === "sbuClass" ? `${cls.term.semester} ${cls.term.year}` : ""}
+            {cls.type === "sbuClass" || cls.type === "degreeRequirementWaiver"
+              ? `${cls.term.semester} ${cls.term.year}`
+              : ""}
           </div>
         </Fragment>
       ))}

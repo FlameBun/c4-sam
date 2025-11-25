@@ -7,6 +7,7 @@ import { evaluateProgramRequirementsStatus } from "./services/evaluateProgramReq
 import { getProgramName } from "../../memoryStore/subjectToProgramNameMap.js";
 import { getCollegeName } from "../../memoryStore/collegeAcronymToNameMap.js";
 import { Student } from "../../models/userModel.js";
+import { DegreeRequirementWaiver } from "../../models/degreeRequirementWaiverModel.js";
 import ClassModel from "../../models/classModel.js";
 import {
   MajorDegreeRequirements,
@@ -45,6 +46,11 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
         enrolledStudents: { $elemMatch: { student: studentId } },
       }
     ).lean();
+
+    // Create query object for student's degree requirement waivers
+    const degreeRequirementWaiversQuery = DegreeRequirementWaiver.find({ student: studentId })
+      .select("_id waivedCourse term")
+      .lean();
 
     const allMajors = [...majors, ...plannedMajors];
     const allMinors = [...minors, ...plannedMinors];
@@ -93,12 +99,14 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
     // Execute queries
     const [
       knownClasses,
+      degreeRequirementWaivers,
       majorDegreeRequirements,
       minorDegreeRequirements,
       majorAdmissionRequirements,
       minorAdmissionRequirements,
     ] = await Promise.all([
       knownClassesQuery,
+      degreeRequirementWaiversQuery,
       majorDegreeRequirementsQuery,
       minorDegreeRequirementsQuery,
       majorAdmissionRequirementsQuery,
@@ -106,11 +114,17 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
     ]);
 
     // Build list of classes to use for degree/admission requirement evaluation
-    const classes = await buildClasses(knownClasses, unknownClasses, transferCourses);
+    const classes = await buildClasses(
+      knownClasses,
+      unknownClasses,
+      transferCourses,
+      degreeRequirementWaivers
+    );
+    const classesWithNoWaivers = classes.filter((cls) => cls.type !== "degreeRequirementWaiver");
 
     // Evaluate the student's university-level graduation requirements
     const generalRequirements = evaluateUniversityGraduationRequirementsStatus(
-      classes,
+      classesWithNoWaivers,
       student.collegeAcronym,
       student.cumGpa,
       student.cumCredits
@@ -193,7 +207,11 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       ...minorAdmissionRequirements,
     ]) {
       /* istanbul ignore next */
-      evaluateAdmissionRequirementsStatus(admissionRequirements, classes, student.cumGpa);
+      evaluateAdmissionRequirementsStatus(
+        admissionRequirements,
+        classesWithNoWaivers,
+        student.cumGpa
+      );
     }
 
     Result.success(res, StatusCodes.OK, ShareMessages.SUCCESS, {

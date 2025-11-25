@@ -4,13 +4,21 @@ import { getTermValue } from "../../../services/termUtils.js";
 
 /**
  * Builds a list of classes that can be used for either the student's degree or admission
- * requirements evaluation given their `knownClasses`, `unknownClasses`, and `transferCourses`.
+ * requirements evaluation given their `knownClasses`, `unknownClasses`, `transferCourses`, and
+ * `degreeRequirementWaivers` (`degreeRequirementWaivers` are only used for degree requirement
+ * evaluation).
  *
  * @param {[*]} knownClasses
  * @param {[*]} unknownClasses
  * @param {[*]} transferCourses
+ * @param {[*]} degreeRequirementWaivers
  */
-export async function buildClasses(knownClasses, unknownClasses, transferCourses) {
+export async function buildClasses(
+  knownClasses,
+  unknownClasses,
+  transferCourses,
+  degreeRequirementWaivers
+) {
   const classes = knownClasses.map((knownClass) => ({
     _id: knownClass._id,
     type: "sbuClass",
@@ -54,6 +62,19 @@ export async function buildClasses(knownClasses, unknownClasses, transferCourses
         credits: transferCourse.credits,
       }))
   );
+  classes.push(
+    ...degreeRequirementWaivers.map((waiver) => ({
+      _id: waiver._id,
+      type: "degreeRequirementWaiver",
+      course: waiver.waivedCourse,
+      grade: null,
+      credits: 0,
+      term: {
+        semester: waiver.term.semester,
+        year: waiver.term.year,
+      },
+    }))
+  );
 
   // Query for Courses affiliated with student's classes
   const courseFilters = classes.map((cls) => ({
@@ -61,7 +82,7 @@ export async function buildClasses(knownClasses, unknownClasses, transferCourses
     courseNum: cls.course.courseNum,
   }));
   const courses = await Course.find({ $or: courseFilters })
-    .select("-_id title subject courseNum version sbcsSatisfied")
+    .select("-_id title subject courseNum credits version sbcsSatisfied")
     .lean();
 
   /**
@@ -93,7 +114,7 @@ export async function buildClasses(knownClasses, unknownClasses, transferCourses
       continue;
     }
 
-    if (cls.type === "sbuClass") {
+    if (cls.type === "sbuClass" || cls.type === "degreeRequirementWaiver") {
       const classTermValue = getTermValue(cls.term);
 
       // Get the course from the nearest term associated with the class
@@ -113,6 +134,11 @@ export async function buildClasses(knownClasses, unknownClasses, transferCourses
       });
 
       cls.course = nearestCourse;
+
+      if (cls.type === "degreeRequirementWaiver" && nearestCourse.credits.length > 0) {
+        // Assume a waived class is taken for the highest number of credits possible
+        cls.credits = Math.max(...nearestCourse.credits);
+      }
     } else if (cls.type === "transferCourse") {
       // Get the version of the course from the latest term
       const latestCourse = courses.reduce((latestCourse, course) => {

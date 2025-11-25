@@ -563,8 +563,8 @@ students:
   classes:
     # ----- UNKNOWN CLASSES -----
     # Fall 2025
-    - {class_id: 77777, department: BIO, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: C, grade: P}
-    - {class_id: 76727, department: CSE, course_num: 351, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+    - {class_id: 77777, department: CHE, course_num: 321, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: D}
+    - {class_id: 77777, department: CHE, course_num: 322, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: D}
     # Spring 2025
     - {class_id: 66666, department: PHY, course_num: 131, section: "01", semester: Spring, year: 2025, credits: 3, GPNC: null, grade: D}
     - {class_id: 66666, department: PHY, course_num: 133, section: "01", semester: Spring, year: 2025, credits: 1, GPNC: null, grade: C}
@@ -621,10 +621,10 @@ students:
     - {class_id: 91139, department: AMS, course_num: 326, section: "01", semester: Fall, year: 2021, credits: 3, GPNC: null, grade: A}
 
     - {class_id: 91831, department: AMS, course_num: 475, section: "01", semester: Fall, year: 2021, credits: 3, GPNC: null, grade: B+}
-    - {class_id: 91831, department: AMS, course_num: 487, section: "01", semester: Fall, year: 2021, credits: 2, GPNC: null, grade: B+}
+    # - {class_id: 91831, department: AMS, course_num: 487, section: "01", semester: Fall, year: 2021, credits: 2, GPNC: null, grade: B+}
     # - {class_id: 91831, department: MAT, course_num: 310, section: "01", semester: Fall, year: 2021, credits: 4, GPNC: null, grade: B+}
     # - {class_id: 91831, department: ECO, course_num: 321, section: "01", semester: Fall, year: 2021, credits: 4, GPNC: null, grade: B+}
-    - {class_id: 91831, department: ECO, course_num: 321, section: "01", semester: Fall, year: 2021, credits: 4, GPNC: null, grade: null}
+    # - {class_id: 91831, department: ECO, course_num: 321, section: "01", semester: Fall, year: 2021, credits: 4, GPNC: null, grade: null}
 
     - {class_id: 89908, department: CSE, course_num: 312, section: "02", semester: Fall, year: 2021, credits: 3, GPNC: null, grade: null}
 
@@ -686,11 +686,14 @@ students:
     # Fall 2023
     - {class_id: 91133, department: ECO, course_num: 335, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
 
+    - {class_id: 91133, department: CSE, course_num: 416, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: null}
+    - {class_id: 91133, department: CSE, course_num: 316, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+
     - {class_id: 91133, department: PSY, course_num: 346, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
-    - {class_id: 91133, department: PSY, course_num: 475, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: S}
+    - {class_id: 91133, department: PSY, course_num: 475, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: null}
 
     - {class_id: 91133, department: WST, course_num: 310, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: S} # Should not be S
-    - {class_id: 91133, department: WST, course_num: 475, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: S}
+    - {class_id: 91133, department: WST, course_num: 475, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: null}
   course_plan: []
 
 - SBU_ID: 749128722
@@ -718,6 +721,8 @@ students:
     # Fall 2023
     - {class_id: 91133, department: ECO, course_num: 335, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
     - {class_id: 91133, department: PSY, course_num: 346, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: A}
+
+    - {class_id: 91133, department: CSE, course_num: 114, section: "01", semester: Fall, year: 2023, credits: 3, GPNC: null, grade: null}
   course_plan: []
 
 - SBU_ID: 100234567
