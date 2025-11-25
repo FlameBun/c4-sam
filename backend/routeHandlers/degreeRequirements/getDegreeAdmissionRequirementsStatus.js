@@ -118,7 +118,11 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
 
     // Evaluate the student's minor degree requirements
     for (const degreeRequirements of minorDegreeRequirements) {
-      evaluateProgramRequirementsStatus(degreeRequirements.requirements, classes);
+      // Evaluate the `requirements` list of the minor degree requirements
+      evaluateProgramRequirementsStatus(degreeRequirements.requirements, classes, {
+        maxSUCredits: degreeRequirements.maxSUCredits,
+        maxTransferCourses: degreeRequirements.maxTransferCourses,
+      });
 
       // Evaluate the overall status of the minor degree requirements
       degreeRequirements.status = evaluateOverallRequirements(degreeRequirements.requirements);
@@ -127,7 +131,10 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
     // Evaluate the student's major degree requirements
     for (const degreeRequirements of majorDegreeRequirements) {
       // Evaluate the `requirements` list of the major degree requirements
-      evaluateProgramRequirementsStatus(degreeRequirements.requirements, classes);
+      evaluateProgramRequirementsStatus(degreeRequirements.requirements, classes, {
+        maxSUCredits: degreeRequirements.maxSUCredits,
+        maxTransferCourses: degreeRequirements.maxTransferCourses,
+      });
 
       /**
        * Add the status of a minor requirement to the `requirements` list if the major requires the

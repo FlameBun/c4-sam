@@ -8,6 +8,12 @@ majorDegreeRequirements:
     # Minimum credits required for the major/minor
     minCredits: null # null if minimum credits are not specified; number otherwise
 
+    # Maximum number of credits of courses with S/U grading that can be applied toward the major
+    maxSUCredits: null
+
+    # Maximum number of transfer courses that be applied toward the major
+    maxTransferCourses: null
+
     minorRequired: false # Boolean indicating whether having a minor is mandatory to satisfy degree
     minorCollege: null # College the required minor must be in; null if minor is not required or if no such constraint exists
 
@@ -423,6 +429,8 @@ majorDegreeRequirements:
     version: { semester: Fall, year: 2025 }
     restricted: true
     minCredits: null
+    maxSUCredits: null
+    maxTransferCourses: null
     minorRequired: false
     minorCollege: null
     associatedCollege: CEAS
@@ -667,6 +675,8 @@ majorDegreeRequirements:
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: 55
+    maxSUCredits: null
+    maxTransferCourses: null
     minorRequired: true
     minorCollege: CAS
     associatedCollege: CAS
@@ -1017,6 +1027,8 @@ majorDegreeRequirements:
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: null
+    maxSUCredits: 6
+    maxTransferCourses: null
     minorRequired: false
     minorCollege: null
     associatedCollege: CAS
@@ -2084,6 +2096,8 @@ majorDegreeRequirements:
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: null
+    maxSUCredits: null
+    maxTransferCourses: null
     minorRequired: false
     minorCollege: null
     associatedCollege: CAS
@@ -3192,6 +3206,8 @@ majorDegreeRequirements:
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: 46
+    maxSUCredits: null
+    maxTransferCourses: 4
     minorRequired: false
     minorCollege: null
     associatedCollege: CAS
@@ -3290,6 +3306,8 @@ minorDegreeRequirements:
     version: { semester: Fall, year: 2024 }
     restricted: true
     minCredits: null
+    maxSUCredits: null
+    maxTransferCourses: null
     associatedCollege: CEAS
     requirements:
       - name: Introductory Sequence
@@ -3370,6 +3388,8 @@ minorDegreeRequirements:
     version: { semester: Fall, year: 2025 }
     restricted: true
     minCredits: null
+    maxSUCredits: null
+    maxTransferCourses: null
     associatedCollege: CEAS
     requirements:
       - name: Calculus
@@ -3446,6 +3466,8 @@ minorDegreeRequirements:
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: null
+    maxSUCredits: null
+    maxTransferCourses: null
     associatedCollege: CAS
     requirements:
       - name: Fundamentals of Biology
@@ -3638,6 +3660,8 @@ minorDegreeRequirements:
     version: { semester: Fall, year: 2025 }
     restricted: false
     minCredits: null
+    maxSUCredits: null
+    maxTransferCourses: null
     associatedCollege: CAS
     requirements:
       - name: Introductory Courses

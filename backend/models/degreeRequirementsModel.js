@@ -30,6 +30,20 @@ const degreeRequirementsSchema = new Schema(
       type: Number,
       default: null,
     },
+    /**
+     * Maximum number of credits of courses with S/U grading that can be applied toward the major.
+     */
+    maxSUCredits: {
+      type: Number,
+      default: null,
+    },
+    /**
+     * Maximum number of transfer courses that can be applied toward the major.
+     */
+    maxTransferCourses: {
+      type: Number,
+      default: null,
+    },
     requirements: {
       type: [
         new Schema(

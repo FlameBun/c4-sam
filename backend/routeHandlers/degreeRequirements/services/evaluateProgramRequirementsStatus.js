@@ -10,9 +10,19 @@ import { getTermValue } from "../../../services/termUtils.js";
  * @param {[*]} requirements Requirements of type courseSet, courseSetCreditFulfillment,
  * courseSetGpaFulfillment, courseSetCollection, or courseSetCollectionGroup
  * @param {[*]} classes
+ * @param {{
+ *  maxSUCredits: Number | null;
+ *  maxTransferCourses: Number | null;
+ * }} config Additional constraints applied across `requirements`
  */
-export function evaluateProgramRequirementsStatus(requirements, classes) {
+export function evaluateProgramRequirementsStatus(requirements, classes, config) {
   let classPool = [...classes];
+
+  // # of credits in S/U grading left that can be applied to the program
+  let numSUCreditsLeft = config.maxSUCredits ?? Number.MAX_SAFE_INTEGER;
+
+  // # of transfer courses left that can be applied to the program
+  let numTransferCoursesLeft = config.maxTransferCourses ?? Number.MAX_SAFE_INTEGER;
 
   for (const requirement of requirements) {
     // If the `courseReuseEnabled` flag is set, use all of the student's classes in evaluating the
@@ -20,7 +30,10 @@ export function evaluateProgramRequirementsStatus(requirements, classes) {
     let selectedClasses = requirement.courseReuseEnabled ? classes : classPool;
 
     if (requirement.type === "courseSet") {
-      evaluateCourseSetStatus(requirement, selectedClasses);
+      evaluateCourseSetStatus(requirement, selectedClasses, {
+        numSUCreditsLeft,
+        numTransferCoursesLeft,
+      });
 
       // Remove all classes that are associated with the same courses as the classes used for this
       // courseSet requirement from the `classPool`.
@@ -79,11 +92,16 @@ export function evaluateProgramRequirementsStatus(requirements, classes) {
  *
  * @param {*} requirement Requirement of type courseSet
  * @param {[*]} classes
+ * @param {{
+ *  numSUCreditsLeft: Number;
+ *  numTransferCoursesLeft: Number;
+ * }} config Additional constraints applied on `requirement`
  */
-function evaluateCourseSetStatus(requirement, classes) {
+function evaluateCourseSetStatus(requirement, classes, config) {
   const { satisfiedClasses, inProgressClasses } = getSatisfiedAndInProgressClasses(
     requirement,
-    classes
+    classes,
+    config
   );
 
   /**
@@ -373,12 +391,19 @@ function evaluateCourseSetCollectionGroupFulfillmentStatus(requirement, classes)
  *
  * @param {*} requirement Requirement of type courseSet or courseSetCreditFulfillment
  * @param {[*]} classes
+ * @param {{
+ *  numSUCreditsLeft: Number;
+ *  numTransferCoursesLeft: Number;
+ * }} config Additional constraints applied on `requirement`
  * @returns {{
  *  satisfiedClasses: [*];
  *  inProgressClasses: [*];
  * }}
  */
-function getSatisfiedAndInProgressClasses(requirement, classes) {
+function getSatisfiedAndInProgressClasses(requirement, classes, config) {
+  const creditsSUCount = 0;
+  const transferCourseCount = 0;
+
   // Exclude any classes associated with `excludedCourses` from consideration
   const applicableClasses = classes.filter(
     (cls) =>
@@ -463,20 +488,33 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
     );
   });
 
-  // If there are two satisfied classes associated with the same course, choose the class with
-  // the highest grade. If the course can only be satisfied with a grade of "S", just choose any
-  // one of the classes.
+  // If there are two satisfied classes associated with the same course, choose the class from SBU
+  // over the class from another institution first, then choose the class with the highest grade
+  // second. If the course can only be satisfied with a grade of "S", choose the class with the
+  // higher number of credits.
   satisfiedClasses = Object.values(
     satisfiedClasses.reduce((uniqueClassMap, cls) => {
       const key = `${cls.course.subject} ${cls.course.courseNum}`;
 
       if (key in uniqueClassMap) {
         const existingClass = uniqueClassMap[key];
-        if (
-          cls.grade !== "S" &&
-          gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]
-        ) {
+
+        if (cls.type === "sbuClass" && existingClass.type === "transferCourse") {
           uniqueClassMap[key] = cls;
+        } else if (cls.type === "sbuClass" && existingClass.type === "sbuClass") {
+          if (
+            cls.grade !== "S" &&
+            gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]
+          ) {
+            uniqueClassMap[key] = cls;
+          } else if (cls.grade === "S" && existingClass.grade === "S") {
+            uniqueClassMap[key] = cls.credits > existingClass.credits ? cls : existingClass;
+          }
+        } else if (cls.type === "transferCourse" && existingClass.type === "transferCourse") {
+          // Note: Only transfer courses with a grade of at least "C" have transferable credit
+          if (gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]) {
+            uniqueClassMap[key] = cls;
+          }
         }
       } else {
         uniqueClassMap[key] = cls;
@@ -578,14 +616,14 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
    */
   if (requirement.type === "courseSetCreditFulfillment") {
     for (const courseExceptionSet of requirement.courseExceptionSets) {
-      let creditCount = 0;
+      let creditExceptionCount = 0;
       const { maxCredits, courses, courseRanges } = courseExceptionSet;
 
       const satisfiedClassExceptions = {};
       const inProgressClassExceptions = {};
 
       // Populate `satisfiedClassExceptions`
-      for (let i = 0; i < applicableClasses.length && creditCount < maxCredits; i++) {
+      for (let i = 0; i < applicableClasses.length && creditExceptionCount < maxCredits; i++) {
         const cls = applicableClasses[i];
 
         // Ensure the class is graded with a letter grade or "S"
@@ -647,12 +685,12 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
 
           // Replace existing class if it was completed for less credits
           if (cls.credits > existingClass.credits) {
-            creditCount -= existingClass.credits;
+            creditExceptionCount -= existingClass.credits;
 
             // # of credits from this class that can be applied to fulfill this requirement
-            const creditsApplied = Math.min(cls.credits, maxCredits - creditCount);
+            const creditsApplied = Math.min(cls.credits, maxCredits - creditExceptionCount);
 
-            creditCount += creditsApplied;
+            creditExceptionCount += creditsApplied;
 
             // Add class to `satisfiedClassExceptions` (NOTE: Do not mutate original list `classes`)
             satisfiedClassExceptions[key] = {
@@ -662,9 +700,9 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
           }
         } else {
           // # of credits from this class that can be applied to fulfill this requirement
-          const creditsApplied = Math.min(cls.credits, maxCredits - creditCount);
+          const creditsApplied = Math.min(cls.credits, maxCredits - creditExceptionCount);
 
-          creditCount += creditsApplied;
+          creditExceptionCount += creditsApplied;
 
           // Add class to `satisfiedClassExceptions` (NOTE: Do not mutate original list `classes`)
           satisfiedClassExceptions[key] = {
@@ -675,7 +713,7 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
       }
 
       // Populate `inProgressClassExceptions`
-      for (let i = 0; i < applicableClasses.length && creditCount < maxCredits; i++) {
+      for (let i = 0; i < applicableClasses.length && creditExceptionCount < maxCredits; i++) {
         const cls = applicableClasses[i];
         const key = `${cls.course.subject} ${cls.course.courseNum}`;
 
@@ -713,9 +751,9 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
         }
 
         // # of credits from this class that can be applied to fulfill this requirement
-        const creditsApplied = Math.min(cls.credits, maxCredits - creditCount);
+        const creditsApplied = Math.min(cls.credits, maxCredits - creditExceptionCount);
 
-        creditCount += creditsApplied;
+        creditExceptionCount += creditsApplied;
 
         // Add class to `inProgressClassExceptions` (NOTE: Do not mutate original list `classes`)
         inProgressClassExceptions[key] = {

@@ -104,6 +104,8 @@ async function importMajorDegreeRequirements(majorDegreeRequirements, errorLogs)
         minorCollege: majorReqData.minorCollege,
         version: majorReqData.version,
         minCredits: majorReqData.minCredits,
+        maxSUCredits: majorReqData.maxSUCredits,
+        maxTransferCourses: majorReqData.maxTransferCourses,
         requirements: majorReqData.requirements,
       });
     } catch (error) {
@@ -147,6 +149,8 @@ async function importMinorDegreeRequirements(minorDegreeRequirements, errorLogs)
         },
         version: minorReqData.version,
         minCredits: minorReqData.minCredits,
+        maxSUCredits: minorReqData.maxSUCredits,
+        maxTransferCourses: minorReqData.maxTransferCourses,
         requirements: minorReqData.requirements,
       });
     } catch (error) {

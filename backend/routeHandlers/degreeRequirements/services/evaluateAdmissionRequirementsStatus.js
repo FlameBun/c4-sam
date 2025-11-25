@@ -11,7 +11,10 @@ import { evaluateOverallRequirements } from "./evaluateOverallRequirements.js";
  */
 export async function evaluateAdmissionRequirementsStatus(admissionRequirements, classes, cumGpa) {
   // Evaluate the `requirements` field of the specified AdmissionRequirements
-  evaluateProgramRequirementsStatus(admissionRequirements.requirements, classes);
+  evaluateProgramRequirementsStatus(admissionRequirements.requirements, classes, {
+    maxSUCredits: null,
+    maxTransferCourses: null,
+  });
 
   // Evaluate the minimum cumulative GPA requirement, if it exists
   if (admissionRequirements.minCumGpa !== null) {
