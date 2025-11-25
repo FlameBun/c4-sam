@@ -42,10 +42,25 @@ export default function SbcRequirements({ generalRequirements }) {
 
             return (
               <Fragment key={"sbcPlusSet"}>
-                <div className={`col-span-6 flex gap-4 border-t border-gray-400 px-4 py-3.5`}>
+                <div
+                  className={`flex gap-4 border-t border-gray-400 px-4 py-3.5 ${
+                    requirement.status !== "unsatisfied" ? "col-span-6" : ""
+                  }`}
+                >
                   <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
                   <h3>{`Pursue Deeper Understanding: Complete 3 of 4 Categories`}</h3>
                 </div>
+                {requirement.status === "unsatisfied" && (
+                  <>
+                    <div className="border-t border-gray-400 px-4 py-3.5 font-bold">
+                      Still Needed:
+                    </div>
+                    <div className="col-span-4 border-t border-gray-400 px-4 py-3.5">
+                      Choose From <Bold>{3 - satisfiedAndInProgressRequirements.length}</Bold> of
+                      the Following:
+                    </div>
+                  </>
+                )}
                 {requirement.status === "satisfied" || requirement.status === "pending"
                   ? satisfiedAndInProgressRequirements.map((sbcPlusRequirement) => (
                       <SbcRequirement
@@ -118,8 +133,14 @@ function SbcRequirement({ requirement }) {
       ))}
       {requirement.status === "unsatisfied" && (
         <>
-          <div className="border-t border-gray-400 px-4 py-3.5 font-bold">Still Needed:</div>
-          <div className="col-span-4 border-t border-gray-400 px-4 py-3.5">
+          <div className="border-t border-gray-400 px-4 py-3.5 font-bold">
+            {requirement.type === "sbc" ? "Still Needed:" : null}
+          </div>
+          <div
+            className={`col-span-4 border-t border-gray-400 py-3.5 ${
+              requirement.type === "sbc" ? "px-4" : "pr-4 pl-9"
+            }`}
+          >
             {satisfiedAndInProgressClasses.length === 1 ? (
               <>
                 <Bold>1</Bold> Class in <Bold>{requirement.sbc}</Bold> or <Bold>1</Bold> Class That
