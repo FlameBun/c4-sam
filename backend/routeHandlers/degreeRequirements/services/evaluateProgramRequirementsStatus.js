@@ -464,8 +464,8 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
   });
 
   // If there are two satisfied classes associated with the same course, choose the class with
-  // the highest grade. If the course can only be satisfied with a grade of "S", just choose any
-  // one of the classes.
+  // the highest grade. If the course can only be satisfied with a grade of "S", choose the class
+  // with the higher number of credits received.
   satisfiedClasses = Object.values(
     satisfiedClasses.reduce((uniqueClassMap, cls) => {
       const key = `${cls.course.subject} ${cls.course.courseNum}`;
@@ -477,6 +477,8 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
           gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]
         ) {
           uniqueClassMap[key] = cls;
+        } else if (cls.grade === "S" && existingClass.grade === "S") {
+          uniqueClassMap[key] = cls.credits > existingClass.credits ? cls : existingClass;
         }
       } else {
         uniqueClassMap[key] = cls;
