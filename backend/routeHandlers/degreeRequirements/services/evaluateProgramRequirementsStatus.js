@@ -19,6 +19,14 @@ export function evaluateProgramRequirementsStatus(requirements, classes) {
     // requirement. Otherwise, only use the current classes remaining in `classPool`.
     let selectedClasses = requirement.courseReuseEnabled ? classes : classPool;
 
+    /**
+     * If `transferCoursesAllowed` is set to false, use only the student's classes from SBU in
+     * evaluating the requirement. Otherwise, use all types of classes from the student.
+     */
+    if (!requirement.transferCoursesAllowed) {
+      selectedClasses = selectedClasses.filter((cls) => cls.type !== "transferCourse");
+    }
+
     if (requirement.type === "courseSet") {
       evaluateCourseSetStatus(requirement, selectedClasses);
 

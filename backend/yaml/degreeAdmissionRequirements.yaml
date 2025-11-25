@@ -104,6 +104,76 @@ majorDegreeRequirements:
             courseNum: 495
           - subject: CSE
             courseNum: 496
+      - name: "24+ Credits in Introductory Courses, Advanced Courses, and CSE Electives Completed at Stony Brook"
+        type: "courseSetCreditFulfillment"
+        numCreditsRequired: 24
+
+        # `courseReuseEnabled` is true only if this requirement is allowed to be satisfied using any of the student's courses, including courses that may have been used to satisfy previous top-level requirements in `requirements`.
+        # If `courseReuseEnabled` is not explicitly present as a field, by default, `courseReuseEnabled` is false for the requirement.
+        # NOTE: A requirement of any type can have this field, but they must be a top-level requirement, not one that is nested.
+        courseReuseEnabled: true
+
+        # `transferCoursesAllowed` is true only if this requirement is allowed to be satisfied using transfer courses.
+        # If `transferCoursesAllowed` is not explicitly present as a field, by default, `transferCoursesAllowed` is true for the requirement.
+        # NOTE: A requirement of any type can have this field, but they must be a top-level requirement, not one that is nested.
+        transferCoursesAllowed: false
+
+        courses:
+          - subject: CSE
+            courseNum: 114
+          - subject: CSE
+            courseNum: 214
+          - subject: CSE
+            courseNum: 215
+          - subject: CSE
+            courseNum: 216
+          - subject: CSE
+            courseNum: 220
+          - subject: CSE
+            courseNum: 160
+          - subject: CSE
+            courseNum: 161
+          - subject: CSE
+            courseNum: 260
+          - subject: CSE
+            courseNum: 261
+        courseRanges:
+          - subject: CSE
+            courseNumRange: [300, 499]
+        excludedCourses:
+          - subject: CSE
+            courseNum: 300
+          - subject: CSE
+            courseNum: 301
+          - subject: CSE
+            courseNum: 312
+          - subject: CSE
+            courseNum: 475
+          - subject: CSE
+            courseNum: 495
+          - subject: CSE
+            courseNum: 496
+      - name: "18+ Credits in Advanced Courses and CSE Electives Completed at Stony Brook"
+        type: "courseSetCreditFulfillment"
+        numCreditsRequired: 18
+        courseReuseEnabled: true
+        transferCoursesAllowed: false
+        courseRanges:
+          - subject: CSE
+            courseNumRange: [300, 499]
+        excludedCourses:
+          - subject: CSE
+            courseNum: 300
+          - subject: CSE
+            courseNum: 301
+          - subject: CSE
+            courseNum: 312
+          - subject: CSE
+            courseNum: 475
+          - subject: CSE
+            courseNum: 495
+          - subject: CSE
+            courseNum: 496
       - name: Calculus
         type: "courseSetCollection"
         numCourseSetsRequired: 1
@@ -240,12 +310,7 @@ majorDegreeRequirements:
                 minGradeRequired: D
       - name: 9+ Credits in All Natural Science Courses Taken
         type: "courseSetCreditFulfillment"
-
-        # `courseReuseEnabled` is true only if this requirement is allowed to be satisfied using any of the student's courses, including courses that may have been used to satisfy previous top-level requirements in `requirements`.
-        # If `courseReuseEnabled` is not explicitly present as a field, by default, `courseReuseEnabled` is false for the requirement.
-        # NOTE: A requirement of any type can have this field, but they must be a top-level requirement, not one that is nested.
         courseReuseEnabled: true
-
         numCreditsRequired: 9
         courses:
           - subject: AST
