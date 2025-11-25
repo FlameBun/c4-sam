@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import { courseSubschema } from "./shared/courseSubschema.js";
 import { userNameSchema } from "./shared/userNameSchema.js";
+import { termSchema } from "./shared/termSchema.js";
 
 const degreeRequirementWaiverSchema = new Schema(
   {
@@ -31,6 +32,14 @@ const degreeRequirementWaiverSchema = new Schema(
     },
     waivedCourse: {
       type: courseSubschema,
+      required: true,
+    },
+    /**
+     * The term in which the waiver was created. This does NOT mean that the waiver is
+     * applicable only to the specified term.
+     */
+    term: {
+      type: termSchema,
       required: true,
     },
   },

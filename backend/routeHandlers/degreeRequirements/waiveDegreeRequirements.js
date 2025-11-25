@@ -4,6 +4,7 @@ import ShareMessages from "../../models/shareMessages.js";
 import { StatusCodes } from "http-status-codes";
 import { Student } from "../../models/userModel.js";
 import { logger } from "../../config/logger.js";
+import { getCurrentTerm } from "../../services/termUtils.js";
 
 export async function waiveDegreeRequirements(req, res) {
   try {
@@ -15,6 +16,8 @@ export async function waiveDegreeRequirements(req, res) {
       return Result.failure(res, StatusCodes.BAD_REQUEST, "Student not found.");
     }
 
+    const currentTerm = await getCurrentTerm();
+
     await DegreeRequirementWaiver.create({
       student: studentId,
       registrar: {
@@ -22,6 +25,7 @@ export async function waiveDegreeRequirements(req, res) {
         name: req.authUser.name,
       },
       waivedCourse: course,
+      term: currentTerm,
     });
 
     Result.success(res, StatusCodes.NO_CONTENT, ShareMessages.SUCCESS);
