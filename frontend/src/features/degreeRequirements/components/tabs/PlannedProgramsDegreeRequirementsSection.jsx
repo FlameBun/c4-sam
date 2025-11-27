@@ -21,7 +21,7 @@ export default function PlannedProgramsDegreeRequirementsSection({
       <div className="mr-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-2 text-sm">
           <div>Requirements:</div>
-          <ButtonGroup view={view} setView={setView} sectionType="declared" />
+          <ButtonGroup view={view} setView={setView} sectionType="planned" />
         </div>
         <Legend />
       </div>
