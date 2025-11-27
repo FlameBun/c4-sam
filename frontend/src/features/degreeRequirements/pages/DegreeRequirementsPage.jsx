@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, useParams } from "react-router-dom";
 import Tab from "../../../components/Tab";
-import DeclaredProgramsDegreeRequirementsSection from "../components/tabs/DeclaredProgramsDegreeRequirementsSection";
-import PlannedProgramsDegreeRequirementsSection from "../components/tabs/PlannedProgramsDegreeRequirementsSection";
+import DeclaredProgramsSection from "../components/tabs/DeclaredProgramsSection";
+import PlannedProgramsSection from "../components/tabs/PlannedProgramsSection";
 import { getDegreeAdmissionRequirementsStatus } from "../api/getDegreeAdmissionRequirements";
 
 export default function DegreeRequirementsPage() {
@@ -54,7 +54,7 @@ export default function DegreeRequirementsPage() {
       ) : (
         <>
           {tab === "declared" && (
-            <DeclaredProgramsDegreeRequirementsSection
+            <DeclaredProgramsSection
               majors={data.majors}
               minors={data.minors}
               generalRequirements={data.declaredPrograms.generalRequirements}
@@ -65,7 +65,7 @@ export default function DegreeRequirementsPage() {
             />
           )}
           {tab === "planned" && (
-            <PlannedProgramsDegreeRequirementsSection
+            <PlannedProgramsSection
               plannedMajors={data.plannedMajors}
               plannedMinors={data.plannedMinors}
               majorDegreeRequirements={data.plannedPrograms.majorDegreeRequirements}
