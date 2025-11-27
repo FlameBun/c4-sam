@@ -1,6 +1,7 @@
 import { universityGraduationRequirements } from "../../../memoryStore/universityGraduationRequirements.js";
 import { calculateCumCredits } from "../../../services/calculateCumCredits.js";
 import { gradeToPointValueMap } from "../../../services/gradeToPointValueMap.js";
+import { evaluateOverallRequirements } from "./evaluateOverallRequirements.js";
 
 /**
  * Evaluates university-level graduation requirements based on the student's provided information.
@@ -231,25 +232,8 @@ export function evaluateUniversityGraduationRequirementsStatus(
   // All top-level requirements are "sbc" requirements and one "sbcPlusSet" requirement
   const allSbcRequirements = [...regularSbcRequirements, sbcPlusSetRequirement];
 
-  const satisfiedSbcRequirements = allSbcRequirements.filter(
-    (requirement) => requirement.status === "satisfied"
-  );
-  const inProgressSbcRequirements = allSbcRequirements.filter(
-    (requirement) => requirement.status === "pending"
-  );
-
-  // Evaluate status based on all top-level SBC requirements
-  let overallSbcRequirementsStatus;
-  if (satisfiedSbcRequirements.length === allSbcRequirements.length) {
-    overallSbcRequirementsStatus = "satisfied";
-  } else if (
-    satisfiedSbcRequirements.length + inProgressSbcRequirements.length ===
-    allSbcRequirements.length
-  ) {
-    overallSbcRequirementsStatus = "pending";
-  } else {
-    overallSbcRequirementsStatus = "unsatisfied";
-  }
+  // Evaluate overall status based on all top-level SBC requirements
+  const overallSbcRequirementsStatus = evaluateOverallRequirements(allSbcRequirements);
 
   return {
     gpaRequirement,

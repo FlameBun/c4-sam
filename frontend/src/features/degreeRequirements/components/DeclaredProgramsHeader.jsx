@@ -1,34 +1,16 @@
-import StatusIcon from "./StatusIcon";
+import StaticProgramList from "./StaticProgramList";
 
 export default function DeclaredProgramsHeader({ majors, minors }) {
   return (
-    <div className="relative text-sm">
-      <div className="absolute top-0 right-3 flex gap-6 rounded-sm border px-4 py-0.5">
-        <div className="flex items-center gap-2">
-          <StatusIcon className="text-base" status="satisfied" />
-          <div>Satisfied</div>
-        </div>
-        <div className="flex items-center gap-2">
-          <StatusIcon className="text-base" status="pending" />
-          <div>Pending</div>
-        </div>
-        <div className="flex items-center gap-2">
-          <StatusIcon className="text-base" status="unsatisfied" />
-          <div>Unsatisfied</div>
-        </div>
+    <div className="mr-3 grid grid-cols-2 items-start gap-5 text-sm">
+      <div>
+        <div className="font-bold">Declared Majors</div>
+        <StaticProgramList type="major" programs={majors} />
       </div>
-      {majors.length > 0 && (
-        <div>
-          <span className="font-bold">Majors: </span>
-          {majors.join(", ")}
-        </div>
-      )}
-      {minors.length > 0 && (
-        <div>
-          <span className="font-bold">Minors: </span>
-          {minors.join(", ")}
-        </div>
-      )}
+      <div>
+        <div className="font-bold">Declared Minors</div>
+        <StaticProgramList type="minor" programs={minors} />
+      </div>
     </div>
   );
 }

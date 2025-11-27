@@ -19,6 +19,14 @@ export function evaluateProgramRequirementsStatus(requirements, classes) {
     // requirement. Otherwise, only use the current classes remaining in `classPool`.
     let selectedClasses = requirement.courseReuseEnabled ? classes : classPool;
 
+    /**
+     * If `transferCoursesAllowed` is set to false, use only the student's classes from SBU in
+     * evaluating the requirement. Otherwise, use all types of classes from the student.
+     */
+    if (!requirement.transferCoursesAllowed) {
+      selectedClasses = selectedClasses.filter((cls) => cls.type !== "transferCourse");
+    }
+
     if (requirement.type === "courseSet") {
       evaluateCourseSetStatus(requirement, selectedClasses);
 
@@ -133,7 +141,7 @@ function evaluateCourseSetStatus(requirement, classes) {
  * @param {[*]} classes
  */
 function evaluateCourseSetCreditFulfillmentStatus(requirement, classes) {
-  const { satisfiedClasses, inProgressClasses, classExceptions } = getSatisfiedAndInProgressClasses(
+  const { satisfiedClasses, inProgressClasses } = getSatisfiedAndInProgressClasses(
     requirement,
     classes
   );
@@ -368,15 +376,14 @@ function evaluateCourseSetCollectionGroupFulfillmentStatus(requirement, classes)
 }
 
 /**
- * From `classes`, get classes that can satisfy `requirement`, classes that are in-progress with
- * respect to `requirement`, and classes that are exceptions with respect to `requirement`.
+ * From `classes`, get classes that can satisfy `requirement` and classes that are in-progress with
+ * respect to `requirement`.
  *
  * @param {*} requirement Requirement of type courseSet or courseSetCreditFulfillment
  * @param {[*]} classes
  * @returns {{
  *  satisfiedClasses: [*];
  *  inProgressClasses: [*];
- *  classExceptions: [*];
  * }}
  */
 function getSatisfiedAndInProgressClasses(requirement, classes) {
@@ -391,26 +398,35 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
   );
 
   /**
-   * Classes that can satisfy this requirement.
+   * Classes that are completed and can satisfy this requirement.
    *
    * Caveats:
-   * - Classes pertaining to course exceptions are excluded in this list.
-   * - Limits on the number of transfer courses or S/U courses that can be applied to the major are
-   * not considered. Postprocessing must be done outside of this function to account for that.
+   * - Limits on the number of transfer courses or S/U courses that can be applied to the major/minor
+   * are not considered. Postprocessing must be done outside of this function to account for that.
    */
   let satisfiedClasses = applicableClasses.filter((cls) => {
-    // Ensure the class is graded with a letter grade or "S"
-    if (cls.grade === null || !applicableMinGrades.includes(cls.grade)) {
+    // Ensure the class is graded with a letter grade or "S" if it's an SBU class or transfer course
+    if (
+      ["sbuClass", "transferCourse"].includes(cls.type) &&
+      (cls.grade === null || !applicableMinGrades.includes(cls.grade))
+    ) {
       return false;
     }
 
-    // Ensure the class is not associated with a course exception
+    // For now, exclude classes associated with a course exception
     if (requirement.type === "courseSetCreditFulfillment") {
-      const isCourseException = requirement.courseExceptionSets.some((courseExceptionSet) =>
-        courseExceptionSet.courses.some(
-          (course) =>
-            cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
-        )
+      const isCourseException = requirement.courseExceptionSets.some(
+        (courseExceptionSet) =>
+          courseExceptionSet.courses.some(
+            (course) =>
+              cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+          ) ||
+          courseExceptionSet.courseRanges.some(
+            (courseRange) =>
+              cls.course.subject === courseRange.subject &&
+              cls.course.courseNum >= courseRange.courseNumRange[0] &&
+              cls.course.courseNum <= courseRange.courseNumRange[1]
+          )
       );
       if (isCourseException) {
         return false;
@@ -418,59 +434,89 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
     }
 
     /**
-     * Check that the class is associated with a course in `courses` or `courseRanges` and that the
-     * class satisfies that course.
+     * Check if the class is associated with a course in `courses` or `courseRanges`. If it is and
+     * the class is an SBU class or transfer course, check that the class' grade satisfies the
+     * appropriate course.
      */
-    return (
-      requirement.courses.some((course) => {
-        // Ensure the class matches the course
-        if (cls.course.subject !== course.subject || cls.course.courseNum !== course.courseNum) {
-          return false;
-        }
+    if (["sbuClass", "transferCourse"].includes(cls.type)) {
+      return (
+        requirement.courses.some((course) => {
+          // Ensure the class matches the course
+          if (cls.course.subject !== course.subject || cls.course.courseNum !== course.courseNum) {
+            return false;
+          }
 
-        /**
-         * Ensure the class' grade satisfies the course's minimum grade required.
-         *
-         * If the specified minimum grade required is "S", assume the course can only be satisfied
-         * with a grade of "S".
-         */
-        if (cls.grade === "S" && course.minGradeRequired === "S") {
-          return true;
-        } else if (
-          cls.grade !== "S" &&
-          course.minGradeRequired !== "S" &&
-          gradeToPointValueMap[cls.grade] >= gradeToPointValueMap[course.minGradeRequired]
-        ) {
-          return true;
-        } else {
-          return false;
-        }
-      }) ||
-      requirement.courseRanges.some(
-        (courseRange) =>
-          cls.course.subject === courseRange.subject &&
-          cls.course.courseNum >= courseRange.courseNumRange[0] &&
-          cls.course.courseNum <= courseRange.courseNumRange[1] &&
-          cls.grade !== "S" &&
-          gradeToPointValueMap[cls.grade] > gradeToPointValueMap["C"]
-      )
-    );
+          /**
+           * Ensure the class' grade satisfies the course's minimum grade required.
+           *
+           * If the specified minimum grade required is "S", assume the course can only be satisfied
+           * with a grade of "S".
+           */
+          if (cls.grade === "S" && course.minGradeRequired === "S") {
+            return true;
+          } else if (
+            cls.grade !== "S" &&
+            course.minGradeRequired !== "S" &&
+            gradeToPointValueMap[cls.grade] >= gradeToPointValueMap[course.minGradeRequired]
+          ) {
+            return true;
+          } else {
+            return false;
+          }
+        }) ||
+        requirement.courseRanges.some(
+          (courseRange) =>
+            cls.course.subject === courseRange.subject &&
+            cls.course.courseNum >= courseRange.courseNumRange[0] &&
+            cls.course.courseNum <= courseRange.courseNumRange[1] &&
+            cls.grade !== "S" &&
+            gradeToPointValueMap[cls.grade] > gradeToPointValueMap["C"]
+        )
+      );
+    } else {
+      return (
+        requirement.courses.some(
+          (course) =>
+            cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+        ) ||
+        requirement.courseRanges.some(
+          (courseRange) =>
+            cls.course.subject === courseRange.subject &&
+            cls.course.courseNum >= courseRange.courseNumRange[0] &&
+            cls.course.courseNum <= courseRange.courseNumRange[1]
+        )
+      );
+    }
   });
 
-  // If there are two satisfied classes associated with the same course, choose the class with
-  // the highest grade. If the course can only be satisfied with a grade of "S", just choose any
-  // one of the classes.
+  // For several satisfied classes associated with the same course, choose classes from SBU or from
+  // other institutions over waived classes from degree requirement waivers. Amongst classes from
+  // SBU or other institutions, choose the class with the highest grade. If the course can only be
+  // satisfied with a grade of "S", choose the class with the higher number of credits received.
   satisfiedClasses = Object.values(
     satisfiedClasses.reduce((uniqueClassMap, cls) => {
       const key = `${cls.course.subject} ${cls.course.courseNum}`;
 
       if (key in uniqueClassMap) {
         const existingClass = uniqueClassMap[key];
+
         if (
-          cls.grade !== "S" &&
-          gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]
+          ["sbuClass", "transferCourse"].includes(cls.type) &&
+          existingClass.type === "degreeRequirementWaiver"
         ) {
           uniqueClassMap[key] = cls;
+        } else if (
+          ["sbuClass", "transferCourse"].includes(cls.type) &&
+          ["sbuClass", "transferCourse"].includes(existingClass.type)
+        ) {
+          if (
+            cls.grade !== "S" &&
+            gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]
+          ) {
+            uniqueClassMap[key] = cls;
+          } else if (cls.grade === "S" && existingClass.grade === "S") {
+            uniqueClassMap[key] = cls.credits > existingClass.credits ? cls : existingClass;
+          }
         }
       } else {
         uniqueClassMap[key] = cls;
@@ -484,13 +530,12 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
    * Classes that are in-progress but can satisfy this requirement if the adequate grade is met.
    *
    * Caveats:
-   * - Classes pertaining to course exceptions are excluded in this list.
-   * - Limits on the number of transfer courses or S/U courses that can be applied to the major are
-   * not considered. Postprocessing must be done outside of this function to account for that.
+   * - Limits on the number of transfer courses or S/U courses that can be applied to the major/minor
+   * are not considered. Postprocessing must be done outside of this function to account for that.
    */
   let inProgressClasses = applicableClasses.filter((cls) => {
     // Ensure the class is in-progress
-    if (cls.grade !== null) {
+    if (cls.type === "degreeRequirementWaiver" || cls.grade !== null) {
       return false;
     }
 
@@ -510,13 +555,20 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
       return false;
     }
 
-    // Ensure the class is not associated with a course exception
+    // For now, exclude classes associated with a course exception
     if (requirement.type === "courseSetCreditFulfillment") {
-      const isCourseException = requirement.courseExceptionSets.some((courseExceptionSet) =>
-        courseExceptionSet.courses.some(
-          (course) =>
-            cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
-        )
+      const isCourseException = requirement.courseExceptionSets.some(
+        (courseExceptionSet) =>
+          courseExceptionSet.courses.some(
+            (course) =>
+              cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+          ) ||
+          courseExceptionSet.courseRanges.some(
+            (courseRange) =>
+              cls.course.subject === courseRange.subject &&
+              cls.course.courseNum >= courseRange.courseNumRange[0] &&
+              cls.course.courseNum <= courseRange.courseNumRange[1]
+          )
       );
       if (isCourseException) {
         return false;
@@ -560,13 +612,186 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
   );
 
   /**
-   * Classes that pertain to the courses in `courseExceptionSets`.
-   *
-   * TO BE WORKED ON LATER.
+   * Add classes associated with this requirement's course exceptions to `satisfiedClasses` and
+   * `inProgressClasses`.
    */
-  const classExceptions = [];
+  if (requirement.type === "courseSetCreditFulfillment") {
+    for (const courseExceptionSet of requirement.courseExceptionSets) {
+      let creditCount = 0;
+      const { maxCredits, courses, courseRanges } = courseExceptionSet;
 
-  return { satisfiedClasses, inProgressClasses, classExceptions };
+      const satisfiedClassExceptions = {};
+      const inProgressClassExceptions = {};
+
+      // Populate `satisfiedClassExceptions`
+      for (let i = 0; i < applicableClasses.length && creditCount < maxCredits; i++) {
+        const cls = applicableClasses[i];
+
+        /**
+         * Ensure the class is graded with a letter grade or "S" if it's an SBU class or transfer
+         * course.
+         */
+        if (
+          ["sbuClass", "transferCourse"].includes(cls.type) &&
+          (cls.grade === null || !applicableMinGrades.includes(cls.grade))
+        ) {
+          continue;
+        }
+
+        /**
+         * Check if the class is associated with a course in `courses` or `courseRanges`. If it is and
+         * the class is an SBU class or transfer course, check that the class' grade satisfies the
+         * appropriate course.
+         */
+        let isSatisfiedClassException;
+        if (["sbuClass", "transferCourse"].includes(cls.type)) {
+          isSatisfiedClassException =
+            courses.some((course) => {
+              // Ensure the class matches the course
+              if (
+                cls.course.subject !== course.subject ||
+                cls.course.courseNum !== course.courseNum
+              ) {
+                return false;
+              }
+
+              /**
+               * Ensure the class' grade satisfies the course's minimum grade required.
+               *
+               * If the specified minimum grade required is "S", assume the course can only be satisfied
+               * with a grade of "S".
+               */
+              if (cls.grade === "S" && course.minGradeRequired === "S") {
+                return true;
+              } else if (
+                cls.grade !== "S" &&
+                course.minGradeRequired !== "S" &&
+                gradeToPointValueMap[cls.grade] >= gradeToPointValueMap[course.minGradeRequired]
+              ) {
+                return true;
+              } else {
+                return false;
+              }
+            }) ||
+            courseRanges.some(
+              (courseRange) =>
+                cls.course.subject === courseRange.subject &&
+                cls.course.courseNum >= courseRange.courseNumRange[0] &&
+                cls.course.courseNum <= courseRange.courseNumRange[1] &&
+                cls.grade !== "S" &&
+                gradeToPointValueMap[cls.grade] > gradeToPointValueMap["C"]
+            );
+        } else {
+          isSatisfiedClassException =
+            courses.some(
+              (course) =>
+                cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+            ) ||
+            courseRanges.some(
+              (courseRange) =>
+                cls.course.subject === courseRange.subject &&
+                cls.course.courseNum >= courseRange.courseNumRange[0] &&
+                cls.course.courseNum <= courseRange.courseNumRange[1]
+            );
+        }
+
+        // Ensure the class is an exception that can satisfy this requirement
+        if (!isSatisfiedClassException) {
+          continue;
+        }
+
+        const key = `${cls.course.subject} ${cls.course.courseNum}`;
+
+        // Check if another class pertaining to the same course exists in `satisfiedClassExceptions`
+        if (key in satisfiedClassExceptions) {
+          const existingClass = satisfiedClassExceptions[key];
+
+          // Replace existing class if it was completed for less credits
+          if (cls.credits > existingClass.credits) {
+            creditCount -= existingClass.credits;
+
+            // # of credits from this class that can be applied to fulfill this requirement
+            const creditsApplied = Math.min(cls.credits, maxCredits - creditCount);
+
+            creditCount += creditsApplied;
+
+            // Add class to `satisfiedClassExceptions` (NOTE: Do not mutate original list `classes`)
+            satisfiedClassExceptions[key] = {
+              ...cls,
+              credits: creditsApplied,
+            };
+          }
+        } else {
+          // # of credits from this class that can be applied to fulfill this requirement
+          const creditsApplied = Math.min(cls.credits, maxCredits - creditCount);
+
+          creditCount += creditsApplied;
+
+          // Add class to `satisfiedClassExceptions` (NOTE: Do not mutate original list `classes`)
+          satisfiedClassExceptions[key] = {
+            ...cls,
+            credits: creditsApplied,
+          };
+        }
+      }
+
+      // Populate `inProgressClassExceptions`
+      for (let i = 0; i < applicableClasses.length && creditCount < maxCredits; i++) {
+        const cls = applicableClasses[i];
+        const key = `${cls.course.subject} ${cls.course.courseNum}`;
+
+        // Ensure the class is in-progress
+        if (cls.type === "degreeRequirementWaiver" || cls.grade !== null) {
+          continue;
+        }
+
+        /**
+         * `inProgressClassExceptions` and `satisfiedClassExceptions` should have disjoint keys.
+         *
+         * Ensure the in-progress class is not associated with any of the same courses as the
+         * `satisfiedClassExceptions` (in case a student is just retaking a course).
+         */
+        if (key in satisfiedClassExceptions) {
+          continue;
+        }
+
+        // Check that the class is associated with a course in `courses` or `courseRanges`.
+        const isInProgressClassException =
+          courses.some(
+            (course) =>
+              cls.course.subject === course.subject && cls.course.courseNum === course.courseNum
+          ) ||
+          courseRanges.some(
+            (courseRange) =>
+              cls.course.subject === courseRange.subject &&
+              cls.course.courseNum >= courseRange.courseNumRange[0] &&
+              cls.course.courseNum <= courseRange.courseNumRange[1]
+          );
+
+        // Ensure the class is an exception that is in-progress
+        if (!isInProgressClassException) {
+          continue;
+        }
+
+        // # of credits from this class that can be applied to fulfill this requirement
+        const creditsApplied = Math.min(cls.credits, maxCredits - creditCount);
+
+        creditCount += creditsApplied;
+
+        // Add class to `inProgressClassExceptions` (NOTE: Do not mutate original list `classes`)
+        inProgressClassExceptions[key] = {
+          ...cls,
+          credits: creditsApplied,
+        };
+      }
+
+      // Add appropriate class exceptions to `satisfiedClasses` and `inProgressClasses`
+      satisfiedClasses.push(...Object.values(satisfiedClassExceptions));
+      inProgressClasses.push(...Object.values(inProgressClassExceptions));
+    }
+  }
+
+  return { satisfiedClasses, inProgressClasses };
 }
 
 /**
