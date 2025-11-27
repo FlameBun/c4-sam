@@ -24,7 +24,7 @@ import { evaluateOverallRequirements } from "./services/evaluateOverallRequireme
 
 export async function getDegreeAdmissionRequirementsStatus(req, res) {
   try {
-    const studentId = req.authUser._id; // ObjectId of student
+    const studentId = req.params.studentId; // ObjectId of student
 
     const student = await Student.findById(studentId)
       .select(
@@ -33,6 +33,11 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
       .lean();
     const { majors, plannedMajors, minors, plannedMinors, unknownClasses, transferCourses } =
       student;
+
+    // Ensure student with the specified _id exists
+    if (!student) {
+      return Result.failure(res, StatusCodes.NOT_FOUND, "Student not found.");
+    }
 
     // Create query object for student's known classes
     const knownClassesQuery = ClassModel.find(
@@ -296,8 +301,9 @@ function majorsToMajorDegreeRequirements(majors, majorDegreeRequirements) {
     );
 
     if (degreeRequirements) {
-      degreeRequirements.major.majorName =
-        getProgramName(degreeRequirements.major.majorName) ?? degreeRequirements.major.majorName;
+      degreeRequirements.major.label = `${
+        getProgramName(degreeRequirements.major.majorName) ?? degreeRequirements.major.majorName
+      } (${degreeRequirements.major.degree})`;
       return degreeRequirements;
     }
 
@@ -309,8 +315,7 @@ function majorsToMajorDegreeRequirements(majors, majorDegreeRequirements) {
       _id: `${major.majorName} ${major.degree} (Degree)`,
       type: "unknownMajorDegreeRequirements",
       major: {
-        majorName: getProgramName(major.majorName) ?? major.majorName,
-        degree: major.degree,
+        label: `${getProgramName(major.majorName) ?? major.majorName} (${major.degree})`,
       },
     };
   });
@@ -335,9 +340,10 @@ function majorsToMajorAdmissionRequirements(majors, majorAdmissionRequirements) 
     );
 
     if (admissionRequirements) {
-      admissionRequirements.major.majorName =
+      admissionRequirements.major.label = `${
         getProgramName(admissionRequirements.major.majorName) ??
-        admissionRequirements.major.majorName;
+        admissionRequirements.major.majorName
+      } (${admissionRequirements.major.degree})`;
       return admissionRequirements;
     }
 
@@ -349,8 +355,7 @@ function majorsToMajorAdmissionRequirements(majors, majorAdmissionRequirements) 
       _id: `${major.majorName} ${major.degree} (Admission)`,
       type: "unknownMajorAdmissionRequirements",
       major: {
-        majorName: getProgramName(major.majorName) ?? major.majorName,
-        degree: major.degree,
+        label: `${getProgramName(major.majorName) ?? major.majorName} (${major.degree})`,
       },
     };
   });
@@ -373,7 +378,7 @@ function minorsToMinorDegreeRequirements(minors, minorDegreeRequirements) {
     );
 
     if (degreeRequirements) {
-      degreeRequirements.minor.minorName =
+      degreeRequirements.minor.label =
         getProgramName(degreeRequirements.minor.minorName) ?? degreeRequirements.minor.minorName;
       return degreeRequirements;
     }
@@ -383,7 +388,7 @@ function minorsToMinorDegreeRequirements(minors, minorDegreeRequirements) {
       _id: `${minor.minorName} (Degree)`,
       type: "unknownMinorDegreeRequirements",
       minor: {
-        minorName: getProgramName(minor.minorName) ?? minor.minorName,
+        label: getProgramName(minor.minorName) ?? minor.minorName,
       },
     };
   });
@@ -407,7 +412,7 @@ function minorsToMinorAdmissionRequirements(minors, minorAdmissionRequirements) 
     );
 
     if (admissionRequirements) {
-      admissionRequirements.minor.minorName =
+      admissionRequirements.minor.label =
         getProgramName(admissionRequirements.minor.minorName) ??
         admissionRequirements.minor.minorName;
       return admissionRequirements;
@@ -421,7 +426,7 @@ function minorsToMinorAdmissionRequirements(minors, minorAdmissionRequirements) 
       _id: `${minor.minorName} (Admission)`,
       type: "unknownMinorAdmissionRequirements",
       minor: {
-        minorName: getProgramName(minor.minorName) ?? minor.minorName,
+        label: getProgramName(minor.minorName) ?? minor.minorName,
       },
     };
   });

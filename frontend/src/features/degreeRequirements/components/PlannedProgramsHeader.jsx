@@ -1,15 +1,29 @@
 import Select from "react-select";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { getPrograms } from "../api/getPrograms";
+import { setPlannedMajors } from "../api/setPlannedMajors";
+import { setPlannedMinors } from "../api/setPlannedMinors";
 
 export default function PlannedProgramsHeader({ plannedMajors, plannedMinors }) {
+  // List of offered programs in SAM
+  const { data } = useQuery({
+    queryKey: ["degreeAdmissionRequirements", "programs"],
+    queryFn: getPrograms,
+  });
+
+  const offeredMajors = data?.majors ?? [];
+  const offeredMinors = data?.minors ?? [];
+
   return (
     <div className="mr-3 grid grid-cols-2 items-start gap-5 text-sm">
       <div>
         <div className="font-bold">Planned Majors</div>
-        <ProgramList type="major" programs={plannedMajors} />
+        <ProgramList type="major" plannedPrograms={plannedMajors} offeredPrograms={offeredMajors} />
       </div>
       <div>
         <div className="font-bold">Planned Minors</div>
-        <ProgramList type="minor" programs={plannedMinors} />
+        <ProgramList type="minor" plannedPrograms={plannedMinors} offeredPrograms={offeredMinors} />
       </div>
     </div>
   );
@@ -18,59 +32,61 @@ export default function PlannedProgramsHeader({ plannedMajors, plannedMinors }) 
 /**
  * @param {{
  *  type: "major" | "minor";
- *  programs: [*];
+ *  plannedPrograms: [*];
  * }} props
  */
-function ProgramList({ type, programs }) {
+function ProgramList({ type, plannedPrograms, offeredPrograms }) {
+  const programOptions = convertToOptionObjs(
+    type,
+    offeredPrograms.length > 0
+      ? // Filter programs in `offeredPrograms` by programs that are not in `plannedPrograms`
+        offeredPrograms.filter((offeredProgram) => {
+          if (type === "major") {
+            return !plannedPrograms.some(
+              (plannedProgram) =>
+                plannedProgram.code === offeredProgram.code &&
+                plannedProgram.degree === offeredProgram.degree,
+            );
+          } else {
+            return !plannedPrograms.some(
+              (plannedProgram) => plannedProgram.code === offeredProgram.code,
+            );
+          }
+        })
+      : plannedPrograms,
+  );
+  const plannedProgramOptions = convertToOptionObjs(type, plannedPrograms);
+
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: ({ type, programs }) =>
+      type === "major" ? setPlannedMajors(programs) : setPlannedMinors(programs),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["degreeAdmissionRequirements"] }),
+  });
+
+  const handleOptionChange = (selectedOptions) => {
+    const selectedPrograms = selectedOptions.map((option) =>
+      type === "major"
+        ? { code: option.value.code, degree: option.value.degree }
+        : { code: option.value.code },
+    );
+
+    mutation.mutate({ type, programs: selectedPrograms });
+  };
+
   return (
     <Select
-      options={
-        type === "major"
-          ? programs.map((major) => ({
-              label: major.label,
-              value: {
-                code: major.code,
-                degree: major.degree,
-              },
-            }))
-          : programs.map((minor) => ({
-              label: minor.label,
-              value: {
-                code: minor.code,
-              },
-            }))
-      }
-      value={
-        type === "major"
-          ? programs.map((major) => ({
-              label: major.label,
-              value: {
-                code: major.code,
-                degree: major.degree,
-              },
-            }))
-          : programs.map((minor) => ({
-              label: minor.label,
-              value: {
-                code: minor.code,
-              },
-            }))
-      }
-      isSearchable={false}
-      menuIsOpen={false}
+      options={programOptions}
+      value={plannedProgramOptions}
       styles={{
         control: (base) => ({
           ...base,
-          pointerEvents: "none",
           borderColor: "#000000",
           boxShadow: "none",
           "&:hover": {
             borderColor: "#000000",
           },
-        }),
-        clearIndicator: (base) => ({
-          ...base,
-          display: "none",
         }),
         multiValue: (base) => ({
           ...base,
@@ -82,21 +98,43 @@ function ProgramList({ type, programs }) {
           paddingLeft: 8,
           paddingRight: 8,
         }),
-        multiValueRemove: () => ({
-          display: "none",
-          width: 0,
-          padding: 0,
-          margin: 0,
+        menu: (base) => ({
+          ...base,
+          border: "1px solid #000000",
         }),
-      }}
-      components={{
-        IndicatorSeparator: () => null,
-        DropdownIndicator: () => null,
-        ClearIndicator: () => null,
-        MultiValueRemove: () => null,
       }}
       isMulti
       placeholder="N/A"
+      onChange={handleOptionChange}
     />
   );
+}
+
+/**
+ * Converts the programs to option objects for the React Select component.
+ *
+ * @param {"major" | "minor"} type
+ * @param {[{
+ *  label: String;
+ *  code: String;
+ *  degree?: String;
+ * }]} programs
+ */
+function convertToOptionObjs(type, programs) {
+  if (type === "major") {
+    return programs.map((major) => ({
+      label: major.label,
+      value: {
+        code: major.code,
+        degree: major.degree,
+      },
+    }));
+  } else {
+    return programs.map((minor) => ({
+      label: minor.label,
+      value: {
+        code: minor.code,
+      },
+    }));
+  }
 }

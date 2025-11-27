@@ -18,7 +18,7 @@ export default function DeclaredProgramsDegreeRequirementsSection({
   const [view, setView] = useState("degreeReq");
 
   return (
-    <div className="ml-1 flex flex-col gap-5 overflow-y-auto py-6">
+    <div className="ml-1 flex grow flex-col gap-5 overflow-y-auto py-6">
       <DeclaredProgramsHeader majors={majors} minors={minors} />
 
       <div className="mr-3 flex items-center justify-between text-sm">

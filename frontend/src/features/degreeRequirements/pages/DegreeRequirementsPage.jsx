@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
+import { useContext } from "react";
+import { AuthContext } from "../../../contexts/AuthContext";
 import { Navigate, useParams } from "react-router-dom";
 import Tab from "../../../components/Tab";
 import DeclaredProgramsSection from "../components/tabs/DeclaredProgramsSection";
 import PlannedProgramsSection from "../components/tabs/PlannedProgramsSection";
 import { getDegreeAdmissionRequirementsStatus } from "../api/getDegreeAdmissionRequirements";
 
-export default function DegreeRequirementsPage() {
+export default function DegreeRequirementsPage(studentId) {
   const { tab } = useParams();
 
   let activeTabLabel;
@@ -20,9 +22,12 @@ export default function DegreeRequirementsPage() {
       activeTabLabel = null;
   }
 
+  const { authUser } = useContext(AuthContext);
+
   const { data, isLoading, isError } = useQuery({
     queryKey: ["degreeAdmissionRequirements"],
-    queryFn: () => getDegreeAdmissionRequirementsStatus(),
+    queryFn: () =>
+      getDegreeAdmissionRequirementsStatus(authUser.role === "student" ? authUser._id : studentId),
     enabled: activeTabLabel !== null,
   });
 

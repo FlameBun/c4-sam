@@ -15,7 +15,7 @@ export default function PlannedProgramsDegreeRequirementsSection({
   const [view, setView] = useState("degreeReq");
 
   return (
-    <div className="ml-1 flex flex-col gap-5 overflow-y-auto py-6">
+    <div className="ml-1 flex grow flex-col gap-5 overflow-y-auto py-6">
       <PlannedProgramsHeader plannedMajors={plannedMajors} plannedMinors={plannedMinors} />
 
       <div className="mr-3 flex items-center justify-between text-sm">
@@ -26,22 +26,30 @@ export default function PlannedProgramsDegreeRequirementsSection({
         <Legend />
       </div>
 
-      {view === "degreeReq" &&
-        [...majorDegreeRequirements, ...minorDegreeRequirements].map((degreeRequirements) => (
-          <ProgramRequirements
-            key={degreeRequirements._id}
-            programRequirements={degreeRequirements}
-          />
-        ))}
-      {view === "admissionReq" &&
-        [...majorAdmissionRequirements, ...minorAdmissionRequirements].map(
-          (admissionRequirements) => (
-            <ProgramRequirements
-              key={admissionRequirements._id}
-              programRequirements={admissionRequirements}
-            />
-          ),
-        )}
+      {majorDegreeRequirements.length + minorDegreeRequirements.length > 0 ? (
+        <>
+          {view === "degreeReq" &&
+            [...majorDegreeRequirements, ...minorDegreeRequirements].map((degreeRequirements) => (
+              <ProgramRequirements
+                key={degreeRequirements._id}
+                programRequirements={degreeRequirements}
+              />
+            ))}
+          {view === "admissionReq" &&
+            [...majorAdmissionRequirements, ...minorAdmissionRequirements].map(
+              (admissionRequirements) => (
+                <ProgramRequirements
+                  key={admissionRequirements._id}
+                  programRequirements={admissionRequirements}
+                />
+              ),
+            )}
+        </>
+      ) : (
+        <div className="flex grow items-center justify-center text-sm italic">
+          Add planned majors or minors to view requirements.
+        </div>
+      )}
     </div>
   );
 }

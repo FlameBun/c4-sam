@@ -23,8 +23,8 @@ export default function ProgramRequirements({ programRequirements }) {
               "majorAdmissionRequirements",
               "unknownMajorAdmissionRequirements",
             ].includes(programRequirements.type)
-              ? `Major in ${programRequirements.major.majorName} (${programRequirements.major.degree})`
-              : `Minor in ${programRequirements.minor.minorName}`}
+              ? `Major in ${programRequirements.major.label}`
+              : `Minor in ${programRequirements.minor.label}`}
           </h2>
           {[
             "majorDegreeRequirements",

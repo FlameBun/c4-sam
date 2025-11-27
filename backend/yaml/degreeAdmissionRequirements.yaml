@@ -4122,9 +4122,3 @@ minorAdmissionRequirements:
             courseNum: 260
           - subject: CSE
             courseNum: 150
-  - minor: AMS
-    version: { semester: Fall, year: 2025 }
-    associatedCollege: CEAS
-    restricted: true
-    minCumGpa: null
-    requirements: []

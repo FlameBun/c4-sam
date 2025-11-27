@@ -22,7 +22,6 @@ import DegreeRequirementsPage from "../features/degreeRequirements/pages/DegreeR
 import DeclareProgramPage from "../features/declareProgram/pages/DeclareProgramPage";
 
 export default function AppRoutes() {
-  // probably group routes BY FEATURE later in the future
   return (
     <Routes>
       {/* Public routes; accessible by unauthenticated users */}
@@ -63,11 +62,6 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        {/* <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
-        <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
-        <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
-        <Route path="/declare-program" element={<DeclareProgramPage />} />
-        */}
         <Route
           path="/schedule-planning"
           element={
