@@ -58,8 +58,10 @@ export default function ProgramRequirements({ programRequirements }) {
         {[
           "majorDegreeRequirements",
           "majorAdmissionRequirements",
+          "unknownMajorDegreeRequirements",
           "minorDegreeRequirements",
           "minorAdmissionRequirements",
+          "unknownMinorDegreeRequirements",
         ].includes(programRequirements.type) && (
           <div className="text-sm text-gray-600">
             Version: {programRequirements.version.semester} {programRequirements.version.year}

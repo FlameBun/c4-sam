@@ -738,9 +738,9 @@ students:
   major_requirement_versions: [{semester: Spring, year: 2021}]
   minors: []
   minor_requirement_versions: []
-  planned_majors: []
-  planned_major_requirement_versions: []
-  planned_degrees: []
+  planned_majors: [ENG]
+  planned_major_requirement_versions: [{semester: Fall, year: 2022}]
+  planned_degrees: [BA]
   planned_minors: [PHY]
   planned_minor_requirement_versions: [{semester: Fall, year: 2023}]
   graduation: {semester: Spring, year: 2026}

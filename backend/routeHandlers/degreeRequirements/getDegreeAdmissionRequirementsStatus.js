@@ -317,6 +317,7 @@ function majorsToMajorDegreeRequirements(majors, majorDegreeRequirements) {
       major: {
         label: `${getProgramName(major.majorName) ?? major.majorName} (${major.degree})`,
       },
+      version: major.degreeRequirementsVersion,
     };
   });
 }
@@ -390,6 +391,7 @@ function minorsToMinorDegreeRequirements(minors, minorDegreeRequirements) {
       minor: {
         label: getProgramName(minor.minorName) ?? minor.minorName,
       },
+      version: minor.degreeRequirementsVersion,
     };
   });
 }

@@ -97,8 +97,8 @@ export default function GeneralGraduationRequirements({
             {["majorDegreeRequirements", "unknownMajorDegreeRequirements"].includes(
               programRequirement.type,
             )
-              ? `Major in ${programRequirement.major.majorName} (${programRequirement.major.degree})`
-              : `Minor in ${programRequirement.minor.minorName}`}
+              ? `Major in ${programRequirement.major.label}`
+              : `Minor in ${programRequirement.minor.label}`}
           </div>
         </div>
       ))}
