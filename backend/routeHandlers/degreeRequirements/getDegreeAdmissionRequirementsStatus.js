@@ -216,14 +216,24 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
 
     Result.success(res, StatusCodes.OK, ShareMessages.SUCCESS, {
       collegeAcronym: getCollegeName(student.collegeAcronym) ?? student.collegeAcronym,
-      majors: majors.map(
-        (major) => `${getProgramName(major.majorName) ?? major} (${major.degree})`
-      ),
-      plannedMajors: plannedMajors.map(
-        (major) => `${getProgramName(major.majorName) ?? major} (${major.degree})`
-      ),
-      minors: minors.map((minor) => `${getProgramName(minor.minorName) ?? minor}`),
-      plannedMinors: plannedMinors.map((minor) => `${getProgramName(minor.minorName) ?? minor}`),
+      majors: majors.map((major) => ({
+        code: major.majorName,
+        degree: major.degree,
+        label: `${getProgramName(major.majorName) ?? major} (${major.degree})`,
+      })),
+      plannedMajors: plannedMajors.map((major) => ({
+        code: major.majorName,
+        degree: major.degree,
+        label: `${getProgramName(major.majorName) ?? major} (${major.degree})`,
+      })),
+      minors: minors.map((minor) => ({
+        code: minor.minorName,
+        label: getProgramName(minor.minorName) ?? minor,
+      })),
+      plannedMinors: plannedMinors.map((minor) => ({
+        code: minor.minorName,
+        label: getProgramName(minor.minorName) ?? minor,
+      })),
       declaredPrograms: {
         generalRequirements,
         majorDegreeRequirements: majorsToMajorDegreeRequirements(majors, majorDegreeRequirements),
