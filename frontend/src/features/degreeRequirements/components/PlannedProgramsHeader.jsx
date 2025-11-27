@@ -1,15 +1,21 @@
 import Select from "react-select";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
+import { useContext } from "react";
+import { AuthContext } from "../../../contexts/AuthContext";
 import { getPrograms } from "../api/getPrograms";
 import { setPlannedMajors } from "../api/setPlannedMajors";
 import { setPlannedMinors } from "../api/setPlannedMinors";
+import StaticProgramList from "./StaticProgramList";
 
 export default function PlannedProgramsHeader({ plannedMajors, plannedMinors }) {
+  const { authUser } = useContext(AuthContext);
+
   // List of offered programs in SAM
   const { data } = useQuery({
     queryKey: ["degreeAdmissionRequirements", "programs"],
     queryFn: getPrograms,
+    enabled: authUser.role === "student",
   });
 
   const offeredMajors = data?.majors ?? [];
@@ -19,11 +25,27 @@ export default function PlannedProgramsHeader({ plannedMajors, plannedMinors }) 
     <div className="mr-3 grid grid-cols-2 items-start gap-5 text-sm">
       <div>
         <div className="font-bold">Planned Majors</div>
-        <ProgramList type="major" plannedPrograms={plannedMajors} offeredPrograms={offeredMajors} />
+        {authUser.role === "student" ? (
+          <ModifiableProgramList
+            type="major"
+            plannedPrograms={plannedMajors}
+            offeredPrograms={offeredMajors}
+          />
+        ) : (
+          <StaticProgramList type="major" programs={plannedMajors} />
+        )}
       </div>
       <div>
         <div className="font-bold">Planned Minors</div>
-        <ProgramList type="minor" plannedPrograms={plannedMinors} offeredPrograms={offeredMinors} />
+        {authUser.role === "student" ? (
+          <ModifiableProgramList
+            type="minor"
+            plannedPrograms={plannedMinors}
+            offeredPrograms={offeredMinors}
+          />
+        ) : (
+          <StaticProgramList type="minor" programs={plannedMinors} />
+        )}
       </div>
     </div>
   );
@@ -32,10 +54,14 @@ export default function PlannedProgramsHeader({ plannedMajors, plannedMinors }) 
 /**
  * @param {{
  *  type: "major" | "minor";
- *  plannedPrograms: [*];
+ *  plannedPrograms: [{
+ *    label: String;
+ *    code: String;
+ *    degree?: String;
+ *  }];
  * }} props
  */
-function ProgramList({ type, plannedPrograms, offeredPrograms }) {
+function ModifiableProgramList({ type, plannedPrograms, offeredPrograms }) {
   const programOptions = convertToOptionObjs(
     type,
     offeredPrograms.length > 0
