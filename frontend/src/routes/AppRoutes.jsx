@@ -164,16 +164,15 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        {/* <Route
+        <Route
           path="/search/students"
           element={
             <Layout>
-              <StudentSearchPage />
+              <UsersPage />
             </Layout>
           }
-        /> */}
+        />
         {/*
-        <Route path="/students" element={<StudentSearchPage />} />
         <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
         */}
       </Route>

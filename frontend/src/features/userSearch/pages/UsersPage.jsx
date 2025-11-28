@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getUserSearchCriteria } from "../api/getUserSearchCriteria";
 
 import Tab from "../../../components/Tab";
 import UserSearchSection from "./UserSearchSection";
+import { AuthContext } from "../../../contexts/AuthContext";
 
 export default function UsersPage() {
+  const { authUser } = useContext(AuthContext);
+  console.log(authUser.role);
+
   const { role } = useParams();
 
   const activeTabRoute = role || "students";
@@ -201,22 +205,28 @@ export default function UsersPage() {
 
   return (
     <div className="flex w-full flex-col overflow-y-auto pt-10 pr-8 pb-5 pl-15">
-      <div className="mb-3 flex border-b text-[12px]">
-        <Tab route="/search/users/students" activeTab={activeTab}>
-          STUDENTS
-        </Tab>
-        <Tab route="/search/users/instructors" activeTab={activeTab}>
-          INSTRUCTORS
-        </Tab>
-        <Tab
-          route="/search/users/academic-advisors"
-          activeTab={activeTab === "ACADEMIC-ADVISORS" ? "ADVISORS" : activeTab}
-        >
-          ADVISORS
-        </Tab>
-        <Tab route="/search/users/registrars" activeTab={activeTab}>
-          REGISTRARS
-        </Tab>
+      <div className="mb-3 flex border-b text-xs">
+        {authUser.role === "registrar" && (
+          <>
+            <Tab route="/search/users/students" activeTab={activeTab}>
+              STUDENTS
+            </Tab>
+            <Tab route="/search/users/instructors" activeTab={activeTab}>
+              INSTRUCTORS
+            </Tab>
+            <Tab
+              route="/search/users/academic-advisors"
+              activeTab={activeTab === "ACADEMIC-ADVISORS" ? "ADVISORS" : activeTab}
+            >
+              ADVISORS
+            </Tab>
+            <Tab route="/search/users/registrars" activeTab={activeTab}>
+              REGISTRARS
+            </Tab>
+          </>
+        )}
+
+        {authUser.role === "academic_advisor" && <div className="text-[15px]">STUDENT SEARCH</div>}
       </div>
 
       <UserSearchSection

@@ -144,10 +144,10 @@ export default function EnrollmentSection() {
           {isClassLoading ? (
             <div>Loading...</div>
           ) : (
-            <>
+            <div className="mt-5 overflow-y-auto" style={{ height: "calc(100vh - 275px)" }}>
               {classes.enrolledClassQuery.length > 0 && (
                 <>
-                  <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
+                  <div className="rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
                     ENROLLED
                   </div>
 
@@ -276,7 +276,7 @@ export default function EnrollmentSection() {
                     No Classes
                   </div>
                 )}
-            </>
+            </div>
           )}
         </div>
 

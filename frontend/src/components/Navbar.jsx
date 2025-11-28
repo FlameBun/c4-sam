@@ -89,7 +89,7 @@ function Navbar({ role }) {
         label: "STUDENTS",
         icon: PiUsersThreeFill,
         iconClassName: "h-[18px] w-[18px]",
-        path: "/search//students",
+        path: "/search/students",
         pathPrefix: "/search/students",
       },
       {
