@@ -32,12 +32,9 @@ students:
     - {class: CSE420, university: BING, credits: 3, department: CSE, course_num: 220, grade: A}
 
   classes:
-    # ---------- KNOWN CLASSES (Will be enrolled under `enrolledStudents` in the appropriate Class document) ----------
-    # Fall 2025 (CSE 416)
-    - {class_id: 89901, department: CSE, course_num: 416, section: "02", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
-
     # ---------- UNKNOWN CLASSES (Class will be under `unknownClasses` for Justin's User document) ----------
     # Fall 2025 (BIO 201, CSE 351, CHE 154)
+    - {class_id: 89901, department: CSE, course_num: 416, section: "02", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
     - {class_id: 76727, department: CSE, course_num: 351, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
     - {class_id: 66666, department: CHE, course_num: 154, section: "01", semester: Fall, year: 2025, credits: 2, GPNC: null, grade: null}
     # Spring 2025 (BIO 201, PHY 131, PHY 133, CHE 152)
@@ -89,10 +86,6 @@ students:
   transfer_courses: []
 
   classes:
-    # ---------- KNOWN CLASSES (Will be enrolled under `enrolledStudents` in the appropriate Class document) ----------
-    # Fall 2025 (CSE 316)
-    - {class_id: 89961, department: CSE, course_num: 316, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: A}
-
     # ---------- UNKNOWN CLASSES (Class will be under `unknownClasses` for Amanda's User document) ----------
     # Spring 2025 (BIO 201, PHY 131, PHY 133, CHE 152, CHE 154)
     - {class_id: 77777, department: BIO, course_num: 201, section: "01", semester: Spring, year: 2025, credits: 3, GPNC: C, grade: P}
@@ -100,6 +93,8 @@ students:
     - {class_id: 66666, department: PHY, course_num: 133, section: "01", semester: Spring, year: 2025, credits: 1, GPNC: null, grade: C}
     - {class_id: 66666, department: CHE, course_num: 152, section: "01", semester: Spring, year: 2025, credits: 4, GPNC: null, grade: C}
     - {class_id: 66666, department: CHE, course_num: 154, section: "01", semester: Spring, year: 2025, credits: 2, GPNC: null, grade: A}
+    # Fall 2025 (CSE 316)
+    - {class_id: 89961, department: CSE, course_num: 316, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: A}
     # Spring 2023 (CSE 150)
     - {class_id: 91836, department: CSE, course_num: 150, section: "01", semester: Spring, year: 2023, credits: 4, GPNC: null, grade: A}
     # Fall 2022 (CSE 114, CSE 216, CSE 214)

@@ -2,7 +2,6 @@ import request from "supertest";
 import { StatusCodes } from "http-status-codes";
 import { app } from "../expressApp.js";
 import { User } from "../models/userModel.js";
-import ClassModel from "../models/classModel.js";
 import Course from "../models/courseModel.js";
 import { DegreeRequirements } from "../models/degreeRequirementsModel.js";
 import { DegreeRequirementWaiver } from "../models/degreeRequirementWaiverModel.js";
@@ -25,7 +24,6 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
     // Initialize database with necessary items for degree requirement checking
     const testData = await seedDb([
       { model: User, fixtureName: "students" },
-      { model: ClassModel, fixtureName: "classes" },
       { model: Course, fixtureName: "courses" },
       { model: Program, fixtureName: "programs" },
       { model: DegreeRequirements, fixtureName: "degreeRequirements" },
