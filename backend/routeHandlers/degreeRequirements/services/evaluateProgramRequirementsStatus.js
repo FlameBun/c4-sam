@@ -470,7 +470,7 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
             cls.course.courseNum >= courseRange.courseNumRange[0] &&
             cls.course.courseNum <= courseRange.courseNumRange[1] &&
             cls.grade !== "S" &&
-            gradeToPointValueMap[cls.grade] > gradeToPointValueMap["C"]
+            gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"]
         )
       );
     } else {
@@ -679,7 +679,7 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
                 cls.course.courseNum >= courseRange.courseNumRange[0] &&
                 cls.course.courseNum <= courseRange.courseNumRange[1] &&
                 cls.grade !== "S" &&
-                gradeToPointValueMap[cls.grade] > gradeToPointValueMap["C"]
+                gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"]
             );
         } else {
           isSatisfiedClassException =
