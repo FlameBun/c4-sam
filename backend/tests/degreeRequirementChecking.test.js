@@ -19,6 +19,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
   let justin;
   let amanda;
   let nicholas;
+  let blake;
 
   beforeAll(async () => {
     // Initialize database with necessary items for degree requirement checking
@@ -30,8 +31,8 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
       { model: DegreeRequirementWaiver, fixtureName: "degreeRequirementWaivers" },
     ]);
 
-    // Make authentication tokens for Justin and Amanda
-    [justin, amanda, nicholas] = testData.students.map((student) => ({
+    // Make authentication tokens for the students
+    [justin, amanda, nicholas, blake] = testData.students.map((student) => ({
       ...student,
       authToken: createAuthToken({
         _id: student._id.toString(),
@@ -425,6 +426,24 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
     expect(minorReq.status).toEqual("satisfied");
   });
 
+  test(`Ensure only up to six credits from AMS 475 and ECO 321 are used to fulfill the AMS requirement "Additional Upper Division Electives".`, async () => {
+    // Get "Additional Upper Division Electives" requirement
+    const amsRequirements = await getMajorDegRequirements(blake);
+    const electiveReq = amsRequirements[7];
+    expect(electiveReq.name).toBe("Additional Upper Division Electives");
+
+    // Verify up to 6 credits are used from AMS 473 and ECO 321 together
+    const { satisfiedClasses } = electiveReq;
+    const ams475 = satisfiedClasses.find(
+      (cls) => cls.course.subject === "AMS" && cls.course.courseNum == 475
+    );
+    const eco321 = satisfiedClasses.find(
+      (cls) => cls.course.subject === "ECO" && cls.course.courseNum === 321
+    );
+    expect(ams475 && eco321).toBeTruthy();
+    expect(ams475.credits + eco321.credits).toBeLessThanOrEqual(6);
+  });
+
   /**
    * Goal: Ensure the CSE requirement "Linear Algebra" is satisfied when a student has a degree
    * requirement waiver for AMS 210.
@@ -450,6 +469,112 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
     expect(linearAlgebraReq.satisfiedClasses).toHaveLength(1);
     expect(linearAlgebraReq.satisfiedClasses[0].type).toEqual("degreeRequirementWaiver");
     expect(checkClassesContainCourse(linearAlgebraReq.satisfiedClasses, "AMS", 210)).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that an SBC requirement is satisfied when a course associated with the SBC is
+   * completed with an adequate grade.
+   *
+   * Scenario: Nicholas has completed PHY 131 with a letter grade of D. PHY 131 satisfies the SBC
+   * called SNW. SAM is evaluating Nicholas' classes to see if any of them satisfy SNW.
+   *
+   * Pass Criteria: For Nicholas, the SNW requirement should be satisfied by only PHY 131.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure the SBC requirement SNW is satisfied when PHY 131 is passed with a D.`, async () => {
+    // Get SNW status
+    const sbcRequirements = await getSbcRequirements(nicholas);
+    const snwReq = sbcRequirements.find((requirement) => requirement.sbc === "SNW");
+
+    // Verify the requirement is satisfied
+    expect(snwReq.status).toEqual("satisfied");
+
+    // Verify only PHY 131 is being used to satisfy SNW
+    const { satisfiedClasses, inProgressClasses } = snwReq;
+    expect(satisfiedClasses).toHaveLength(1);
+    expect(inProgressClasses).toHaveLength(0);
+    expect(
+      satisfiedClasses.every((cls) => gradesAtLeastD.includes(cls.grade) || cls.grade === null) &&
+        checkClassesContainCourse(satisfiedClasses, "PHY", 131)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that an SBC requirement is pending when a course associated with the SBC is
+   * in-progress of being taken.
+   *
+   * Scenario: Nicholas is in-progress of taking CSE 114. CSE 114 satisfies the SBC called TECH.
+   * Nicholas has not taken and is not taking any other classes that can satisfy TECH. SAM is
+   * evaluating Nicholas' classes to see if any of them satisfy TECH.
+   *
+   * Pass Criteria: For Nicholas, the TECH requirement should be pending by only CSE 114.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure the SBC requirement TECH is pending when CSE 114 is in-progress of being taken.`, async () => {
+    // Get TECH status
+    const sbcRequirements = await getSbcRequirements(nicholas);
+    const techReq = sbcRequirements.find((requirement) => requirement.sbc === "TECH");
+
+    // Verify the requirement is satisfied
+    expect(techReq.status).toEqual("pending");
+
+    // Verify only CSE 114 is being used to make the TECH requirement pending
+    const { satisfiedClasses, inProgressClasses } = techReq;
+    expect(satisfiedClasses).toHaveLength(0);
+    expect(inProgressClasses).toHaveLength(1);
+    expect(
+      inProgressClasses[0].grade === null &&
+        checkClassesContainCourse(inProgressClasses, "CSE", 114)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that the SBC requirement "Pursue Deeper Understanding" is satisfied when at least
+   * three SBC+ requirements are satisfied.
+   *
+   * Scenario: Nicholas has completed PHI 367, POL 323, and CHE 321 with adequate grades, and they
+   * satisfy the SBC+ requirements HFA+, SBS+, and STEM+ respectively. The SBC requirement "Pursue
+   * Deeper Understanding" requires at least three SBC+ requirements to be satisfied. SAM is
+   * evaluating Nicholas' classes to see if they satisfy "Pursue Deeper Understanding".
+   *
+   * Pass Criteria: For Nicholas, the requirement "Pursue Deeper Understanding" should be satisfied
+   * by the satisfaction of the three SBC+ requirements, HFA+, SBS+, and STEM+, which should be
+   * satisfied by PHI 367, POL 323, and CHE 321 respectively.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure the "Pursue Deeper Understanding" SBC requirement is satisfied when PHI 367, POL 323, and CHE 321 are completed.`, async () => {
+    // Get the "Pursue Deeper Understanding" status
+    const sbcRequirements = await getSbcRequirements(nicholas);
+    const pduReq = sbcRequirements[sbcRequirements.length - 1];
+
+    // Verify the requirement is satisfied
+    expect(pduReq.status).toEqual("satisfied");
+
+    // Verify PHI 367, POL 323, and CHE 321 are being used to fulfill the requirement together
+    const { satisfiedRequirements, inProgressRequirements } = pduReq;
+    expect(satisfiedRequirements).toHaveLength(3);
+    expect(inProgressRequirements).toHaveLength(0);
+
+    expect(
+      satisfiedRequirements.some(
+        (satisfiedRequirement) =>
+          satisfiedRequirement.sbc === "HFA+" &&
+          checkClassesContainCourse(satisfiedRequirement.satisfiedClasses, "PHI", 367)
+      ) &&
+        satisfiedRequirements.some(
+          (satisfiedRequirement) =>
+            satisfiedRequirement.sbc === "SBS+" &&
+            checkClassesContainCourse(satisfiedRequirement.satisfiedClasses, "POL", 323)
+        ) &&
+        satisfiedRequirements.some(
+          (satisfiedRequirement) =>
+            satisfiedRequirement.sbc === "STEM+" &&
+            checkClassesContainCourse(satisfiedRequirement.satisfiedClasses, "CHE", 321)
+        )
+    ).toBe(true);
   });
 
   /**

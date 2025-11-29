@@ -466,6 +466,99 @@
 },
 {
   "_id": {
+    "$oid": "691ea8bac3c3a145768ed1c3"
+  },
+  "title": "Social, Legal, and Ethical Issues in Computing",
+  "subject": "CSE",
+  "courseNum": 312,
+  "description": "This course deals with the impact of computers on us as individuals and on our society. Rapid changes in computing technology and in our use of that technology have changed the ways we work, play, and interact with other people. These changes have created a flood of new social, legal and ethical issues that demand critical examination.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [
+    "U3",
+    "U4"
+  ],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "CER",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ea8bac3c3a145768ed1c4"
+      }
+    },
+    {
+      "sbc": "ESI",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ea8bac3c3a145768ed1c5"
+      }
+    },
+    {
+      "sbc": "STAS",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "69211914d51b465ae1aeb338"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "692a614699b55f1ea664890a"
+  },
+  "title": "Social, Legal, and Ethical Issues in Computing",
+  "subject": "CSE",
+  "courseNum": 312,
+  "description": "This course deals with the impact of computers on us as individuals and on our society. Rapid changes in computing technology and in our use of that technology have changed the ways we work, play, and interact with other people. These changes have created a flood of new social, legal and ethical issues that demand critical examination.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Spring",
+    "semesterOrder": 1,
+    "year": 2026
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [
+    "U3",
+    "U4"
+  ],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "CER",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "692a614699b55f1ea664890b"
+      }
+    },
+    {
+      "sbc": "ESI",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "692a614699b55f1ea664890c"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
     "$oid": "691ea8bac3c3a145768ed1c8"
   },
   "title": "Fundamentals of Software Development",
@@ -1064,6 +1157,227 @@
 },
 {
   "_id": {
+    "$oid": "691ea8b8c3c3a145768ed063"
+  },
+  "title": "Fundamentals of Biology: Organisms to Ecosystems",
+  "subject": "BIO",
+  "courseNum": 201,
+  "description": "An introduction to the major concepts in evolution, ecology, and biodiversity at the genetic, organismal, community, and ecosystem levels. Topics are presented in relation to five overall themes: Nature and Process of Science, Evolution, Information Flow, Systems, and Structure-Function. This course has been designated as a High Demand/Controlled Access (HD/CA) course. Students registering for HD/CA courses for the first time will have priority to do so.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [],
+  "corequisiteCourses": [
+    [
+      {
+        "subject": "MAT",
+        "courseNum": 123,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "SNW",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ea8b8c3c3a145768ed064"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691ea8b8c3c3a145768ed088"
+  },
+  "title": "Cell Biology",
+  "subject": "BIO",
+  "courseNum": 310,
+  "description": "The cell is studied as the unit of structure, biochemical activity, genetic control, and differentiation. The principles of biochemistry and genetics are applied to an understanding of nutrition, growth, and development.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [
+    [
+      {
+        "subject": "BIO",
+        "courseNum": 202,
+        "minGrade": "C",
+        "higher": false
+      }
+    ],
+    [
+      {
+        "subject": "BIO",
+        "courseNum": 203,
+        "minGrade": "C",
+        "higher": false
+      }
+    ],
+    [
+      {
+        "subject": "CHE",
+        "courseNum": 321,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "CHE",
+        "courseNum": 331,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "CHE",
+        "courseNum": 341,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691ea8b8c3c3a145768ed0b0"
+  },
+  "title": "Computational Modeling of Physiological Systems",
+  "subject": "BIO",
+  "courseNum": 332,
+  "description": "Introduces students to the fundamental principles underlying computational modeling of complex physiological systems. A major focus of the course will be on the process by which a model of a biological system is developed. Students will be introduced to the mathematical methods required for the modeling of complex systems (including stochastic processes and both temporal and spatial dynamics) as well as to tools for computational simulation. Roughly one half of the class will focus on models for general cellular physiology, while the remaining half will focus on the development of higher-level models of a particular physiological system (for example, the neurobiological systems underlying learning).",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [
+    [
+      {
+        "subject": "MAT",
+        "courseNum": 127,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "MAT",
+        "courseNum": 132,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "AMS",
+        "courseNum": 161,
+        "minGrade": "C",
+        "higher": false
+      }
+    ],
+    [
+      {
+        "subject": "BIO",
+        "courseNum": 202,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "BIO",
+        "courseNum": 203,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "CHE",
+        "courseNum": 132,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "CHE",
+        "courseNum": 331,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "PHY",
+        "courseNum": 127,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "PHY",
+        "courseNum": 132,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691ea8b9c3c3a145768ed122"
+  },
+  "title": "Readings in Neurobiology and Physiology",
+  "subject": "BIO",
+  "courseNum": 446,
+  "description": "Tutorial readings in the biological sciences.",
+  "credits": [
+    1
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": true,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "ESI",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ea8b9c3c3a145768ed123"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
     "$oid": "691ab908448310756e31cca1"
   },
   "title": "Molecular Science I",
@@ -1290,6 +1604,166 @@
 },
 {
   "_id": {
+    "$oid": "691ab905448310756e31c9ce"
+  },
+  "title": "Applied Linear Algebra",
+  "subject": "AMS",
+  "courseNum": 210,
+  "description": "An introduction to the theory and use of vectors and matrices. Matrix theory including systems of linear equations. Theory of Euclidean and abstract vector spaces. Eigenvectors and eigenvalues. Linear transformations. May not be taken for credit in addition to MAT 211 .",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [
+    [
+      {
+        "subject": "AMS",
+        "courseNum": 151,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "MAT",
+        "courseNum": 131,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "STEM+",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ab905448310756e31c9cf"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691ab905448310756e31c9d6"
+  },
+  "title": "Writing in Applied Mathematics",
+  "subject": "AMS",
+  "courseNum": 300,
+  "description": "See Requirements for the Major in Applied Mathematics and Statistics , Upper Division Writing Requirement.",
+  "credits": [
+    1
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [
+    "U3",
+    "U4"
+  ],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [
+    [
+      {
+        "subject": "WRT",
+        "courseNum": 102,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "SPK",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ab905448310756e31c9d7"
+      }
+    },
+    {
+      "sbc": "WRTD",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ab905448310756e31c9d8"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691ab905448310756e31c9db"
+  },
+  "title": "Finite Mathematical Structures",
+  "subject": "AMS",
+  "courseNum": 301,
+  "description": "An introduction to graph theory and combinatorial analysis. The emphasis is on solving applied problems rather than on theorems and proofs. Techniques used in problem solving include generating functions, recurrence relations, and network flows. This course develops the type of mathematical thinking that is fundamental to computer science and operations research.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [
+    [
+      {
+        "subject": "AMS",
+        "courseNum": 210,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "MAT",
+        "courseNum": 211,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "AMS",
+        "courseNum": 361,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "MAT",
+        "courseNum": 303,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "STEM+",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ab905448310756e31c9dc"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
     "$oid": "691ab905448310756e31c9e2"
   },
   "title": "Survey of Probability and Statistics",
@@ -1433,6 +1907,88 @@
       "partialFulfillment": false,
       "_id": {
         "$oid": "691ab905448310756e31ca22"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691ab906448310756e31ca45"
+  },
+  "title": "Undergraduate Teaching Practicum",
+  "subject": "AMS",
+  "courseNum": 475,
+  "description": "Students assist the faculty in teaching by conducting recitation or laboratory sections that supplement a lecture course. The student receives regularly scheduled supervision from the faculty advisor.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": true,
+  "prerequisiteClassStandings": [
+    "U4"
+  ],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "EXP+",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ab906448310756e31ca46"
+      }
+    },
+    {
+      "sbc": "SPK",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ab906448310756e31ca47"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691ab906448310756e31ca4f"
+  },
+  "title": "Research in Applied Mathematics",
+  "subject": "AMS",
+  "courseNum": 487,
+  "description": "An independent research project with faculty supervision. Permission to register requires a B average and the agreement of a faculty member to supervise the research.",
+  "credits": [
+    0
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": true,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "EXP+",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ab906448310756e31ca50"
+      }
+    },
+    {
+      "sbc": "WRTD",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "691ab906448310756e31ca51"
       }
     }
   ],
@@ -1698,48 +2254,6 @@
 },
 {
   "_id": {
-    "$oid": "691ea8b8c3c3a145768ed063"
-  },
-  "title": "Fundamentals of Biology: Organisms to Ecosystems",
-  "subject": "BIO",
-  "courseNum": 201,
-  "description": "An introduction to the major concepts in evolution, ecology, and biodiversity at the genetic, organismal, community, and ecosystem levels. Topics are presented in relation to five overall themes: Nature and Process of Science, Evolution, Information Flow, Systems, and Structure-Function. This course has been designated as a High Demand/Controlled Access (HD/CA) course. Students registering for HD/CA courses for the first time will have priority to do so.",
-  "credits": [
-    3
-  ],
-  "version": {
-    "semester": "Fall",
-    "semesterOrder": 4,
-    "year": 2025
-  },
-  "departmentPermissionRequired": false,
-  "prerequisiteClassStandings": [],
-  "prerequisiteMajors": [],
-  "prerequisiteCourses": [],
-  "corequisiteCourses": [
-    [
-      {
-        "subject": "MAT",
-        "courseNum": 123,
-        "minGrade": "C",
-        "higher": false
-      }
-    ]
-  ],
-  "antirequisiteCourses": [],
-  "sbcsSatisfied": [
-    {
-      "sbc": "SNW",
-      "partialFulfillment": false,
-      "_id": {
-        "$oid": "691ea8b8c3c3a145768ed064"
-      }
-    }
-  ],
-  "__v": 0
-},
-{
-  "_id": {
     "$oid": "691ab90b448310756e31d206"
   },
   "title": "Philosophy of War and Peace (III)",
@@ -1776,5 +2290,61 @@
       }
     }
   ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691ab904448310756e31c948"
+  },
+  "title": "Econometrics",
+  "subject": "ECO",
+  "courseNum": 321,
+  "description": "The application of mathematical and statistical methods to economic theory. Topics include the concept of an explanatory economic model, multiple regression, hypothesis testing, simultaneous equation models, and estimating techniques. Emphasis is placed on the application of econometric studies.",
+  "credits": [
+    4
+  ],
+  "version": {
+    "semester": "Fall",
+    "semesterOrder": 4,
+    "year": 2025
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [
+    [
+      {
+        "subject": "ECO",
+        "courseNum": 320,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "AMS",
+        "courseNum": 310,
+        "minGrade": "C",
+        "higher": false
+      }
+    ],
+    [
+      {
+        "subject": "ECO",
+        "courseNum": 110,
+        "minGrade": "C",
+        "higher": false
+      }
+    ],
+    [
+      {
+        "subject": "ECO",
+        "courseNum": 111,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [],
   "__v": 0
 }]

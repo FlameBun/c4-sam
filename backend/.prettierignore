@@ -2,6 +2,7 @@ testUsers.yaml
 students.yaml
 students.json
 degreeRequirements.json
+degreeRequirementWaivers.json
 courses.json
 classes.json
 

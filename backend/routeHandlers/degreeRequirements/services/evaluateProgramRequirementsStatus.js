@@ -262,6 +262,7 @@ function evaluateCourseSetCollectionFulfillmentStatus(requirement, classes) {
     } else if (courseSet.type === "courseSetGpaFulfillment") {
       evaluateCourseSetGpaFulfillmentStatus(courseSet, classes);
     } else {
+      /* istanbul ignore next */
       logger.warn(`Course set found with an unrecognized type: "${courseSet.type}"`);
     }
   }
