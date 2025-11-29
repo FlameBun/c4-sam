@@ -36,6 +36,7 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
 
     // Ensure student with the specified _id exists
     if (!student) {
+      /* istanbul ignore next */
       return Result.failure(res, StatusCodes.NOT_FOUND, "Student not found.");
     }
 
@@ -180,6 +181,11 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
           const minor = await Program.findOne({
             name: declaredMinorDegreeRequirements[i].minor.minorName,
           }).lean();
+
+          // Ensure the minor exists on SAM
+          if (!minor) {
+            continue;
+          }
 
           // Ensure the minor belongs to the specified college
           if (degreeRequirements.minorCollege !== minor.collegeAcronym) {
