@@ -2,33 +2,37 @@ import request from "supertest";
 import { StatusCodes } from "http-status-codes";
 import { app } from "../expressApp.js";
 import { User } from "../models/userModel.js";
-import ClassModel from "../models/classModel.js";
 import Course from "../models/courseModel.js";
 import { DegreeRequirements } from "../models/degreeRequirementsModel.js";
+import { DegreeRequirementWaiver } from "../models/degreeRequirementWaiverModel.js";
+import Program from "../models/programModel.js";
 import { seedDb } from "./utils/seedDb.js";
 import { createAuthToken } from "./utils/createAuthToken.js";
 import { logger } from "../config/logger.js";
 import { calculateCumGpa } from "../services/calculateCumGpa.js";
 
-const endpointPath = "/api/degree-requirements/status";
+const endpointPathPrefix = "/api/degree-requirements/status";
 const gradesAtLeastC = ["A", "A-", "B+", "B", "B-", "C+", "C"];
 const gradesAtLeastD = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D"];
 
 describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status)", () => {
   let justin;
   let amanda;
+  let nicholas;
+  let blake;
 
   beforeAll(async () => {
     // Initialize database with necessary items for degree requirement checking
     const testData = await seedDb([
       { model: User, fixtureName: "students" },
-      { model: ClassModel, fixtureName: "classes" },
       { model: Course, fixtureName: "courses" },
+      { model: Program, fixtureName: "programs" },
       { model: DegreeRequirements, fixtureName: "degreeRequirements" },
+      { model: DegreeRequirementWaiver, fixtureName: "degreeRequirementWaivers" },
     ]);
 
-    // Make authentication tokens for Justin and Amanda
-    [justin, amanda] = testData.students.map((student) => ({
+    // Make authentication tokens for the students
+    [justin, amanda, nicholas, blake] = testData.students.map((student) => ({
       ...student,
       authToken: createAuthToken({
         _id: student._id.toString(),
@@ -58,7 +62,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
     let satisfiedClass;
 
     // Get "Foundations of Computer Science" status for Justin
-    csRequirements = await getCsRequirements(justin);
+    csRequirements = await getMajorDegRequirements(justin);
     foundOfCsReq = csRequirements[1];
     expect(foundOfCsReq.name).toBe("Foundations of Computer Science");
 
@@ -73,7 +77,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
     ).toBe(true);
 
     // Get "Foundations of Computer Science" status for Amanda
-    csRequirements = await getCsRequirements(amanda);
+    csRequirements = await getMajorDegRequirements(amanda);
     foundOfCsReq = csRequirements[1];
     expect(foundOfCsReq.name).toBe("Foundations of Computer Science");
 
@@ -106,8 +110,8 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Marks "Science Lecture/Laboratory (At Least D)" as satisfied when completing PHY 131 and PHY 133 with at least a D.`, async () => {
     // Get "Science Lecture/Laboratory (At Least D)" status
-    const csRequirements = await getCsRequirements(justin);
-    const scienceCombinationReq = csRequirements[14];
+    const csRequirements = await getMajorDegRequirements(justin);
+    const scienceCombinationReq = csRequirements[16];
     expect(scienceCombinationReq.name).toBe("Science Lecture/Laboratory (At Least D)");
 
     // Verify the requirement is satisfied
@@ -141,7 +145,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Marks "Systems Fundamentals I" as satisfied with a transfer course equivalent to CSE 220 with at least a C.`, async () => {
     // Get "Systems Fundamentals I" status
-    const csRequirements = await getCsRequirements(justin);
+    const csRequirements = await getMajorDegRequirements(justin);
     const sysFundamentalsReq = csRequirements[2];
     expect(sysFundamentalsReq.name).toBe("Systems Fundamentals I");
 
@@ -174,7 +178,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Marks "Software Engineering" as pending when in-progress of taking CSE 416.`, async () => {
     // Get "Software Engineering" status
-    const csRequirements = await getCsRequirements(justin);
+    const csRequirements = await getMajorDegRequirements(justin);
     const sweReq = csRequirements[8];
     expect(sweReq.name).toBe("Software Engineering");
 
@@ -210,8 +214,8 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Ensure "9+ Credits in All Natural Science Courses Taken" is pending when only PHY 131, PHY 133, and CHE 152, have been completed while CHE 154 is in-progress.`, async () => {
     // Get "9+ Credits in All Natural Science Courses Taken" status
-    const csRequirements = await getCsRequirements(justin);
-    const creditReq = csRequirements[15];
+    const csRequirements = await getMajorDegRequirements(justin);
+    const creditReq = csRequirements[17];
     expect(creditReq.name).toBe("9+ Credits in All Natural Science Courses Taken");
 
     // Verify the requirement is pending
@@ -245,7 +249,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Marks "Theory of Computation" as unsatisfied when neither CSE 303 nor CSE 350 have been completed.`, async () => {
     // Get "Theory of Computation" status
-    const csRequirements = await getCsRequirements(justin);
+    const csRequirements = await getMajorDegRequirements(justin);
     const theoryOfCompReq = csRequirements[3];
     expect(theoryOfCompReq.name).toBe("Theory of Computation");
 
@@ -267,7 +271,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Marks "Systems Fundamentals II" as unsatisfied when completing CSE 320 with a C-.`, async () => {
     // Get "Systems Fundamentals II" status
-    const csRequirements = await getCsRequirements(justin);
+    const csRequirements = await getMajorDegRequirements(justin);
     const sysFundamentalsReq = csRequirements[6];
     expect(sysFundamentalsReq.name).toBe("Systems Fundamentals II");
 
@@ -291,7 +295,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Ensure CSE 301 is not in the list of classes that satisfy "Computer Science Electives".`, async () => {
     // Get "Computer Science Electives" status
-    const csRequirements = await getCsRequirements(justin);
+    const csRequirements = await getMajorDegRequirements(justin);
     const csElectivesReq = csRequirements[9];
     expect(csElectivesReq.name).toBe("Computer Science Electives");
 
@@ -323,7 +327,7 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Ensure CSE 316 nor CSE 416 is in the list of classes that satisfy "Computer Science Electives".`, async () => {
     // Get "Computer Science Electives" status
-    const csRequirements = await getCsRequirements(justin);
+    const csRequirements = await getMajorDegRequirements(justin);
     const csElectivesReq = csRequirements[9];
     expect(csElectivesReq.name).toBe("Computer Science Electives");
 
@@ -355,8 +359,8 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Ensure "2.00+ GPA in All Natural Science Courses Taken" is satisfied when the science courses taken in total average at least a 2.00 GPA.`, async () => {
     // Get "2.00+ GPA in All Natural Science Courses Taken" status
-    const csRequirements = await getCsRequirements(amanda);
-    const gpaReq = csRequirements[16];
+    const csRequirements = await getMajorDegRequirements(amanda);
+    const gpaReq = csRequirements[18];
     expect(gpaReq.name).toBe("2.00+ GPA in All Natural Science Courses Taken");
 
     // Verify the requirement is unsatisfied
@@ -386,8 +390,8 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
    */
   test(`Ensure "2.00+ GPA in All Natural Science Courses Taken" is unsatisfied when the science courses taken in total average less than a 2.00 GPA.`, async () => {
     // Get "2.00+ GPA in All Natural Science Courses Taken" status
-    const csRequirements = await getCsRequirements(justin);
-    const gpaReq = csRequirements[16];
+    const csRequirements = await getMajorDegRequirements(justin);
+    const gpaReq = csRequirements[18];
     expect(gpaReq.name).toBe("2.00+ GPA in All Natural Science Courses Taken");
 
     // Verify the requirement is unsatisfied
@@ -398,6 +402,193 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
 
     // Verify the classes have less than a 2.00 GPA
     expect(calculateCumGpa(satisfiedClasses)).toBeLessThan(2);
+  });
+
+  /**
+   * Goal: Ensure the BIO requirement "Completion of a Minor in College of Arts and Sciences (CAS)"
+   * is satisfied when a student has completed a minor in CAS.
+   *
+   * Scenario: Nicholas has a minor in POL and has satisfied all of its requirements. SAM is
+   * evaluating Nicholas' minors to see if they satisfy the mandatory minor requirement for the BIO
+   * major.
+   *
+   * Pass Criteria: For Nicholas, the requirement should be satisfied.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure mandatory minor requirement for BIO major is satisfied when POL minor is completed.`, async () => {
+    // Get "Completion of a Minor in College of Arts and Sciences (CAS)" status
+    const bioRequirements = await getMajorDegRequirements(nicholas);
+    const minorReq = bioRequirements[bioRequirements.length - 1];
+    expect(minorReq.name).toBe("Completion of a Minor in College of Arts and Sciences (CAS)");
+
+    // Verify the requirement is satisfied
+    expect(minorReq.status).toEqual("satisfied");
+  });
+
+  /**
+   * Goal: Ensure the number of credits among the specified list of course exceptions for the AMS
+   * requirement "Additional Upper Division Electives" is capped at 6 credits.
+   *
+   * Scenario: Blake has completed AMS 475 for 3 credits and ECO 321 for 4 credits. The AMS
+   * requirement "Additional Upper Division Electives" limits a particular set of courses to be
+   * taken for only up to 6 credits, and both AMS 475 and ECO 321 are among that set of courses.
+   * SAM is evaluating Blake's classes to see if they satisfy "Additional Upper Division Electives".
+   *
+   * Pass Criteria: For Blake, the number of credits for AMS 475 and ECO 321 should only total up to
+   * at most 6 credits for the requirement.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure only up to six credits from AMS 475 and ECO 321 are used to fulfill the AMS requirement "Additional Upper Division Electives".`, async () => {
+    // Get "Additional Upper Division Electives" requirement
+    const amsRequirements = await getMajorDegRequirements(blake);
+    const electiveReq = amsRequirements[7];
+    expect(electiveReq.name).toBe("Additional Upper Division Electives");
+
+    // Verify up to 6 credits are used from AMS 473 and ECO 321 together
+    const { satisfiedClasses } = electiveReq;
+    const ams475 = satisfiedClasses.find(
+      (cls) => cls.course.subject === "AMS" && cls.course.courseNum == 475
+    );
+    const eco321 = satisfiedClasses.find(
+      (cls) => cls.course.subject === "ECO" && cls.course.courseNum === 321
+    );
+    expect(ams475 && eco321).toBeTruthy();
+    expect(ams475.credits + eco321.credits).toBeLessThanOrEqual(6);
+  });
+
+  /**
+   * Goal: Ensure the CSE requirement "Linear Algebra" is satisfied when a student has a degree
+   * requirement waiver for AMS 210.
+   *
+   * Scenario: Justin has never taken AMS 210 but has a degree requirement waiver for the course.
+   * SAM is evaluating Justin's classes and degree requirement waivers to see if they satisfy the
+   * CSE requirement "Linear Algebra".
+   *
+   * Pass Criteria: For Justin, the requirement should be satisfied, and there should only be one
+   * class under `satisfiedClasses`, that being a class of type "degreeRequirementWaiver" associated
+   * with AMS 210.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure "Linear Algebra" is satisfied when it is covered by a degree requirement waiver.`, async () => {
+    // Get "Completion of a Minor in College of Arts and Sciences (CAS)" status
+    const csRequirements = await getMajorDegRequirements(justin);
+    const linearAlgebraReq = csRequirements[13];
+    expect(linearAlgebraReq.name).toBe("Linear Algebra");
+
+    // Verify the requirement is satisfied by a degree requirement waiver for AMS 210
+    expect(linearAlgebraReq.status).toEqual("satisfied");
+    expect(linearAlgebraReq.satisfiedClasses).toHaveLength(1);
+    expect(linearAlgebraReq.satisfiedClasses[0].type).toEqual("degreeRequirementWaiver");
+    expect(checkClassesContainCourse(linearAlgebraReq.satisfiedClasses, "AMS", 210)).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that an SBC requirement is satisfied when a course associated with the SBC is
+   * completed with an adequate grade.
+   *
+   * Scenario: Nicholas has completed PHY 131 with a letter grade of D. PHY 131 satisfies the SBC
+   * called SNW. SAM is evaluating Nicholas' classes to see if any of them satisfy SNW.
+   *
+   * Pass Criteria: For Nicholas, the SNW requirement should be satisfied by only PHY 131.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure the SBC requirement SNW is satisfied when PHY 131 is passed with a D.`, async () => {
+    // Get SNW status
+    const sbcRequirements = await getSbcRequirements(nicholas);
+    const snwReq = sbcRequirements.find((requirement) => requirement.sbc === "SNW");
+
+    // Verify the requirement is satisfied
+    expect(snwReq.status).toEqual("satisfied");
+
+    // Verify only PHY 131 is being used to satisfy SNW
+    const { satisfiedClasses, inProgressClasses } = snwReq;
+    expect(satisfiedClasses).toHaveLength(1);
+    expect(inProgressClasses).toHaveLength(0);
+    expect(
+      satisfiedClasses.every((cls) => gradesAtLeastD.includes(cls.grade) || cls.grade === null) &&
+        checkClassesContainCourse(satisfiedClasses, "PHY", 131)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that an SBC requirement is pending when a course associated with the SBC is
+   * in-progress of being taken.
+   *
+   * Scenario: Nicholas is in-progress of taking CSE 114. CSE 114 satisfies the SBC called TECH.
+   * Nicholas has not taken and is not taking any other classes that can satisfy TECH. SAM is
+   * evaluating Nicholas' classes to see if any of them satisfy TECH.
+   *
+   * Pass Criteria: For Nicholas, the TECH requirement should be pending by only CSE 114.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure the SBC requirement TECH is pending when CSE 114 is in-progress of being taken.`, async () => {
+    // Get TECH status
+    const sbcRequirements = await getSbcRequirements(nicholas);
+    const techReq = sbcRequirements.find((requirement) => requirement.sbc === "TECH");
+
+    // Verify the requirement is satisfied
+    expect(techReq.status).toEqual("pending");
+
+    // Verify only CSE 114 is being used to make the TECH requirement pending
+    const { satisfiedClasses, inProgressClasses } = techReq;
+    expect(satisfiedClasses).toHaveLength(0);
+    expect(inProgressClasses).toHaveLength(1);
+    expect(
+      inProgressClasses[0].grade === null &&
+        checkClassesContainCourse(inProgressClasses, "CSE", 114)
+    ).toBe(true);
+  });
+
+  /**
+   * Goal: Ensure that the SBC requirement "Pursue Deeper Understanding" is satisfied when at least
+   * three SBC+ requirements are satisfied.
+   *
+   * Scenario: Nicholas has completed PHI 367, POL 323, and CHE 321 with adequate grades, and they
+   * satisfy the SBC+ requirements HFA+, SBS+, and STEM+ respectively. The SBC requirement "Pursue
+   * Deeper Understanding" requires at least three SBC+ requirements to be satisfied. SAM is
+   * evaluating Nicholas' classes to see if they satisfy "Pursue Deeper Understanding".
+   *
+   * Pass Criteria: For Nicholas, the requirement "Pursue Deeper Understanding" should be satisfied
+   * by the satisfaction of the three SBC+ requirements, HFA+, SBS+, and STEM+, which should be
+   * satisfied by PHI 367, POL 323, and CHE 321 respectively.
+   *
+   * Outcome: The system passed the test.
+   */
+  test(`Ensure the "Pursue Deeper Understanding" SBC requirement is satisfied when PHI 367, POL 323, and CHE 321 are completed.`, async () => {
+    // Get the "Pursue Deeper Understanding" status
+    const sbcRequirements = await getSbcRequirements(nicholas);
+    const pduReq = sbcRequirements[sbcRequirements.length - 1];
+
+    // Verify the requirement is satisfied
+    expect(pduReq.status).toEqual("satisfied");
+
+    // Verify PHI 367, POL 323, and CHE 321 are being used to fulfill the requirement together
+    const { satisfiedRequirements, inProgressRequirements } = pduReq;
+    expect(satisfiedRequirements).toHaveLength(3);
+    expect(inProgressRequirements).toHaveLength(0);
+
+    expect(
+      satisfiedRequirements.some(
+        (satisfiedRequirement) =>
+          satisfiedRequirement.sbc === "HFA+" &&
+          checkClassesContainCourse(satisfiedRequirement.satisfiedClasses, "PHI", 367)
+      ) &&
+        satisfiedRequirements.some(
+          (satisfiedRequirement) =>
+            satisfiedRequirement.sbc === "SBS+" &&
+            checkClassesContainCourse(satisfiedRequirement.satisfiedClasses, "POL", 323)
+        ) &&
+        satisfiedRequirements.some(
+          (satisfiedRequirement) =>
+            satisfiedRequirement.sbc === "STEM+" &&
+            checkClassesContainCourse(satisfiedRequirement.satisfiedClasses, "CHE", 321)
+        )
+    ).toBe(true);
   });
 
   /**
@@ -466,16 +657,17 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
 });
 
 /**
- * Fetches the CS requirements for the specified student (either Justin or Amanda).
+ * Fetches the degree requirements for the specified student.
  *
  * @param {*} student
+ * @param {Number} i
  */
-async function getCsRequirements(student) {
+async function getMajorDegRequirements(student, i = 0) {
   const res = await request(app)
-    .get(endpointPath)
+    .get(`${endpointPathPrefix}/${student._doc._id}`)
     .set("Cookie", student.authToken)
     .expect(StatusCodes.OK);
-  return res.body.data.declaredPrograms.majorDegreeRequirements[0].requirements;
+  return res.body.data.declaredPrograms.majorDegreeRequirements[i].requirements;
 }
 
 /**
@@ -485,7 +677,7 @@ async function getCsRequirements(student) {
  */
 async function getSbcRequirements(student) {
   const res = await request(app)
-    .get(endpointPath)
+    .get(`${endpointPathPrefix}/${student._doc._id}`)
     .set("Cookie", student.authToken)
     .expect(StatusCodes.OK);
   return res.body.data.declaredPrograms.generalRequirements.sbcRequirements.requirements;

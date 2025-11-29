@@ -1,6 +1,6 @@
 [{
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3aca34"
+    "$oid": "692a41e12e878eb848d6679d"
   },
   "type": "minorDegreeRequirements",
   "version": {
@@ -13,6 +13,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Introductory Sequence",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -37,8 +38,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca36"
+            "$oid": "692a41e12e878eb848d6679f"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -64,8 +66,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca37"
+            "$oid": "692a41e12e878eb848d667a0"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -96,20 +99,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca38"
+            "$oid": "692a41e12e878eb848d667a1"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca35"
+        "$oid": "692a41e12e878eb848d6679e"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Three Upper Division Courses",
       "numCoursesRequired": 3,
       "courseRanges": [
@@ -147,14 +153,16 @@
           "courseNum": 488
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca39"
+        "$oid": "692a41e12e878eb848d667a2"
       },
       "courses": []
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "One Additional Course",
       "numCoursesRequired": 1,
       "courseRanges": [
@@ -192,8 +200,9 @@
           "courseNum": 488
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca3a"
+        "$oid": "692a41e12e878eb848d667a3"
       },
       "courses": []
     }
@@ -201,14 +210,14 @@
   "minor": {
     "minorName": "CSE",
     "minorRef": {
-      "$oid": "690fabdf409ab856903ab0a4"
+      "$oid": "6911ed7dd6ad628ebef6428e"
     }
   },
   "__v": 0
 },
 {
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3aca3c"
+    "$oid": "692a41e12e878eb848d667a5"
   },
   "type": "majorDegreeRequirements",
   "version": {
@@ -221,6 +230,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Introductory Sequence",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -245,8 +255,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca3e"
+            "$oid": "692a41e12e878eb848d667a7"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -277,20 +288,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca3f"
+            "$oid": "692a41e12e878eb848d667a8"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca3d"
+        "$oid": "692a41e12e878eb848d667a6"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Foundations of Computer Science",
       "numCoursesRequired": 1,
       "courses": [
@@ -305,8 +319,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca40"
+        "$oid": "692a41e12e878eb848d667a9"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -314,6 +329,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Systems Fundamentals I",
       "numCoursesRequired": -1,
       "courses": [
@@ -323,8 +339,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca41"
+        "$oid": "692a41e12e878eb848d667aa"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -332,6 +349,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Theory of Computation",
       "numCoursesRequired": 1,
       "courses": [
@@ -346,8 +364,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca42"
+        "$oid": "692a41e12e878eb848d667ab"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -355,6 +374,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Computer Networks",
       "numCoursesRequired": -1,
       "courses": [
@@ -364,8 +384,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca43"
+        "$oid": "692a41e12e878eb848d667ac"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -373,6 +394,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Fundamentals of Software Development",
       "numCoursesRequired": -1,
       "courses": [
@@ -382,8 +404,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca44"
+        "$oid": "692a41e12e878eb848d667ad"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -391,6 +414,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Systems Fundamentals II",
       "numCoursesRequired": -1,
       "courses": [
@@ -400,8 +424,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca45"
+        "$oid": "692a41e12e878eb848d667ae"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -409,6 +434,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Analysis of Algorithms",
       "numCoursesRequired": 1,
       "courses": [
@@ -423,8 +449,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca46"
+        "$oid": "692a41e12e878eb848d667af"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -432,6 +459,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Software Engineering",
       "numCoursesRequired": -1,
       "courses": [
@@ -441,8 +469,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca47"
+        "$oid": "692a41e12e878eb848d667b0"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -450,6 +479,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Computer Science Electives",
       "numCoursesRequired": 4,
       "courseRanges": [
@@ -487,14 +517,158 @@
           "courseNum": 496
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca48"
+        "$oid": "692a41e12e878eb848d667b1"
       },
       "courses": []
     },
     {
+      "type": "courseSetCreditFulfillment",
+      "courseReuseEnabled": true,
+      "transferCoursesAllowed": false,
+      "name": "24+ Credits in Introductory Courses, Advanced Courses, and CSE Electives Completed at Stony Brook",
+      "numCreditsRequired": 24,
+      "courses": [
+        {
+          "subject": "CSE",
+          "courseNum": 114,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 214,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 215,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 216,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 220,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 160,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 161,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 260,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 261,
+          "minGradeRequired": "C"
+        }
+      ],
+      "courseRanges": [
+        {
+          "subject": "CSE",
+          "courseNumRange": [
+            300,
+            499
+          ]
+        }
+      ],
+      "excludedCourses": [
+        {
+          "subject": "CSE",
+          "courseNum": 300
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 301
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 312
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 475
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 495
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 496
+        }
+      ],
+      "note": null,
+      "_id": {
+        "$oid": "692a41e12e878eb848d667b2"
+      },
+      "courseExceptionSets": []
+    },
+    {
+      "type": "courseSetCreditFulfillment",
+      "courseReuseEnabled": true,
+      "transferCoursesAllowed": false,
+      "name": "18+ Credits in Advanced Courses and CSE Electives Completed at Stony Brook",
+      "numCreditsRequired": 18,
+      "courseRanges": [
+        {
+          "subject": "CSE",
+          "courseNumRange": [
+            300,
+            499
+          ]
+        }
+      ],
+      "excludedCourses": [
+        {
+          "subject": "CSE",
+          "courseNum": 300
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 301
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 312
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 475
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 495
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 496
+        }
+      ],
+      "note": null,
+      "_id": {
+        "$oid": "692a41e12e878eb848d667b3"
+      },
+      "courses": [],
+      "courseExceptionSets": []
+    },
+    {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Calculus",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -514,8 +688,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca4a"
+            "$oid": "692a41e12e878eb848d667b5"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -541,8 +716,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca4b"
+            "$oid": "692a41e12e878eb848d667b6"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -563,20 +739,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca4c"
+            "$oid": "692a41e12e878eb848d667b7"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca49"
+        "$oid": "692a41e12e878eb848d667b4"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Linear Algebra",
       "numCoursesRequired": 1,
       "courses": [
@@ -591,8 +770,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca4d"
+        "$oid": "692a41e12e878eb848d667b8"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -600,6 +780,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Finite Mathematical Structures",
       "numCoursesRequired": -1,
       "courses": [
@@ -609,8 +790,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca4e"
+        "$oid": "692a41e12e878eb848d667b9"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -618,6 +800,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Probability Course",
       "numCoursesRequired": 1,
       "courses": [
@@ -632,8 +815,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca4f"
+        "$oid": "692a41e12e878eb848d667ba"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -641,6 +825,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Science Lecture/Laboratory (At Least D)",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -660,8 +845,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca51"
+            "$oid": "692a41e12e878eb848d667bc"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -682,8 +868,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca52"
+            "$oid": "692a41e12e878eb848d667bd"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -704,8 +891,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca53"
+            "$oid": "692a41e12e878eb848d667be"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -726,8 +914,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca54"
+            "$oid": "692a41e12e878eb848d667bf"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -748,8 +937,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca55"
+            "$oid": "692a41e12e878eb848d667c0"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -770,8 +960,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca56"
+            "$oid": "692a41e12e878eb848d667c1"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -792,8 +983,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca57"
+            "$oid": "692a41e12e878eb848d667c2"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -814,20 +1006,23 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca58"
+            "$oid": "692a41e12e878eb848d667c3"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca50"
+        "$oid": "692a41e12e878eb848d667bb"
       }
     },
     {
       "type": "courseSetCreditFulfillment",
       "courseReuseEnabled": true,
+      "transferCoursesAllowed": true,
       "name": "9+ Credits in All Natural Science Courses Taken",
       "numCreditsRequired": 9,
       "courses": [
@@ -987,8 +1182,9 @@
           "minGradeRequired": "D"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca59"
+        "$oid": "692a41e12e878eb848d667c4"
       },
       "courseRanges": [],
       "courseExceptionSets": [],
@@ -997,6 +1193,7 @@
     {
       "type": "courseSetGpaFulfillment",
       "courseReuseEnabled": true,
+      "transferCoursesAllowed": true,
       "name": "2.00+ GPA in All Natural Science Courses Taken",
       "minGpaRequired": 2,
       "courses": [
@@ -1125,8 +1322,9 @@
           "courseNum": 252
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca5a"
+        "$oid": "692a41e12e878eb848d667c5"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1134,6 +1332,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Professional Ethics",
       "numCoursesRequired": -1,
       "courses": [
@@ -1143,8 +1342,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca5b"
+        "$oid": "692a41e12e878eb848d667c6"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1152,6 +1352,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Upper-Division Writing Requirement",
       "numCoursesRequired": -1,
       "courses": [
@@ -1161,8 +1362,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca5c"
+        "$oid": "692a41e12e878eb848d667c7"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1172,7 +1374,7 @@
     "majorName": "CSE",
     "degree": "BS",
     "majorRef": {
-      "$oid": "690fabdf409ab856903ab0a5"
+      "$oid": "6911ed7dd6ad628ebef6428f"
     }
   },
   "minorRequired": false,
@@ -1181,7 +1383,7 @@
 },
 {
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3aca60"
+    "$oid": "692a41e12e878eb848d667cb"
   },
   "type": "minorDegreeRequirements",
   "version": {
@@ -1194,6 +1396,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Calculus",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -1213,8 +1416,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca62"
+            "$oid": "692a41e12e878eb848d667cd"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -1240,8 +1444,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca63"
+            "$oid": "692a41e12e878eb848d667ce"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -1262,8 +1467,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca64"
+            "$oid": "692a41e12e878eb848d667cf"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -1284,20 +1490,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca65"
+            "$oid": "692a41e12e878eb848d667d0"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca61"
+        "$oid": "692a41e12e878eb848d667cc"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Linear Algebra",
       "numCoursesRequired": 1,
       "courses": [
@@ -1312,8 +1521,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca66"
+        "$oid": "692a41e12e878eb848d667d1"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1321,6 +1531,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Core AMS Courses",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -1340,8 +1551,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca68"
+            "$oid": "692a41e12e878eb848d667d3"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -1357,20 +1569,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca69"
+            "$oid": "692a41e12e878eb848d667d4"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca67"
+        "$oid": "692a41e12e878eb848d667d2"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Three Additional Upper-Division AMS Courses",
       "numCoursesRequired": 3,
       "courseRanges": [
@@ -1382,8 +1597,9 @@
           ]
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca6a"
+        "$oid": "692a41e12e878eb848d667d5"
       },
       "courses": [],
       "excludedCourses": []
@@ -1392,14 +1608,14 @@
   "minor": {
     "minorName": "AMS",
     "minorRef": {
-      "$oid": "690fabdf409ab856903ab0a6"
+      "$oid": "6911ed7dd6ad628ebef64290"
     }
   },
   "__v": 0
 },
 {
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3aca6c"
+    "$oid": "692a41e12e878eb848d667d7"
   },
   "type": "majorDegreeRequirements",
   "version": {
@@ -1412,6 +1628,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Calculus Sequence",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -1431,8 +1648,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca6e"
+            "$oid": "692a41e12e878eb848d667d9"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -1458,8 +1676,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca6f"
+            "$oid": "692a41e12e878eb848d667da"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -1480,20 +1699,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca70"
+            "$oid": "692a41e12e878eb848d667db"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca6d"
+        "$oid": "692a41e12e878eb848d667d8"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Linear Algebra",
       "numCoursesRequired": 1,
       "courses": [
@@ -1508,8 +1730,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca71"
+        "$oid": "692a41e12e878eb848d667dc"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1517,6 +1740,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Calculus III",
       "numCoursesRequired": 1,
       "courses": [
@@ -1531,8 +1755,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca72"
+        "$oid": "692a41e12e878eb848d667dd"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1540,6 +1765,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Computing Course",
       "numCoursesRequired": 1,
       "courses": [
@@ -1564,8 +1790,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca73"
+        "$oid": "692a41e12e878eb848d667de"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1573,6 +1800,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Finite Mathematical Structures",
       "numCoursesRequired": -1,
       "courses": [
@@ -1582,8 +1810,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca74"
+        "$oid": "692a41e12e878eb848d667df"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1591,6 +1820,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Probabilities Course",
       "numCoursesRequired": 1,
       "courses": [
@@ -1605,8 +1835,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca75"
+        "$oid": "692a41e12e878eb848d667e0"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1614,29 +1845,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
-      "name": "Probabilities Course",
-      "numCoursesRequired": 1,
-      "courses": [
-        {
-          "subject": "AMS",
-          "courseNum": 310,
-          "minGradeRequired": "C"
-        },
-        {
-          "subject": "AMS",
-          "courseNum": 311,
-          "minGradeRequired": "C"
-        }
-      ],
-      "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca76"
-      },
-      "courseRanges": [],
-      "excludedCourses": []
-    },
-    {
-      "type": "courseSet",
-      "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Data Analysis or Calculus IV",
       "numCoursesRequired": 1,
       "courses": [
@@ -1656,8 +1865,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca77"
+        "$oid": "692a41e12e878eb848d667e1"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1665,6 +1875,7 @@
     {
       "type": "courseSetCreditFulfillment",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Additional Upper Division Electives",
       "numCreditsRequired": 18,
       "courses": [
@@ -1725,6 +1936,32 @@
               "subject": "AMS",
               "courseNum": 488,
               "minGradeRequired": "C"
+            },
+            {
+              "subject": "ECO",
+              "courseNum": 321,
+              "minGradeRequired": "C"
+            },
+            {
+              "subject": "ECO",
+              "courseNum": 348,
+              "minGradeRequired": "C"
+            }
+          ],
+          "courseRanges": [
+            {
+              "subject": "CSE",
+              "courseNumRange": [
+                302,
+                499
+              ]
+            },
+            {
+              "subject": "MAT",
+              "courseNumRange": [
+                310,
+                499
+              ]
             }
           ]
         }
@@ -1735,24 +1972,207 @@
           "courseNum": 312
         }
       ],
+      "note": "At most 6 credits can be counted from the following courses: AMS 475, AMS 476, AMS 487, AMS 488, ECO 321, ECO 348, CSE designated courses numbered 302 and above (excluding 312), and MAT designated courses numbered 310 and above.",
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca78"
+        "$oid": "692a41e12e878eb848d667e2"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
-      "name": "Upper Division Writing Requirement",
-      "numCoursesRequired": -1,
+      "transferCoursesAllowed": true,
+      "name": "Upper Division Writing Requirement (Fulfill WRTD)",
+      "numCoursesRequired": 1,
       "courses": [
         {
           "subject": "AMS",
           "courseNum": 300,
           "minGradeRequired": "S"
+        },
+        {
+          "subject": "AMS",
+          "courseNum": 313,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "AMS",
+          "courseNum": 318,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "AMS",
+          "courseNum": 333,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "AMS",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "AMS",
+          "courseNum": 487,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "CSE",
+          "courseNum": 300,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "BIO",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "PSY",
+          "courseNum": 310,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "PSY",
+          "courseNum": 382,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "PSY",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "PSY",
+          "courseNum": 495,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "PSY",
+          "courseNum": 496,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "ECO",
+          "courseNum": 359,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "ECO",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 368,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 496,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "ARH",
+          "courseNum": 308,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "ARH",
+          "courseNum": 400,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "ARH",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "CHE",
+          "courseNum": 303,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "CHE",
+          "courseNum": 304,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "CHE",
+          "courseNum": 311,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "CHE",
+          "courseNum": 384,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "CHE",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "EGL",
+          "courseNum": 301,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "EGL",
+          "courseNum": 319,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "EGL",
+          "courseNum": 380,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "HIS",
+          "courseNum": 401,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "HIS",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "PHI",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "PHY",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "SOC",
+          "courseNum": 361,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "SOC",
+          "courseNum": 459,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "WRT",
+          "courseNum": 459,
+          "minGradeRequired": "D"
+        },
+        {
+          "subject": "WRT",
+          "courseNum": 490,
+          "minGradeRequired": "D"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca79"
+        "$oid": "692a41e12e878eb848d667e3"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1762,7 +2182,7 @@
     "majorName": "AMS",
     "degree": "BS",
     "majorRef": {
-      "$oid": "690fabdf409ab856903ab0a7"
+      "$oid": "6911ed7dd6ad628ebef64291"
     }
   },
   "minorRequired": false,
@@ -1771,7 +2191,7 @@
 },
 {
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3aca7d"
+    "$oid": "692a41e12e878eb848d667e6"
   },
   "type": "minorDegreeRequirements",
   "version": {
@@ -1784,6 +2204,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Fundamentals of Biology",
       "numCoursesRequired": 1,
       "courses": [
@@ -1803,8 +2224,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca7e"
+        "$oid": "692a41e12e878eb848d667e7"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1812,6 +2234,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Fundamentals of Scientific Inquiry in the Biological Sciences I",
       "numCoursesRequired": -1,
       "courses": [
@@ -1821,8 +2244,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca7f"
+        "$oid": "692a41e12e878eb848d667e8"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1830,6 +2254,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Fundamentals of Scientific Inquiry in the Biological Sciences IIA/IIB",
       "numCoursesRequired": 1,
       "courses": [
@@ -1844,8 +2269,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca80"
+        "$oid": "692a41e12e878eb848d667e9"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -1853,6 +2279,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Advanced Lecture/Laboratory or Lecture/Laboratory Courses",
       "numCourseSetsRequired": 2,
       "courseSets": [
@@ -1932,8 +2359,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca82"
+            "$oid": "692a41e12e878eb848d667eb"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -1994,8 +2422,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca83"
+            "$oid": "692a41e12e878eb848d667ec"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2051,8 +2480,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca84"
+            "$oid": "692a41e12e878eb848d667ed"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2158,20 +2588,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca85"
+            "$oid": "692a41e12e878eb848d667ee"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca81"
+        "$oid": "692a41e12e878eb848d667ea"
       }
     },
     {
       "type": "courseSetCreditFulfillment",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Additional Upper Division Electives",
       "numCreditsRequired": 9,
       "courseRanges": [
@@ -2214,7 +2647,8 @@
               "courseNum": 489,
               "minGradeRequired": "S"
             }
-          ]
+          ],
+          "courseRanges": []
         },
         {
           "maxCredits": 1,
@@ -2239,11 +2673,13 @@
               "courseNum": 449,
               "minGradeRequired": "S"
             }
-          ]
+          ],
+          "courseRanges": []
         }
       ],
+      "note": "A grade of Satisfactory in at most 2 credits of biology independent research (BIO 484, BIO 486, BIO 487, BIO 489) and at most 1 credit of tutorial readings (BIO 444, BIO 446, BIO 447, BIO 449) may be applied toward the minor.",
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca86"
+        "$oid": "692a41e12e878eb848d667ef"
       },
       "courses": [],
       "excludedCourses": []
@@ -2252,14 +2688,14 @@
   "minor": {
     "minorName": "BIO",
     "minorRef": {
-      "$oid": "690fabdf409ab856903ab0a8"
+      "$oid": "6911ed7ed6ad628ebef64292"
     }
   },
   "__v": 0
 },
 {
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3aca88"
+    "$oid": "692a41e12e878eb848d667f3"
   },
   "type": "majorDegreeRequirements",
   "version": {
@@ -2272,6 +2708,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Chemistry Sequence Lecture Options",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -2296,8 +2733,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca8a"
+            "$oid": "692a41e12e878eb848d667f5"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2323,8 +2761,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca8b"
+            "$oid": "692a41e12e878eb848d667f6"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2345,8 +2784,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca8c"
+            "$oid": "692a41e12e878eb848d667f7"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2367,8 +2807,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca8d"
+            "$oid": "692a41e12e878eb848d667f8"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2384,20 +2825,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca8e"
+            "$oid": "692a41e12e878eb848d667f9"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca89"
+        "$oid": "692a41e12e878eb848d667f4"
       }
     },
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Chemistry Sequence Laboratory Options",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -2417,8 +2861,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca90"
+            "$oid": "692a41e12e878eb848d667fb"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2434,20 +2879,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca91"
+            "$oid": "692a41e12e878eb848d667fc"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca8f"
+        "$oid": "692a41e12e878eb848d667fa"
       }
     },
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Organic Chemistry Lecture Options",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -2467,8 +2915,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca93"
+            "$oid": "692a41e12e878eb848d667fe"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2489,8 +2938,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca94"
+            "$oid": "692a41e12e878eb848d667ff"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2511,8 +2961,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca95"
+            "$oid": "692a41e12e878eb848d66800"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2533,8 +2984,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca96"
+            "$oid": "692a41e12e878eb848d66801"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2555,8 +3007,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca97"
+            "$oid": "692a41e12e878eb848d66802"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2577,20 +3030,23 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca98"
+            "$oid": "692a41e12e878eb848d66803"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca92"
+        "$oid": "692a41e12e878eb848d667fd"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Organic Chemistry Laboratory",
       "numCoursesRequired": 1,
       "courses": [
@@ -2605,8 +3061,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca99"
+        "$oid": "692a41e12e878eb848d66804"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -2614,6 +3071,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Calculus",
       "numCoursesRequired": 1,
       "courses": [
@@ -2643,8 +3101,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca9a"
+        "$oid": "692a41e12e878eb848d66805"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -2652,6 +3111,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Physics Sequence Options",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -2671,8 +3131,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca9c"
+            "$oid": "692a41e12e878eb848d66807"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2693,8 +3154,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca9d"
+            "$oid": "692a41e12e878eb848d66808"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2730,8 +3192,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca9e"
+            "$oid": "692a41e12e878eb848d66809"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2767,8 +3230,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3aca9f"
+            "$oid": "692a41e12e878eb848d6680a"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2799,8 +3263,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaa0"
+            "$oid": "692a41e12e878eb848d6680b"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2831,8 +3296,9 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaa1"
+            "$oid": "692a41e12e878eb848d6680c"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2853,8 +3319,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaa2"
+            "$oid": "692a41e12e878eb848d6680d"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2875,20 +3342,23 @@
               "minGradeRequired": "D"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaa3"
+            "$oid": "692a41e12e878eb848d6680e"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3aca9b"
+        "$oid": "692a41e12e878eb848d66806"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Statistics (At Least D)",
       "numCoursesRequired": 1,
       "courses": [
@@ -2913,8 +3383,9 @@
           "minGradeRequired": "D"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acaa4"
+        "$oid": "692a41e12e878eb848d6680f"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -2922,6 +3393,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Fundamentals of Biology",
       "numCoursesRequired": -1,
       "courses": [
@@ -2941,8 +3413,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acaa5"
+        "$oid": "692a41e12e878eb848d66810"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -2950,6 +3423,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Fundamentals of Scientific Inquiry in the Biological Sciences",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -2969,8 +3443,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaa7"
+            "$oid": "692a41e12e878eb848d66812"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -2991,20 +3466,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaa8"
+            "$oid": "692a41e12e878eb848d66813"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acaa6"
+        "$oid": "692a41e12e878eb848d66811"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Advanced Course in Biology",
       "numCoursesRequired": 1,
       "courses": [
@@ -3029,8 +3507,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acaa9"
+        "$oid": "692a41e12e878eb848d66814"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -3038,6 +3517,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Advanced Biology Electives",
       "numCoursesRequired": 2,
       "courseRanges": [
@@ -3103,8 +3583,9 @@
           "courseNum": 489
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acaaa"
+        "$oid": "692a41e12e878eb848d66815"
       },
       "courses": []
     }
@@ -3113,7 +3594,7 @@
     "majorName": "BIO",
     "degree": "BA",
     "majorRef": {
-      "$oid": "690fabdf409ab856903ab0a9"
+      "$oid": "6911ed7ed6ad628ebef64293"
     }
   },
   "minorRequired": true,
@@ -3122,7 +3603,7 @@
 },
 {
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3acaae"
+    "$oid": "692a41e12e878eb848d66817"
   },
   "type": "minorDegreeRequirements",
   "version": {
@@ -3135,6 +3616,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Introductory Courses",
       "numCourseSetsRequired": 2,
       "courseSets": [
@@ -3149,8 +3631,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acab0"
+            "$oid": "692a41e12e878eb848d66819"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -3166,8 +3649,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acab1"
+            "$oid": "692a41e12e878eb848d6681a"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -3183,8 +3667,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acab2"
+            "$oid": "692a41e12e878eb848d6681b"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -3235,20 +3720,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acab3"
+            "$oid": "692a41e12e878eb848d6681c"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acaaf"
+        "$oid": "692a41e12e878eb848d66818"
       }
     },
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Concentration",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -3378,8 +3866,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acab5"
+            "$oid": "692a41e12e878eb848d6681e"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -3555,8 +4044,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acab6"
+            "$oid": "692a41e12e878eb848d6681f"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -3682,20 +4172,23 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acab7"
+            "$oid": "692a41e12e878eb848d66820"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acab4"
+        "$oid": "692a41e12e878eb848d6681d"
       }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Electives",
       "numCoursesRequired": 2,
       "courseRanges": [
@@ -3721,14 +4214,16 @@
           "courseNum": 476
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acab8"
+        "$oid": "692a41e12e878eb848d66821"
       },
       "courses": []
     },
     {
       "type": "courseSetCreditFulfillment",
       "courseReuseEnabled": true,
+      "transferCoursesAllowed": true,
       "name": "9+ Credits in 300 or Above Courses for Concentration/Electives",
       "numCreditsRequired": 9,
       "courseRanges": [
@@ -3754,8 +4249,9 @@
           "courseNum": 476
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acab9"
+        "$oid": "692a41e12e878eb848d66822"
       },
       "courses": [],
       "courseExceptionSets": []
@@ -3764,14 +4260,14 @@
   "minor": {
     "minorName": "POL",
     "minorRef": {
-      "$oid": "690fabdf409ab856903ab0aa"
+      "$oid": "6911ed7ed6ad628ebef64294"
     }
   },
   "__v": 0
 },
 {
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3acabb"
+    "$oid": "692a41e12e878eb848d66825"
   },
   "type": "majorDegreeRequirements",
   "version": {
@@ -3784,6 +4280,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Introductory Courses",
       "numCoursesRequired": -1,
       "courses": [
@@ -3803,8 +4300,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acabc"
+        "$oid": "692a41e12e878eb848d66826"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -3812,6 +4310,7 @@
     {
       "type": "courseSetCollection",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Concentration",
       "numCourseSetsRequired": 1,
       "courseSets": [
@@ -3941,8 +4440,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acabe"
+            "$oid": "692a41e12e878eb848d66828"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -4118,8 +4618,9 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acabf"
+            "$oid": "692a41e12e878eb848d66829"
           },
           "courseRanges": [],
           "excludedCourses": []
@@ -4245,28 +4746,73 @@
               "minGradeRequired": "C"
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acac0"
+            "$oid": "692a41e12e878eb848d6682a"
           },
           "courseRanges": [],
           "excludedCourses": []
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acabd"
+        "$oid": "692a41e12e878eb848d66827"
       }
     },
     {
       "type": "courseSetCreditFulfillment",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Electives",
       "numCreditsRequired": 12,
+      "courses": [
+        {
+          "subject": "POL",
+          "courseNum": 447,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 477,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 487,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 488,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 489,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 490,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 495,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 496,
+          "minGradeRequired": "C"
+        }
+      ],
       "courseRanges": [
         {
           "subject": "POL",
           "courseNumRange": [
             200,
-            499
+            402
           ]
         }
       ],
@@ -4284,23 +4830,66 @@
           "courseNum": 476
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acac1"
+        "$oid": "692a41e12e878eb848d6682b"
       },
-      "courses": [],
       "courseExceptionSets": []
     },
     {
       "type": "courseSetCreditFulfillment",
       "courseReuseEnabled": true,
+      "transferCoursesAllowed": true,
       "name": "12+ Credits in 300 or Above Courses for Concentration/Electives",
       "numCreditsRequired": 12,
+      "courses": [
+        {
+          "subject": "POL",
+          "courseNum": 447,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 477,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 487,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 488,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 489,
+          "minGradeRequired": "S"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 490,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 495,
+          "minGradeRequired": "C"
+        },
+        {
+          "subject": "POL",
+          "courseNum": 496,
+          "minGradeRequired": "C"
+        }
+      ],
       "courseRanges": [
         {
           "subject": "POL",
           "courseNumRange": [
-            300,
-            499
+            200,
+            402
           ]
         }
       ],
@@ -4318,112 +4907,1733 @@
           "courseNum": 476
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acac2"
+        "$oid": "692a41e12e878eb848d6682c"
       },
-      "courses": [],
       "courseExceptionSets": []
     },
     {
-      "type": "courseSet",
+      "type": "courseSetCollectionGroup",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Study in Related Areas",
-      "numCoursesRequired": 2,
-      "courseRanges": [
+      "numCourseSetCollectionsRequired": 1,
+      "courseSetCollections": [
         {
-          "subject": "AAS",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Asian and Asian American Studies (AAS)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "AAS",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 472,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 473,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "AAS",
+                  "courseNumRange": [
+                    300,
+                    440
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6682f"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "AAS",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 472,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 473,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AAS",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "AAS",
+                  "courseNumRange": [
+                    300,
+                    440
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66830"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d6682e"
+          }
         },
         {
-          "subject": "AFS",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Africana Studies (AFS)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "AFS",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 477,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 491,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "AFS",
+                  "courseNumRange": [
+                    300,
+                    422
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66832"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "AFS",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 477,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "AFS",
+                  "courseNum": 491,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "AFS",
+                  "courseNumRange": [
+                    300,
+                    422
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66833"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d66831"
+          }
         },
         {
-          "subject": "ANT",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Anthropology (ANT)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "ANT",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 447,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "ANT",
+                  "courseNumRange": [
+                    300,
+                    419
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66835"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "ANT",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 447,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "ANT",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "ANT",
+                  "courseNumRange": [
+                    300,
+                    419
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66836"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d66834"
+          }
         },
         {
-          "subject": "BUS",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Business (BUS)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "BUS",
+                  "courseNum": 300,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 488,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "BUS",
+                  "courseNumRange": [
+                    301,
+                    449
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66838"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "BUS",
+                  "courseNum": 300,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 488,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "BUS",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "BUS",
+                  "courseNumRange": [
+                    301,
+                    449
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66839"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d66837"
+          }
         },
         {
-          "subject": "ECO",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Economics (ECO)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "ECO",
+                  "courseNum": 359,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "ECO",
+                  "courseNumRange": [
+                    300,
+                    357
+                  ]
+                },
+                {
+                  "subject": "ECO",
+                  "courseNumRange": [
+                    360,
+                    389
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6683b"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "ECO",
+                  "courseNum": 359,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "ECO",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "ECO",
+                  "courseNumRange": [
+                    300,
+                    357
+                  ]
+                },
+                {
+                  "subject": "ECO",
+                  "courseNumRange": [
+                    360,
+                    389
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6683c"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d6683a"
+          }
         },
         {
-          "subject": "GLI",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Globalization Studies and International Relations (GLI)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "GLI",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 450,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "GLI",
+                  "courseNumRange": [
+                    300,
+                    402
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6683e"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "GLI",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 450,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "GLI",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "GLI",
+                  "courseNumRange": [
+                    300,
+                    402
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6683f"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d6683d"
+          }
         },
         {
-          "subject": "HIS",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "History (HIS)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "HIS",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "HIS",
+                  "courseNumRange": [
+                    300,
+                    401
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66841"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "HIS",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "HIS",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "HIS",
+                  "courseNumRange": [
+                    300,
+                    401
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66842"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d66840"
+          }
         },
         {
-          "subject": "JRN",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Journalism (JRN)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "JRN",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 487,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 489,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 490,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "JRN",
+                  "courseNumRange": [
+                    300,
+                    439
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66844"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "JRN",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 487,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 489,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "JRN",
+                  "courseNum": 490,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "JRN",
+                  "courseNumRange": [
+                    300,
+                    439
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66845"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d66843"
+          }
         },
         {
-          "subject": "PHI",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Philosophy (PHI)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "PHI",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 472,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 473,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "PHI",
+                  "courseNumRange": [
+                    300,
+                    420
+                  ]
+                },
+                {
+                  "subject": "PHI",
+                  "courseNumRange": [
+                    487,
+                    495
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66847"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "PHI",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 472,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 473,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PHI",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "PHI",
+                  "courseNumRange": [
+                    300,
+                    420
+                  ]
+                },
+                {
+                  "subject": "PHI",
+                  "courseNumRange": [
+                    487,
+                    495
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66848"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d66846"
+          }
         },
         {
-          "subject": "PSY",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Psychology (PSY)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "PSY",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "PSY",
+                  "courseNumRange": [
+                    300,
+                    382
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6684a"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "PSY",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "PSY",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "PSY",
+                  "courseNumRange": [
+                    300,
+                    382
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6684b"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d66849"
+          }
         },
         {
-          "subject": "SOC",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Sociology (SOC)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "SOC",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "SOC",
+                  "courseNumRange": [
+                    300,
+                    395
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6684d"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "SOC",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "SOC",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "SOC",
+                  "courseNumRange": [
+                    300,
+                    395
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d6684e"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d6684c"
+          }
         },
         {
-          "subject": "WST",
-          "courseNumRange": [
-            300,
-            499
-          ]
+          "name": "Women's, Gender, and Sexuality Studies (WST)",
+          "numCourseSetsRequired": -1,
+          "courseSets": [
+            {
+              "type": "courseSet",
+              "name": "Minimum of Two Courses",
+              "numCoursesRequired": 2,
+              "courses": [
+                {
+                  "subject": "WST",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "WST",
+                  "courseNumRange": [
+                    300,
+                    408
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66850"
+              },
+              "excludedCourses": []
+            },
+            {
+              "type": "courseSetCreditFulfillment",
+              "name": "Minimum of 6 Credits",
+              "numCreditsRequired": 6,
+              "courses": [
+                {
+                  "subject": "WST",
+                  "courseNum": 444,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 447,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 458,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 459,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 475,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 476,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 487,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 488,
+                  "minGradeRequired": "S"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 495,
+                  "minGradeRequired": "C"
+                },
+                {
+                  "subject": "WST",
+                  "courseNum": 496,
+                  "minGradeRequired": "C"
+                }
+              ],
+              "courseRanges": [
+                {
+                  "subject": "WST",
+                  "courseNumRange": [
+                    300,
+                    408
+                  ]
+                }
+              ],
+              "note": null,
+              "_id": {
+                "$oid": "692a41e12e878eb848d66851"
+              },
+              "courseExceptionSets": [],
+              "excludedCourses": []
+            }
+          ],
+          "note": null,
+          "_id": {
+            "$oid": "692a41e12e878eb848d6684f"
+          }
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acac3"
-      },
-      "courses": [],
-      "excludedCourses": []
+        "$oid": "692a41e12e878eb848d6682d"
+      }
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Methodology Requirement",
       "numCoursesRequired": 1,
       "courses": [
@@ -4468,8 +6678,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acac4"
+        "$oid": "692a41e12e878eb848d66852"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4477,6 +6688,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": true,
+      "transferCoursesAllowed": true,
       "name": "Upper-Division Writing Requirement",
       "numCoursesRequired": 1,
       "courses": [
@@ -4496,8 +6708,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acac5"
+        "$oid": "692a41e12e878eb848d66853"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4507,7 +6720,7 @@
     "majorName": "POL",
     "degree": "BA",
     "majorRef": {
-      "$oid": "690fabdf409ab856903ab0ab"
+      "$oid": "6911ed7ed6ad628ebef64295"
     }
   },
   "minorRequired": false,
@@ -4516,7 +6729,7 @@
 },
 {
   "_id": {
-    "$oid": "690fabdf7cbfa9578d3acac8"
+    "$oid": "692a41e12e878eb848d66856"
   },
   "type": "majorDegreeRequirements",
   "version": {
@@ -4529,6 +6742,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Introduction to Psychology",
       "numCoursesRequired": -1,
       "courses": [
@@ -4538,8 +6752,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acac9"
+        "$oid": "692a41e12e878eb848d66857"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4547,6 +6762,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Statistics Course",
       "numCoursesRequired": 1,
       "courses": [
@@ -4591,8 +6807,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acaca"
+        "$oid": "692a41e12e878eb848d66858"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4600,6 +6817,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Research and Writing in Psychology",
       "numCoursesRequired": -1,
       "courses": [
@@ -4609,8 +6827,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acacb"
+        "$oid": "692a41e12e878eb848d66859"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4618,6 +6837,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Survey Courses in Psychology (Group A)",
       "numCoursesRequired": 1,
       "courses": [
@@ -4637,8 +6857,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acacc"
+        "$oid": "692a41e12e878eb848d6685a"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4646,6 +6867,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Survey Courses in Psychology (Group B)",
       "numCoursesRequired": 1,
       "courses": [
@@ -4660,8 +6882,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acacd"
+        "$oid": "692a41e12e878eb848d6685b"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4669,6 +6892,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Survey Courses in Psychology (Group A/B)",
       "numCoursesRequired": 1,
       "courses": [
@@ -4698,8 +6922,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acace"
+        "$oid": "692a41e12e878eb848d6685c"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4707,6 +6932,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "One PSY Course",
       "numCoursesRequired": 1,
       "courseRanges": [
@@ -4772,14 +6998,16 @@
           "courseNum": 496
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acacf"
+        "$oid": "692a41e12e878eb848d6685d"
       },
       "courses": []
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Four PSY Courses",
       "numCoursesRequired": 4,
       "courseRanges": [
@@ -4797,14 +7025,16 @@
           "courseNum": 310
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acad0"
+        "$oid": "692a41e12e878eb848d6685e"
       },
       "courses": []
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Upper-Division Writing Requirement",
       "numCoursesRequired": 1,
       "courses": [
@@ -4814,8 +7044,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acad1"
+        "$oid": "692a41e12e878eb848d6685f"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4823,6 +7054,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Mathematics",
       "numCoursesRequired": 1,
       "courses": [
@@ -4872,8 +7104,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acad2"
+        "$oid": "692a41e12e878eb848d66860"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -4881,6 +7114,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Biology",
       "numCoursesRequired": 1,
       "courses": [
@@ -4909,14 +7143,16 @@
           ]
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acad3"
+        "$oid": "692a41e12e878eb848d66861"
       },
       "excludedCourses": []
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Philosophy",
       "numCoursesRequired": 1,
       "courseRanges": [
@@ -4928,8 +7164,9 @@
           ]
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acad4"
+        "$oid": "692a41e12e878eb848d66862"
       },
       "courses": [],
       "excludedCourses": []
@@ -4937,6 +7174,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Social Science",
       "numCoursesRequired": 1,
       "courseRanges": [
@@ -4983,14 +7221,16 @@
           "courseNum": 201
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acad5"
+        "$oid": "692a41e12e878eb848d66863"
       },
       "courses": []
     },
     {
       "type": "courseSetCollectionGroup",
       "courseReuseEnabled": true,
+      "transferCoursesAllowed": true,
       "name": "Concentration",
       "numCourseSetCollectionsRequired": 1,
       "courseSetCollections": [
@@ -5041,8 +7281,9 @@
                   "courseNum": 491
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acad8"
+                "$oid": "692a41e12e878eb848d66866"
               },
               "courses": []
             },
@@ -5089,8 +7330,9 @@
                   "courseNum": 491
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acad9"
+                "$oid": "692a41e12e878eb848d66867"
               },
               "courses": []
             },
@@ -5137,15 +7379,17 @@
                   "courseNum": 491
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acada"
+                "$oid": "692a41e12e878eb848d66868"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acad7"
+            "$oid": "692a41e12e878eb848d66865"
           }
         },
         {
@@ -5223,8 +7467,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acadc"
+                "$oid": "692a41e12e878eb848d6686a"
               },
               "courses": []
             },
@@ -5299,8 +7544,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acadd"
+                "$oid": "692a41e12e878eb848d6686b"
               },
               "courses": []
             },
@@ -5375,15 +7621,17 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acade"
+                "$oid": "692a41e12e878eb848d6686c"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acadb"
+            "$oid": "692a41e12e878eb848d66869"
           }
         },
         {
@@ -5421,8 +7669,9 @@
                   "courseNum": 492
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acae0"
+                "$oid": "692a41e12e878eb848d6686e"
               },
               "courses": []
             },
@@ -5457,8 +7706,9 @@
                   "courseNum": 492
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acae1"
+                "$oid": "692a41e12e878eb848d6686f"
               },
               "courses": []
             },
@@ -5493,15 +7743,17 @@
                   "courseNum": 492
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acae2"
+                "$oid": "692a41e12e878eb848d66870"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acadf"
+            "$oid": "692a41e12e878eb848d6686d"
           }
         },
         {
@@ -5559,8 +7811,9 @@
                   "courseNum": 489
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acae4"
+                "$oid": "692a41e12e878eb848d66872"
               },
               "courses": []
             },
@@ -5615,8 +7868,9 @@
                   "courseNum": 489
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acae5"
+                "$oid": "692a41e12e878eb848d66873"
               },
               "courses": []
             },
@@ -5671,15 +7925,17 @@
                   "courseNum": 489
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acae6"
+                "$oid": "692a41e12e878eb848d66874"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acae3"
+            "$oid": "692a41e12e878eb848d66871"
           }
         },
         {
@@ -5721,8 +7977,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acae8"
+                "$oid": "692a41e12e878eb848d66876"
               },
               "courses": []
             },
@@ -5761,8 +8018,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acae9"
+                "$oid": "692a41e12e878eb848d66877"
               },
               "courses": []
             },
@@ -5801,15 +8059,17 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaea"
+                "$oid": "692a41e12e878eb848d66878"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acae7"
+            "$oid": "692a41e12e878eb848d66875"
           }
         },
         {
@@ -5851,8 +8111,9 @@
                   "courseNum": 488
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaec"
+                "$oid": "692a41e12e878eb848d6687a"
               },
               "courses": []
             },
@@ -5891,8 +8152,9 @@
                   "courseNum": 488
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaed"
+                "$oid": "692a41e12e878eb848d6687b"
               },
               "courses": []
             },
@@ -5931,15 +8193,17 @@
                   "courseNum": 488
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaee"
+                "$oid": "692a41e12e878eb848d6687c"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaeb"
+            "$oid": "692a41e12e878eb848d66879"
           }
         },
         {
@@ -5977,8 +8241,9 @@
                   "courseNum": 488
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaf0"
+                "$oid": "692a41e12e878eb848d6687e"
               },
               "courses": []
             },
@@ -6013,8 +8278,9 @@
                   "courseNum": 488
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaf1"
+                "$oid": "692a41e12e878eb848d6687f"
               },
               "courses": []
             },
@@ -6049,15 +8315,17 @@
                   "courseNum": 488
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaf2"
+                "$oid": "692a41e12e878eb848d66880"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaef"
+            "$oid": "692a41e12e878eb848d6687d"
           }
         },
         {
@@ -6107,8 +8375,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaf4"
+                "$oid": "692a41e12e878eb848d66882"
               },
               "courses": []
             },
@@ -6155,8 +8424,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaf5"
+                "$oid": "692a41e12e878eb848d66883"
               },
               "courses": []
             },
@@ -6203,15 +8473,17 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaf6"
+                "$oid": "692a41e12e878eb848d66884"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaf3"
+            "$oid": "692a41e12e878eb848d66881"
           }
         },
         {
@@ -6234,8 +8506,9 @@
                   "minGradeRequired": "C"
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaf8"
+                "$oid": "692a41e12e878eb848d66886"
               },
               "courseRanges": [],
               "excludedCourses": []
@@ -6261,8 +8534,9 @@
                   "minGradeRequired": "C"
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acaf9"
+                "$oid": "692a41e12e878eb848d66887"
               },
               "courseRanges": [],
               "excludedCourses": []
@@ -6288,15 +8562,17 @@
                   "minGradeRequired": "C"
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acafa"
+                "$oid": "692a41e12e878eb848d66888"
               },
               "courseRanges": [],
               "excludedCourses": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaf7"
+            "$oid": "692a41e12e878eb848d66885"
           }
         },
         {
@@ -6326,8 +8602,9 @@
                   "courseNum": 475
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acafc"
+                "$oid": "692a41e12e878eb848d6688a"
               },
               "courses": []
             },
@@ -6354,8 +8631,9 @@
                   "courseNum": 475
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acafd"
+                "$oid": "692a41e12e878eb848d6688b"
               },
               "courses": []
             },
@@ -6382,15 +8660,17 @@
                   "courseNum": 475
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acafe"
+                "$oid": "692a41e12e878eb848d6688c"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acafb"
+            "$oid": "692a41e12e878eb848d66889"
           }
         },
         {
@@ -6436,8 +8716,9 @@
                   "courseNum": 490
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb00"
+                "$oid": "692a41e12e878eb848d6688e"
               },
               "courses": []
             },
@@ -6480,8 +8761,9 @@
                   "courseNum": 490
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb01"
+                "$oid": "692a41e12e878eb848d6688f"
               },
               "courses": []
             },
@@ -6524,15 +8806,17 @@
                   "courseNum": 490
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb02"
+                "$oid": "692a41e12e878eb848d66890"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acaff"
+            "$oid": "692a41e12e878eb848d6688d"
           }
         },
         {
@@ -6598,8 +8882,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb04"
+                "$oid": "692a41e12e878eb848d66892"
               },
               "courses": []
             },
@@ -6658,8 +8943,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb05"
+                "$oid": "692a41e12e878eb848d66893"
               },
               "courses": []
             },
@@ -6722,15 +9008,17 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb06"
+                "$oid": "692a41e12e878eb848d66894"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acb03"
+            "$oid": "692a41e12e878eb848d66891"
           }
         },
         {
@@ -6780,8 +9068,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb08"
+                "$oid": "692a41e12e878eb848d66896"
               },
               "courses": []
             },
@@ -6828,8 +9117,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb09"
+                "$oid": "692a41e12e878eb848d66897"
               },
               "courses": []
             },
@@ -6876,15 +9166,17 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb0a"
+                "$oid": "692a41e12e878eb848d66898"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acb07"
+            "$oid": "692a41e12e878eb848d66895"
           }
         },
         {
@@ -6946,8 +9238,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb0c"
+                "$oid": "692a41e12e878eb848d6689a"
               },
               "courses": []
             },
@@ -7002,8 +9295,9 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb0d"
+                "$oid": "692a41e12e878eb848d6689b"
               },
               "courses": []
             },
@@ -7062,15 +9356,17 @@
                   "courseNum": 496
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb0e"
+                "$oid": "692a41e12e878eb848d6689c"
               },
               "courses": [],
               "courseExceptionSets": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acb0b"
+            "$oid": "692a41e12e878eb848d66899"
           }
         },
         {
@@ -7093,8 +9389,9 @@
                   "minGradeRequired": "C"
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb10"
+                "$oid": "692a41e12e878eb848d6689e"
               },
               "courseRanges": [],
               "excludedCourses": []
@@ -7122,19 +9419,22 @@
                   "courseNum": 380
                 }
               ],
+              "note": null,
               "_id": {
-                "$oid": "690fabdf7cbfa9578d3acb11"
+                "$oid": "692a41e12e878eb848d6689f"
               },
               "courses": []
             }
           ],
+          "note": null,
           "_id": {
-            "$oid": "690fabdf7cbfa9578d3acb0f"
+            "$oid": "692a41e12e878eb848d6689d"
           }
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabdf7cbfa9578d3acad6"
+        "$oid": "692a41e12e878eb848d66864"
       }
     }
   ],
@@ -7142,7 +9442,7 @@
     "majorName": "PSY",
     "degree": "BA",
     "majorRef": {
-      "$oid": "690fabdf409ab856903ab0ac"
+      "$oid": "6911ed7ed6ad628ebef64296"
     }
   },
   "minorRequired": false,
@@ -7151,7 +9451,7 @@
 },
 {
   "_id": {
-    "$oid": "690fabe07cbfa9578d3acb14"
+    "$oid": "692a41e22e878eb848d668a2"
   },
   "type": "majorDegreeRequirements",
   "version": {
@@ -7164,6 +9464,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Introduction To Economics",
       "numCoursesRequired": -1,
       "courses": [
@@ -7178,8 +9479,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabe07cbfa9578d3acb15"
+        "$oid": "692a41e22e878eb848d668a3"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -7187,6 +9489,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Intermediate Economics Courses",
       "numCoursesRequired": -1,
       "courses": [
@@ -7211,8 +9514,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabe07cbfa9578d3acb16"
+        "$oid": "692a41e22e878eb848d668a4"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -7220,6 +9524,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Elective",
       "numCoursesRequired": 1,
       "courses": [
@@ -7309,8 +9614,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabe07cbfa9578d3acb17"
+        "$oid": "692a41e22e878eb848d668a5"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -7318,6 +9624,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Four Electives",
       "numCoursesRequired": 4,
       "courseRanges": [
@@ -7329,8 +9636,9 @@
           ]
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabe07cbfa9578d3acb18"
+        "$oid": "692a41e22e878eb848d668a6"
       },
       "courses": [],
       "excludedCourses": []
@@ -7338,6 +9646,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "One Additional Course",
       "numCoursesRequired": 1,
       "courseRanges": [
@@ -7359,14 +9668,16 @@
           "courseNum": 459
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabe07cbfa9578d3acb19"
+        "$oid": "692a41e22e878eb848d668a7"
       },
       "courses": []
     },
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Mathematics",
       "numCoursesRequired": 1,
       "courses": [
@@ -7381,8 +9692,9 @@
           "minGradeRequired": "C"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabe07cbfa9578d3acb1a"
+        "$oid": "692a41e22e878eb848d668a8"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -7390,6 +9702,7 @@
     {
       "type": "courseSet",
       "courseReuseEnabled": false,
+      "transferCoursesAllowed": true,
       "name": "Upper-Division Writing Requirement",
       "numCoursesRequired": -1,
       "courses": [
@@ -7399,8 +9712,9 @@
           "minGradeRequired": "S"
         }
       ],
+      "note": null,
       "_id": {
-        "$oid": "690fabe07cbfa9578d3acb1b"
+        "$oid": "692a41e22e878eb848d668a9"
       },
       "courseRanges": [],
       "excludedCourses": []
@@ -7410,7 +9724,7 @@
     "majorName": "ECO",
     "degree": "BA",
     "majorRef": {
-      "$oid": "690fabe0409ab856903ab0ad"
+      "$oid": "6911ed7ed6ad628ebef64297"
     }
   },
   "minorRequired": false,

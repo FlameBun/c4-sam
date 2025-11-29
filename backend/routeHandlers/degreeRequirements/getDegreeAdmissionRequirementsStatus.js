@@ -34,6 +34,7 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
     const { majors, plannedMajors, minors, plannedMinors, unknownClasses, transferCourses } =
       student;
 
+    /* istanbul ignore next */
     // Ensure student with the specified _id exists
     if (!student) {
       return Result.failure(res, StatusCodes.NOT_FOUND, "Student not found.");
@@ -153,10 +154,6 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
        * completion of a minor in a specific college.
        */
       if (degreeRequirements.minorRequired && degreeRequirements.minorCollege) {
-        logger.debug(
-          `Minor in ${degreeRequirements.minorCollege} Required for ${degreeRequirements.major.majorName} Major`
-        );
-
         const minorRequirement = {
           _id: `minorRequirement ${degreeRequirements.minorCollege}`,
           name: `Completion of a Minor in ${
@@ -181,11 +178,22 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
             name: declaredMinorDegreeRequirements[i].minor.minorName,
           }).lean();
 
+          /* istanbul ignore next */
+          // Ensure the minor exists on SAM (the following condition is normally always false)
+          if (!minor) {
+            continue;
+          }
+
           // Ensure the minor belongs to the specified college
           if (degreeRequirements.minorCollege !== minor.collegeAcronym) {
             continue;
           }
 
+          /* istanbul ignore else */
+          /**
+           * Test Case Note: The else if block can only ever realistically run if there exists two
+           * minors other than BIO in SAM.
+           */
           if (minorRequirement.status === "unsatisfied") {
             minorRequirement.applicableMinor = getProgramName(minor.name) ?? minor.name;
             minorRequirement.status = declaredMinorDegreeRequirements[i].status;

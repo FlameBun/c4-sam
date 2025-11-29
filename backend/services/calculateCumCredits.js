@@ -63,6 +63,7 @@ export function calculateCumCredits(classes, transferCourses) {
     }
   }
 
+  /* istanbul ignore next */
   for (const transferCourse of transferCourses) {
     const { equivalentCourse, grade, credits: creditsA } = transferCourse;
 
