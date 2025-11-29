@@ -23,13 +23,16 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
 
   beforeAll(async () => {
     // Initialize database with necessary items for degree requirement checking
-    const testData = await seedDb([
-      { model: User, fixtureName: "students" },
-      { model: Course, fixtureName: "courses" },
-      { model: Program, fixtureName: "programs" },
-      { model: DegreeRequirements, fixtureName: "degreeRequirements" },
-      { model: DegreeRequirementWaiver, fixtureName: "degreeRequirementWaivers" },
-    ]);
+    const testData = await seedDb(
+      [
+        { model: User, fixtureName: "students" },
+        { model: Course, fixtureName: "courses" },
+        { model: Program, fixtureName: "programs" },
+        { model: DegreeRequirements, fixtureName: "degreeRequirements" },
+        { model: DegreeRequirementWaiver, fixtureName: "degreeRequirementWaivers" },
+      ],
+      "degreeRequirementFixtures"
+    );
 
     // Make authentication tokens for the students
     [justin, amanda, nicholas, blake] = testData.students.map((student) => ({
