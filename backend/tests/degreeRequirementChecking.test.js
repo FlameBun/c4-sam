@@ -426,6 +426,20 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
     expect(minorReq.status).toEqual("satisfied");
   });
 
+  /**
+   * Goal: Ensure the number of credits among the specified list of course exceptions for the AMS
+   * requirement "Additional Upper Division Electives" is capped at 6 credits.
+   *
+   * Scenario: Blake has completed AMS 475 for 3 credits and ECO 321 for 4 credits. The AMS
+   * requirement "Additional Upper Division Electives" limits a particular set of courses to be
+   * taken for only up to 6 credits, and both AMS 475 and ECO 321 are among that set of courses.
+   * SAM is evaluating Blake's classes to see if they satisfy "Additional Upper Division Electives".
+   *
+   * Pass Criteria: For Blake, the number of credits for AMS 475 and ECO 321 should only total up to
+   * at most 6 credits for the requirement.
+   *
+   * Outcome: The system passed the test.
+   */
   test(`Ensure only up to six credits from AMS 475 and ECO 321 are used to fulfill the AMS requirement "Additional Upper Division Electives".`, async () => {
     // Get "Additional Upper Division Electives" requirement
     const amsRequirements = await getMajorDegRequirements(blake);
