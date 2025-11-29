@@ -44,6 +44,17 @@ describe("Degree Requirement Checking Tests (GET /api/degree-requirements/status
     }));
   });
 
+  afterAll(async () => {
+    // Remove all test data on cleanup
+    await Promise.all([
+      User.deleteMany({}),
+      Course.deleteMany({}),
+      Program.deleteMany({}),
+      DegreeRequirements.deleteMany({}),
+      DegreeRequirementWaiver.deleteMany({}),
+    ]);
+  });
+
   /**
    * Goal: Ensure that passing either CSE 215 or CSE 150 with at least a C can satisfy the CSE
    * requirement "Foundations of Computer Science".
