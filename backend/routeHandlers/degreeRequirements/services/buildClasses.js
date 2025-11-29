@@ -141,13 +141,9 @@ export async function buildClasses(
       }
     } else if (cls.type === "transferCourse") {
       // Get the version of the course from the latest term
-      const latestCourse = courses.reduce((latestCourse, course) => {
-        if (getTermValue(latestCourse.version) > getTermValue(course.version)) {
-          return latestCourse;
-        } else {
-          return course;
-        }
-      });
+      const latestCourse = courses.reduce((latestCourse, course) =>
+        getTermValue(latestCourse.version) > getTermValue(course.version) ? latestCourse : course
+      );
 
       cls.course = latestCourse;
     }
