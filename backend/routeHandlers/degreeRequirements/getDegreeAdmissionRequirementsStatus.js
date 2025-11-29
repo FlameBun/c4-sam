@@ -178,7 +178,6 @@ export async function getDegreeAdmissionRequirementsStatus(req, res) {
             name: declaredMinorDegreeRequirements[i].minor.minorName,
           }).lean();
 
-          /* istanbul ignore next */
           // Ensure the minor exists on SAM (the following condition is normally always false)
           if (!minor) {
             continue;
