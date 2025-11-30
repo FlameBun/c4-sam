@@ -1,0 +1,200 @@
+[{
+  "_id": {
+    "$oid": "68f68fd68bb835e094240fdc"
+  },
+  "title": "Fundamentals of Software Development",
+  "subject": "CSE",
+  "courseNum": 316,
+  "description": "Introduction to systematic design, development and testing of software systems, including event-driven programming, information management, databases, principles and practices for secure computing, and version control. Students apply these skills in the construction of large, robust programs.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "year": 2024,
+    "semesterOrder": 4
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [
+    [
+      {
+        "subject": "CSE",
+        "courseNum": 216,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "CSE",
+        "courseNum": 260,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "CSE",
+        "courseNum": 307,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "ESI",
+      "partialFulfillment": true,
+      "_id": {
+        "$oid": "68f68fd68bb835e094240fdd"
+      }
+    },
+    {
+      "sbc": "EXP+",
+      "partialFulfillment": true,
+      "_id": {
+        "$oid": "68f68fd68bb835e094240fde"
+      }
+    },
+    {
+      "sbc": "SBS+",
+      "partialFulfillment": true,
+      "_id": {
+        "$oid": "68f68fd68bb835e094240fdf"
+      }
+    },
+    {
+      "sbc": "STEM+",
+      "partialFulfillment": true,
+      "_id": {
+        "$oid": "68f68fd68bb835e094240fe0"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f68fd68bb835e094241029"
+  },
+  "title": "Software Engineering",
+  "subject": "CSE",
+  "courseNum": 416,
+  "description": "Introduces the basic concepts and modern tools and techniques of software engineering. Emphasizes the development of reliable and maintainable software via system requirements and specifications, software design methodologies including object-oriented design, implementation, integration, and testing; software project management; life-cycle documentation; software maintenance; and consideration of human factor issues.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "year": 2024,
+    "semesterOrder": 4
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [
+    "U4"
+  ],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [
+    [
+      {
+        "subject": "CSE",
+        "courseNum": 316,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "corequisiteCourses": [],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "ESI",
+      "partialFulfillment": true,
+      "_id": {
+        "$oid": "68f68fd68bb835e09424102a"
+      }
+    },
+    {
+      "sbc": "EXP+",
+      "partialFulfillment": true,
+      "_id": {
+        "$oid": "68f68fd68bb835e09424102b"
+      }
+    },
+    {
+      "sbc": "SBS+",
+      "partialFulfillment": true,
+      "_id": {
+        "$oid": "68f68fd68bb835e09424102c"
+      }
+    },
+    {
+      "sbc": "STEM+",
+      "partialFulfillment": true,
+      "_id": {
+        "$oid": "68f68fd68bb835e09424102d"
+      }
+    }
+  ],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68f68fef8bb835e09424222a"
+  },
+  "title": "Classical Physics I",
+  "subject": "PHY",
+  "courseNum": 131,
+  "description": "First part of a two-semester physics sequence for physical-sciences or engineering majors who have a strong mathematics background and are ready for a fast learning pace. It covers mechanics, wave motion, kinetic theory, and thermodynamics. Calculus is used concurrently with its development in MAT 131 &nbsp; . Three lecture hours and one recitation hour per week. The Laboratory component, PHY 133 &nbsp; &nbsp;(Lab 1), could be taken concurrently. Not for credit in addition to PHY 121 &nbsp; , PHY 125 &nbsp; , or PHY 141 &nbsp; . Advanced Placement Physics or a very strong course in high school Physics is recommended. This course has been designated as a High Demand/Controlled Access (HD/CA) course. Students registering for HD/CA courses for the first time will have priority to do so.",
+  "credits": [
+    3
+  ],
+  "version": {
+    "semester": "Fall",
+    "year": 2024,
+    "semesterOrder": 4
+  },
+  "departmentPermissionRequired": false,
+  "prerequisiteClassStandings": [],
+  "prerequisiteMajors": [],
+  "prerequisiteCourses": [],
+  "corequisiteCourses": [
+    [
+      {
+        "subject": "MAT",
+        "courseNum": 125,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "MAT",
+        "courseNum": 131,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "MAT",
+        "courseNum": 141,
+        "minGrade": "C",
+        "higher": false
+      },
+      {
+        "subject": "AMS",
+        "courseNum": 151,
+        "minGrade": "C",
+        "higher": false
+      }
+    ]
+  ],
+  "antirequisiteCourses": [],
+  "sbcsSatisfied": [
+    {
+      "sbc": "SNW",
+      "partialFulfillment": false,
+      "_id": {
+        "$oid": "68f68fef8bb835e09424222b"
+      }
+    }
+  ],
+  "__v": 0
+}]
