@@ -4,7 +4,7 @@ import ClassModel from "../../models/classModel.js";
 import Course from "../../models/courseModel.js";
 import Result from "../../models/result.js";
 import { Student } from "../../models/userModel.js";
-import { getTermValue } from "../../services/termUtils.js";
+import { getCurrentTerm, getTermValue } from "../../services/termUtils.js";
 import { logger } from "../../config/logger.js";
 import { Types } from "mongoose";
 import { getProgramName } from "../../memoryStore/subjectToProgramNameMap.js";
@@ -15,8 +15,7 @@ export async function getStudentDashboard(req, res) {
     // authUser is the requesting student user
     const { authUser } = req;
 
-    // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
-    const currentTerm = { semester: "Fall", year: 2025 };
+    const currentTerm = await getCurrentTerm();
 
     // (TP: ChatGPT) Query for student info and unknown classes for the current term
     const studentDataQuery = Student.aggregate([
