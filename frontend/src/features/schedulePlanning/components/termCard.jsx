@@ -162,8 +162,29 @@ export default function TermCard({
                 key={`${c.subject}-${c.courseNum}-${idx}`}
                 className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 border-b border-gray-200 pb-2"
               >
-                <div className="text-[12px] font-medium">
+                {/* Course name + requirement icon */}
+                <div className="flex items-center text-[12px] font-medium">
                   {c.subject} {c.courseNum}
+
+                  {/* Required */}
+                  {c.requiredValue === 1 && (
+                    <span
+                      className="ml-1 inline-flex items-center justify-center rounded-full bg-green-100 text-green-700 text-[10px] font-bold h-[16px] w-[16px]"
+                      title="Required for your major/minor"
+                    >
+                      ✓
+                    </span>
+                  )}
+
+                  {/* Not required */}
+                  {c.requiredValue === -1 && (
+                    <span
+                      className="ml-1 inline-flex items-center justify-center rounded-full bg-red-100 text-red-600 text-[10px] font-bold h-[16px] w-[16px]"
+                      title="This course is NOT required for your major/minor"
+                    >
+                      !
+                    </span>
+                  )}
                 </div>
 
                 <div className="w-14 text-center text-[12px]">

@@ -39,10 +39,12 @@ function validArguments(req) {
 /**
  * Sanitize a schedule plan by:
  * - removing archived terms
+ * - removing terms from academic history
  * - filtering out planned terms that are after the planned graduation term
  * - filling in units/workload for planned courses:
  *    - if units == 0 and workload == 0, look up course in CourseDao
  *    - if units > 0 and workload == 0, set workload = units
+ * - removing transient fields (requiredValue / requiredBy / required)
  *
  * @param {Object} plan the schedule plan to sanitize
  * @returns sanitized plan
@@ -50,8 +52,9 @@ function validArguments(req) {
 async function sanitizePlan(plan) {
   if (!plan || typeof plan !== "object") return plan;
 
-  const cleaned = { ...plan };
+  let cleaned = { ...plan };
   delete cleaned._archivedTerms;
+	cleaned.plannedTerms = cleaned.plannedTerms.filter((term) => term.fromAcademicHistory !== true);
 
   const grad = cleaned.plannedGraduationTerm;
   const gradIsValid = isValidTerm(grad);
@@ -77,6 +80,10 @@ async function sanitizePlan(plan) {
 
       for (const course of term.plannedCourses) {
         if (!course) continue;
+
+        delete course.requiredValue;
+        delete course.requiredBy;
+        delete course.required;
 
         const unitsNum = Number(course.units);
         const workloadNum = Number(course.workload);
@@ -108,8 +115,7 @@ async function sanitizePlan(plan) {
               `Failed to fetch course info for ${course.subject} ${course.courseNum}: ${err.message}`
             );
           }
-        }
-        else if (hasUnits && zeroWorkload) {
+        } else if (hasUnits && zeroWorkload) {
           course.workload = unitsNum;
         }
       }
