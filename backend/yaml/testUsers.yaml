@@ -477,7 +477,7 @@ students:
   university_entry: {semester: Fall, year: 2022}
   direct_admit: CSE
   AOI:
-  college: CEAS
+  college: CAS
   majors: [BIO]
   degrees: [BA]
   major_requirement_versions: [{semester: Fall, year: 2025}]
@@ -668,7 +668,7 @@ students:
   university_entry: {semester: Fall, year: 2022}
   direct_admit: CSE
   AOI:
-  college: CEAS
+  college: CAS
   majors: [POL]
   degrees: [BA]
   major_requirement_versions: [{semester: Fall, year: 2025}]
@@ -703,7 +703,7 @@ students:
   university_entry: {semester: Fall, year: 2022}
   direct_admit: CSE
   AOI:
-  college: CEAS
+  college: CAS
   majors: [PSY]
   degrees: [BA]
   major_requirement_versions: [{semester: Fall, year: 2025}]
@@ -732,7 +732,7 @@ students:
   university_entry: {semester: Spring, year: 2021}
   direct_admit: null
   AOI: MAT
-  college:
+  college: CAS
   majors: [MAT]
   degrees: [BS]
   major_requirement_versions: [{semester: Spring, year: 2021}]
@@ -766,7 +766,7 @@ students:
   university_entry: {semester: Fall, year: 2023}
   direct_admit: BIO
   AOI:
-  college: CEAS
+  college: CAS
   majors: [BIO,CHE]
   degrees: [BS,BS]
   major_requirement_versions: [{semester: Fall, year: 2023}, {semester: Spring, year: 2024}]
@@ -800,7 +800,7 @@ students:
   university_entry: {semester: Fall, year: 2022}
   direct_admit: null
   AOI: ENG
-  college:
+  college: CAS
   majors: [ENG]
   degrees: [BA]
   major_requirement_versions: [{semester: Fall, year: 2022}]
