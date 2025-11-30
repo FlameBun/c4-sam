@@ -89,7 +89,7 @@ export async function dropProgram(req, res) {
 
     // 6. Validate effective term and check if request is within allowed dates
     const currentDateResult = await getCurrentDate(null, new TempRes());
-    if (!currentDateResult.success) {
+    if (!currentDateResult || currentDateResult.message !== ShareMessages.SUCCESS || !currentDateResult.data) {
       return Result.failure(res, 500, ShareMessages.SERVER_ERROR);
     }
     const currentDate = currentDateResult.data;

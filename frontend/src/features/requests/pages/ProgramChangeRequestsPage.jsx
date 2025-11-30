@@ -24,18 +24,68 @@ export default function ProgramChangeRequestsPage() {
   });
 
   const evaluateMutation = useMutation({
-    mutationFn: ({ requestId, accepted }) =>
+    mutationFn: ({ requestId, accepted, requestInfo }) =>
       evaluateProgramChangeRequest(requestId, accepted, evaluationNote),
-    onSuccess: () => {
+    onSuccess: (response, variables) => {
       queryClient.invalidateQueries(["program-change-requests"]);
+      const requestInfo = variables.requestInfo;
       setEvaluateModalOpen(false);
       setSelectedRequest(null);
       setEvaluateAction(null);
       setEvaluationNote("");
-      toast.success("Request evaluated successfully");
+      
+      // Show appropriate success message
+      if (variables.accepted) {
+        const programType = requestInfo?.requestedProgram?.type === "major" ? "major" : "minor";
+        const programName = requestInfo?.requestedProgram?.programName || "";
+        const actionText = requestInfo?.requestType === "add" ? "added to" : "removed from";
+        toast.success(
+          `✓ Request accepted successfully! ${programType === "major" ? "Major" : "Minor"} "${programName}" has been ${actionText} the student's profile.`,
+          {
+            style: {
+              background: "#10b981",
+              color: "#fff",
+              fontSize: "14px",
+            },
+            iconTheme: {
+              primary: "#fff",
+              secondary: "#10b981",
+            },
+            duration: 6000,
+          }
+        );
+      } else {
+        toast.success(
+          "Request rejected successfully.",
+          {
+            style: {
+              background: "#f59e0b",
+              color: "#fff",
+              fontSize: "14px",
+            },
+            iconTheme: {
+              primary: "#fff",
+              secondary: "#f59e0b",
+            },
+            duration: 4000,
+          }
+        );
+      }
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to evaluate request");
+      const errorMessage = error.response?.data?.message || error.message || "Failed to evaluate request";
+      toast.error(errorMessage, {
+        style: {
+          background: "#ef4444",
+          color: "#fff",
+          fontSize: "14px",
+        },
+        iconTheme: {
+          primary: "#fff",
+          secondary: "#ef4444",
+        },
+        duration: 5000,
+      });
     },
   });
 
@@ -50,6 +100,10 @@ export default function ProgramChangeRequestsPage() {
       evaluateMutation.mutate({
         requestId: selectedRequest._id,
         accepted: evaluateAction === "accept",
+        requestInfo: {
+          requestedProgram: selectedRequest.requestedProgram,
+          requestType: selectedRequest.requestType,
+        },
       });
     }
   };

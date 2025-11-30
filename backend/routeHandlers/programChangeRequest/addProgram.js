@@ -118,7 +118,7 @@ export async function addProgram(req, res) {
 
     // 7. Validate effective term and check if request is within allowed dates
     const currentDateResult = await getCurrentDate(null, new TempRes());
-    if (!currentDateResult.success) {
+    if (!currentDateResult || currentDateResult.message !== ShareMessages.SUCCESS || !currentDateResult.data) {
       return Result.failure(res, 500, ShareMessages.SERVER_ERROR);
     }
     const currentDate = currentDateResult.data;
@@ -135,6 +135,16 @@ export async function addProgram(req, res) {
     }
 
     const calendar = calendarResult.data.calendar;
+    
+    // Validate that begin date is before end date
+    if (calendar.major_and_minor_changes_begin >= calendar.major_and_minor_changes_end) {
+      logger.error(`Invalid academic calendar dates: begin (${calendar.major_and_minor_changes_begin.toISOString()}) is not before end (${calendar.major_and_minor_changes_end.toISOString()})`);
+      return Result.failure(
+        res, 
+        500, 
+        "Academic calendar has invalid date configuration. Please contact the administrator."
+      );
+    }
     
     // Check if current date is within the allowed window
     if (currentDate < calendar.major_and_minor_changes_begin || 
@@ -210,7 +220,7 @@ export async function addProgram(req, res) {
       requestId: programAddRequest._id
     });
   } catch (error) {
-    logger.error(`Error creating program declaration request: ${error.message}`);
+    logger.error(`Error creating program declaration request: ${error.message}`, error.stack);
     return Result.failure(res, 500, ShareMessages.SERVER_ERROR);
   }
 }

@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { addProgram } from "../api/addProgram";
+import { dropProgram } from "../api/dropProgram";
 import { usePrograms } from "../hooks/usePrograms";
 import { MODES } from "../utils/mode";
 import { useQuery } from "@tanstack/react-query";
@@ -21,14 +22,14 @@ export default function ProgramForm({ selectType }) {
   const isAdd = useMemo(() => mode.startsWith("add"), [mode]);
   const isMajor = useMemo(() => mode.endsWith("major"), [mode]);
 
-  // Get current term from dashboard
+  // Get current term from dashboard (needed for both add and drop)
   const { data: dashboardData } = useQuery({
     queryKey: ["student-dashboard"],
     queryFn: () => getStudentDashboard(),
-    enabled: isAdd, // Only fetch if adding a program
   });
 
   const currentTerm = dashboardData?.term || { semester: "Fall", year: 2025 };
+  const student = dashboardData?.student;
 
   const headerText = isAdd
     ? `Add a ${isMajor ? "major" : "minor"}`
@@ -55,51 +56,125 @@ export default function ProgramForm({ selectType }) {
       setFieldError("Please choose a degree first.");
       return;
     }
+    
+    // For drop mode, validate that student has programs
+    if (!isAdd) {
+      if (isMajor && (!student?.majors || student.majors.length === 0)) {
+        setFieldError("You don't have any majors to drop.");
+        return;
+      }
+      if (!isMajor && (!student?.minors || student.minors.length === 0)) {
+        setFieldError("You don't have any minors to drop.");
+        return;
+      }
+    }
+    
     setFieldError("");
     setConfirmOpen(true);
   };
 
   const onPrimary = async () => {
-    if (!isAdd) {
-      // Drop functionality not implemented yet
-      toast.error("Drop functionality is not yet implemented");
-      setConfirmOpen(false);
-      return;
-    }
-
     setIsCommitting(true);
     setConfirmOpen(false);
 
     try {
-      const requestData = {
-        programName: selectedProgram,
-        type: isMajor ? "major" : "minor",
-        effectiveTerm: currentTerm,
-      };
-
-      if (isMajor) {
-        requestData.degree = selectedDegree;
-      }
-
-      const response = await addProgram(requestData);
-
-      const ok = response?.message === "Success" || response?.code === 200 || response?.code === 201;
-
-      setResultOk(ok);
-      setResultMessage(response?.message || (ok ? "Request submitted successfully." : "Submission failed."));
-      setResultOpen(true);
+      let requestData;
       
-      if (ok) {
-        toast.success("Program declaration request submitted successfully");
+      if (isAdd) {
+        // Add program request
+        requestData = {
+          programName: selectedProgram,
+          type: isMajor ? "major" : "minor",
+          effectiveTerm: currentTerm,
+        };
+
+        if (isMajor) {
+          requestData.degree = selectedDegree;
+        }
+
+        const response = await addProgram(requestData);
+        const successMessage = response?.message || "Program declaration request created successfully.";
+        
+        setResultOk(true);
+        setResultMessage(successMessage);
+        setResultOpen(true);
+        
+        // Show green success toast
+        toast.success("✓ Program declaration request created successfully!", {
+          style: {
+            background: "#10b981",
+            color: "#fff",
+            fontSize: "14px",
+          },
+          iconTheme: {
+            primary: "#fff",
+            secondary: "#10b981",
+          },
+          duration: 5000,
+        });
       } else {
-        toast.error(response?.message || "Failed to submit request");
+        // Drop program request
+        // Parse the selected program - for majors it's "Major Name (Degree)", for minors it's just "Minor Name"
+        let programName, degree;
+        
+        if (isMajor) {
+          // Format: "Major Name (Degree)"
+          const match = selectedProgram.match(/^(.+?)\s*\(([^)]+)\)$/);
+          if (match) {
+            programName = match[1].trim();
+            degree = match[2].trim();
+          } else {
+            throw new Error("Invalid major format. Please select a valid major.");
+          }
+        } else {
+          // For minors, it's just the name
+          programName = selectedProgram;
+        }
+        
+        requestData = {
+          programName: programName,
+          type: isMajor ? "major" : "minor",
+          effectiveTerm: currentTerm,
+        };
+
+        if (isMajor) {
+          requestData.degree = degree;
+        }
+
+        const response = await dropProgram(requestData);
+        const successMessage = response?.message || "Program drop request created successfully.";
+        
+        setResultOk(true);
+        setResultMessage(successMessage);
+        setResultOpen(true);
+        
+        // Show green success toast
+        toast.success("✓ Program drop request created successfully!", {
+          style: {
+            background: "#10b981",
+            color: "#fff",
+            fontSize: "14px",
+          },
+          iconTheme: {
+            primary: "#fff",
+            secondary: "#10b981",
+          },
+          duration: 5000,
+        });
       }
     } catch (error) {
       const errorMessage = error.response?.data?.message || error.message || "Failed to submit request";
       setResultOk(false);
       setResultMessage(errorMessage);
       setResultOpen(true);
-      toast.error(errorMessage);
+      toast.error(errorMessage, {
+        style: {
+          background: "#ef4444",
+          color: "#fff",
+          fontSize: "14px",
+        },
+        duration: 5000,
+      });
     } finally {
       setIsCommitting(false);
     }
@@ -142,13 +217,23 @@ export default function ProgramForm({ selectType }) {
             >
               <option value="">Choose a program</option>
               {programs.map((program, index) => {
-                const programName = typeof program === "object" ? program.name : program;
-                const programKey = typeof program === "object" ? `${program.name}-${program.degree || index}` : program;
-                return (
-                  <option key={programKey} value={programName}>
-                    {programName} {isMajor && typeof program === "object" && program.degree ? `(${program.degree})` : ""}
-                  </option>
-                );
+                if (isAdd) {
+                  // For add mode, programs are objects with name and degree
+                  const programName = program.name;
+                  const programKey = `${program.name}-${program.degree || index}`;
+                  return (
+                    <option key={programKey} value={programName}>
+                      {programName} {isMajor && program.degree ? `(${program.degree})` : ""}
+                    </option>
+                  );
+                } else {
+                  // For drop mode, programs are already formatted strings like "Major Name (Degree)" or "Minor Name"
+                  return (
+                    <option key={`${program}-${index}`} value={program}>
+                      {program}
+                    </option>
+                  );
+                }
               })}
             </select>
           </div>
@@ -225,18 +310,30 @@ export default function ProgramForm({ selectType }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="result-title"
-            className="relative bg-white rounded-xl shadow-xl w-[90%] max-w-md"
+            className={`relative rounded-xl shadow-xl w-[90%] max-w-md ${
+              resultOk ? "bg-green-50 border-2 border-green-500" : "bg-white"
+            }`}
           >
-            <div className="px-5 py-3 border-b">
-              <h3 id="result-title" className="text-base font-semibold text-gray-900">
-                {resultOk ? "Submission Successful" : "Submission Error"}
+            <div className={`px-5 py-3 border-b ${resultOk ? "bg-green-500" : ""}`}>
+              <h3 id="result-title" className={`text-base font-semibold ${resultOk ? "text-white" : "text-gray-900"}`}>
+                {resultOk ? "✓ Submission Successful" : "Submission Error"}
               </h3>
             </div>
             <div className="p-5">
-              <p className="text-sm text-gray-900">{resultMessage}</p>
+              <p className={`text-sm ${resultOk ? "text-green-800 font-medium" : "text-gray-900"}`}>
+                {resultOk ? (
+                  <span>
+                    <span className="font-bold">Success!</span> {resultMessage || (isAdd ? "Program declaration request created successfully." : "Program drop request created successfully.")}
+                  </span>
+                ) : (
+                  resultMessage
+                )}
+              </p>
               <div className="mt-4 flex justify-end">
                 <button
-                  className="px-3 py-2 rounded-xl bg-[#6B000d] text-white hover:cursor-pointer"
+                  className={`px-3 py-2 rounded-xl text-white hover:cursor-pointer ${
+                    resultOk ? "bg-green-600 hover:bg-green-700" : "bg-[#6B000d]"
+                  }`}
                   onClick={closeResult}
                 >
                   {resultOk ? "OK" : "Close"}

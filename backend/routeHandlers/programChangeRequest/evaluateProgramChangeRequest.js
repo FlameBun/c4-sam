@@ -73,8 +73,11 @@ export async function evaluateProgramChangeRequest(req, res) {
 
     // If accepted, update student's majors/minors
     if (accepted) {
-      const student = await Student.findById(request.requestingStudent.studentRef);
+      // Get student ID - handle both populated and non-populated references
+      const studentId = request.requestingStudent.studentRef?._id || request.requestingStudent.studentRef;
+      const student = await Student.findById(studentId);
       if (!student) {
+        logger.error(`Student not found with ID: ${studentId}`);
         return Result.failure(res, 404, "Student not found");
       }
 
@@ -125,10 +128,42 @@ export async function evaluateProgramChangeRequest(req, res) {
         }
       }
 
+      // Sanitize plannedSchedule to ensure all courses have required credits field
+      // This fixes validation errors where courses are missing the credits field
+      if (student.plannedSchedule && student.plannedSchedule.plannedTerms) {
+        for (const term of student.plannedSchedule.plannedTerms) {
+          if (term.plannedCourses && Array.isArray(term.plannedCourses)) {
+            for (const course of term.plannedCourses) {
+              // If credits is missing (undefined/null), set it from workload
+              if (course.credits == null) {
+                const workloadNum = Number(course.workload);
+                if (Number.isFinite(workloadNum) && workloadNum > 0) {
+                  course.credits = workloadNum;
+                } else {
+                  // Default to 0 if workload is also missing or invalid
+                  course.credits = 0;
+                }
+              }
+            }
+          }
+        }
+      }
+
       await student.save();
+      
+      // Log the successful update
+      const action = request.requestType === "add" ? "added to" : "removed from";
+      const programTypeLabel = programType === "major" ? "major" : "minor";
+      logger.info(
+        `Program change request accepted: ${programTypeLabel} "${programName}" ${action} student ${student.sbuId}'s profile`
+      );
     }
 
-    return Result.success(res, 200, "Request evaluated successfully", {
+    const message = accepted
+      ? `Request ${request.requestType === "add" ? "accepted" : "processed"} successfully. Student profile has been updated.`
+      : "Request rejected successfully.";
+
+    return Result.success(res, 200, message, {
       requestId: request._id,
       accepted: accepted
     });
