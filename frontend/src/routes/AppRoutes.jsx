@@ -23,7 +23,6 @@ import DeclareProgramPage from "../features/declareProgram/pages/DeclareProgramP
 import MyProgramChangeRequestsPage from "../features/declareProgram/pages/MyProgramChangeRequestsPage";
 
 export default function AppRoutes() {
-  // probably group routes BY FEATURE later in the future
   return (
     <Routes>
       {/* Public routes; accessible by unauthenticated users */}
@@ -64,11 +63,6 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        {/* <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
-        <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
-        <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
-        <Route path="/declare-program" element={<DeclareProgramPage />} />
-        */}
         <Route
           path="/schedule-planning"
           element={
@@ -179,16 +173,15 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        {/* <Route
+        <Route
           path="/search/students"
           element={
             <Layout>
-              <StudentSearchPage />
+              <UsersPage />
             </Layout>
           }
-        /> */}
+        />
         {/*
-        <Route path="/students" element={<StudentSearchPage />} />
         <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
         */}
       </Route>

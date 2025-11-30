@@ -9,6 +9,8 @@ import { addCoursesByPrefix } from "../routeHandlers/registration/addCoursesByPr
 import { placeRegistrationHold } from "../routeHandlers/registration/placeRegistrationHold.js";
 import { getRegistrationHolds } from "../routeHandlers/registration/getRegistrationHolds.js";
 import { removeRegistrationHold } from "../routeHandlers/registration/removeRegistrationHold.js";
+import { getStudentClassGpnc } from "../routeHandlers/registration/getStudentClassGpnc.js";
+import { updateStudentGpnc } from "../routeHandlers/registration/updateStudentGpnc.js";
 
 const registrationRouter = express.Router();
 
@@ -47,5 +49,11 @@ registrationRouter.post(
   authorize(["registrar", "academic_advisor"]),
   removeRegistrationHold
 );
+
+// Fetch courses and GPNC to edit class
+registrationRouter.get("/classes/edit", authorize(["student"]), getStudentClassGpnc);
+
+// Updatte the student's GPNC
+registrationRouter.post("/update-gpnc", authorize(["student"]), updateStudentGpnc);
 
 export default registrationRouter;

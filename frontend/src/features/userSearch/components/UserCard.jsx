@@ -56,29 +56,31 @@ export default function UserCard({ user, role }) {
           <div className="flex gap-5">
             {role === "students" ? (
               <>
-                <button
-                  className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
-                  onClick={() => exportUserMutation.mutate()}
-                >
-                  Export User
-                </button>
-
-                {authUser.role === "registrar" &&
-                  (!user.hasHold ? (
+                {authUser.role === "registrar" && (
+                  <>
+                    <button
+                      className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                      onClick={() => exportUserMutation.mutate()}
+                    >
+                      Export User
+                    </button>
+                    (!user.hasHold ? (
                     <button
                       className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
                       onClick={() => placeHoldMutation.mutate()}
                     >
                       Add Financial Hold
                     </button>
-                  ) : (
+                    ) : (
                     <button
                       className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
                       onClick={() => removeHoldMutation.mutate()}
                     >
                       Remove Financial Hold
                     </button>
-                  ))}
+                    ))
+                  </>
+                )}
 
                 {authUser.role === "academic_advisor" && (
                   <button className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">

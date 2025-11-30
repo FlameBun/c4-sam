@@ -224,9 +224,14 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
       }
 
       // Find the Classes in MongoDB associated with the imported student's classes
-      const classDocs = await ClassModel.find({ $or: classFilters })
-        .select("_id classNum course.subject course.courseNum section term.semester term.year")
-        .lean();
+      const classDocs =
+        classFilters.length > 0
+          ? await ClassModel.find({ $or: classFilters })
+              .select(
+                "_id classNum course.subject course.courseNum section term.semester term.year"
+              )
+              .lean()
+          : [];
 
       // Build classDocMap
       for (const classDoc of classDocs) {
@@ -354,6 +359,13 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
                 credits: sbuClass.credits,
               })),
               transfer_courses.map((transferCourse) => ({
+                equivalentCourse:
+                  transferCourse.department !== null && transferCourse.course_num !== null
+                    ? {
+                        subject: transferCourse.department,
+                        courseNum: transferCourse.course_num,
+                      }
+                    : null,
                 grade: transferCourse.grade,
                 credits: transferCourse.credits,
               }))
@@ -378,6 +390,13 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
                 credits: sbuClass.credits,
               })),
               transfer_courses.map((transferCourse) => ({
+                equivalentCourse:
+                  transferCourse.department !== null && transferCourse.course_num !== null
+                    ? {
+                        subject: transferCourse.department,
+                        courseNum: transferCourse.course_num,
+                      }
+                    : null,
                 grade: transferCourse.grade,
                 credits: transferCourse.credits,
               }))

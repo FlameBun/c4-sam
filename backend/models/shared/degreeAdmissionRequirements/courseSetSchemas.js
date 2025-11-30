@@ -97,6 +97,10 @@ export const courseSetSchema = new Schema({
     required: true,
     default: [],
   },
+  note: {
+    type: String,
+    default: null,
+  },
 });
 
 /**
@@ -129,10 +133,9 @@ export const courseSetCreditFulfillmentSchema = new Schema({
    * Specifies particular courses that can be used to satisfy this courseSetCreditFulfillment but
    * with a credit limit.
    *
-   * The courses in `courseExceptionSets` are expected to overlap with the courses in `courseRanges`
-   * but be disjoint from the courses in `courses`. The `minGradeRequired` for the courses in
-   * `courseExceptionSets` is evaluated over the `minGradeRequired` for the courses in
-   * `courseRanges`.
+   * The courses in `courseExceptionSets` are expected to be a subset of the courses in `courses`
+   * and/or `courseRanges`. The `minGradeRequired` for the courses in `courseExceptionSets` is
+   * evaluated over the `minGradeRequired` for the courses in `courses` and `courseRanges`.
    */
   courseExceptionSets: {
     type: [
@@ -149,6 +152,12 @@ export const courseSetCreditFulfillmentSchema = new Schema({
           courses: {
             type: [courseWithGradeSubschema],
             required: true,
+            default: [],
+          },
+          courseRanges: {
+            type: [courseRangeSubschema],
+            required: true,
+            default: [],
           },
         },
         { _id: false }
@@ -162,6 +171,10 @@ export const courseSetCreditFulfillmentSchema = new Schema({
     type: [courseSubschema],
     required: true,
     default: [],
+  },
+  note: {
+    type: String,
+    default: null,
   },
 });
 
@@ -197,6 +210,10 @@ export const courseSetGpaFulfillmentSchema = new Schema({
     required: true,
     default: [],
   },
+  note: {
+    type: String,
+    default: null,
+  },
 });
 
 /**
@@ -228,6 +245,10 @@ export const courseSetCollectionSchema = new Schema({
     ],
     required: true,
   },
+  note: {
+    type: String,
+    default: null,
+  },
 });
 
 // Embedded discriminators for courseSetCollectionSchema
@@ -255,5 +276,9 @@ export const courseSetCollectionGroupSchema = new Schema({
   courseSetCollections: {
     type: [courseSetCollectionSchema],
     required: true,
+  },
+  note: {
+    type: String,
+    default: null,
   },
 });

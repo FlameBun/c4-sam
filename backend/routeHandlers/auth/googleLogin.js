@@ -86,7 +86,7 @@ export async function googleLogin(req, res) {
       secure: env.NODE_ENV === "production",
       sameSite: "strict",
       // 1 hour in production, 400 days in development
-      maxAge: env.NODE_ENV === "production" ? 3600000 : 34560000,
+      maxAge: env.NODE_ENV === "production" ? 3600000 : 34560000000,
     });
 
     res.status(StatusCodes.OK).json({

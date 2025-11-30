@@ -99,60 +99,63 @@ export default function ClassRosterPage() {
 
               <div className="overflow-y-auto">
                 {cls.enrolledStudents.length > 0 ? (
-                  cls.enrolledStudents.map((student, index) => (
-                    <>
-                      <div
-                        className="mt-2 grid grid-cols-[0.5fr_2fr_2fr_4fr_2fr_1.5fr_2fr] gap-3 rounded-[10px] border py-3 text-[13px]"
-                        key={index}
-                      >
-                        <div className="text-center">{index + 1}</div>
-                        <div className="text-center">{student.student.sbuId}</div>
-                        <div className="text-center">
-                          {student.student.name.first} {student.student.name.last}
-                        </div>
-                        <div className="text-center">{student.student.email}</div>
-                        <div className="text-center">
-                          <select
-                            name="grade"
-                            id="grade"
-                            className={`w-[75px] rounded ${
-                              student.instructorSubmittedGrade &&
-                              student.instructorSubmittedGrade !== "I"
-                                ? "bg-[#D9D9D9]"
-                                : "cursor-pointer outline"
-                            } py-0.5 text-center`}
-                            value={grades[student.student._id]}
-                            onChange={(e) => handleGradeChange(student.student._id, e.target.value)}
-                            disabled={
-                              !!student.instructorSubmittedGrade &&
-                              student.instructorSubmittedGrade !== "I"
-                            }
-                          >
-                            <option value="">--</option>
-
-                            {gradeOptions.map((grade) => (
-                              <option key={grade} value={grade} className="bg-white">
-                                {grade}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="text-center">
-                          {student.student.majors.map((major) => major.majorName).join(", ")}
-                        </div>
-                        <div className="text-center">Enrolled</div>
-                      </div>
-
-                      <div className="fixed bottom-5 left-65">
-                        <button
-                          className="mt-3 w-[120px] cursor-pointer rounded-full bg-[#6b000d] py-0.75 text-[13px] text-white"
-                          onClick={() => setShowSubmitModal(true)}
+                  <>
+                    {cls.enrolledStudents.map((student, index) => (
+                      <>
+                        <div
+                          className="mt-2 grid grid-cols-[0.5fr_2fr_2fr_4fr_2fr_1.5fr_2fr] gap-3 rounded-[10px] border py-3 text-[13px]"
+                          key={index}
                         >
-                          SUBMIT
-                        </button>
-                      </div>
-                    </>
-                  ))
+                          <div className="text-center">{index + 1}</div>
+                          <div className="text-center">{student.student.sbuId}</div>
+                          <div className="text-center">
+                            {student.student.name.first} {student.student.name.last}
+                          </div>
+                          <div className="text-center">{student.student.email}</div>
+                          <div className="text-center">
+                            <select
+                              name="grade"
+                              id="grade"
+                              className={`w-[75px] rounded ${
+                                student.instructorSubmittedGrade &&
+                                student.instructorSubmittedGrade !== "I"
+                                  ? "bg-[#D9D9D9]"
+                                  : "cursor-pointer outline"
+                              } py-0.5 text-center`}
+                              value={grades[student.student._id]}
+                              onChange={(e) =>
+                                handleGradeChange(student.student._id, e.target.value)
+                              }
+                              disabled={
+                                !!student.instructorSubmittedGrade &&
+                                student.instructorSubmittedGrade !== "I"
+                              }
+                            >
+                              <option value="">--</option>
+
+                              {gradeOptions.map((grade) => (
+                                <option key={grade} value={grade} className="bg-white">
+                                  {grade}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="text-center">
+                            {student.student.majors.map((major) => major.majorName).join(", ")}
+                          </div>
+                          <div className="text-center">Enrolled</div>
+                        </div>
+                      </>
+                    ))}
+                    <div className="fixed bottom-5 w-full border-t bg-white">
+                      <button
+                        className="w-[120px] cursor-pointer rounded-full bg-[#6b000d] py-0.75 text-[13px] text-white"
+                        onClick={() => setShowSubmitModal(true)}
+                      >
+                        SUBMIT
+                      </button>
+                    </div>
+                  </>
                 ) : (
                   <div className="flex h-[60vh] items-center justify-center text-[13px] text-[#6b000d]">
                     No Enrolled Students
