@@ -185,16 +185,6 @@ export default function TermCard({
                       !
                     </span>
                   )}
-
-                  {/* No program */}
-                  {c.requiredValue === 0 && (
-                    <span
-                      className="ml-1 inline-flex items-center justify-center rounded-full bg-gray-100 text-gray-500 text-[10px] font-bold h-[16px] w-[16px]"
-                      title="You have not declared a major/minor yet"
-                    >
-                      –
-                    </span>
-                  )}
                 </div>
 
                 <div className="w-14 text-center text-[12px]">
