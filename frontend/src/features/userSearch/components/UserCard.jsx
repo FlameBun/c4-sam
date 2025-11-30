@@ -64,21 +64,21 @@ export default function UserCard({ user, role }) {
                     >
                       Export User
                     </button>
-                    (!user.hasHold ? (
-                    <button
-                      className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
-                      onClick={() => placeHoldMutation.mutate()}
-                    >
-                      Add Financial Hold
-                    </button>
+                    {!user.hasHold ? (
+                      <button
+                        className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                        onClick={() => placeHoldMutation.mutate()}
+                      >
+                        Add Financial Hold
+                      </button>
                     ) : (
-                    <button
-                      className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
-                      onClick={() => removeHoldMutation.mutate()}
-                    >
-                      Remove Financial Hold
-                    </button>
-                    ))
+                      <button
+                        className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                        onClick={() => removeHoldMutation.mutate()}
+                      >
+                        Remove Financial Hold
+                      </button>
+                    )}
                   </>
                 )}
 
