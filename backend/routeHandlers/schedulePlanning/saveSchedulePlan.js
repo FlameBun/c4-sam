@@ -43,6 +43,7 @@ function validArguments(req) {
  * - filling in units/workload for planned courses:
  *    - if units == 0 and workload == 0, look up course in CourseDao
  *    - if units > 0 and workload == 0, set workload = units
+ * - removing transient fields (requiredValue / requiredBy / required)
  *
  * @param {Object} plan the schedule plan to sanitize
  * @returns sanitized plan
@@ -78,6 +79,10 @@ async function sanitizePlan(plan) {
       for (const course of term.plannedCourses) {
         if (!course) continue;
 
+        delete course.requiredValue;
+        delete course.requiredBy;
+        delete course.required;
+
         const unitsNum = Number(course.units);
         const workloadNum = Number(course.workload);
 
@@ -108,8 +113,7 @@ async function sanitizePlan(plan) {
               `Failed to fetch course info for ${course.subject} ${course.courseNum}: ${err.message}`
             );
           }
-        }
-        else if (hasUnits && zeroWorkload) {
+        } else if (hasUnits && zeroWorkload) {
           course.workload = unitsNum;
         }
       }
