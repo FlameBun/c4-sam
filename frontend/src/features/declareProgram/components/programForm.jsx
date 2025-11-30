@@ -1,11 +1,14 @@
 import { useState, useMemo } from "react";
-import { commitProgramChange } from "../api/commitProgramChange";
+import { addProgram } from "../api/addProgram";
 import { usePrograms } from "../hooks/usePrograms";
 import { MODES } from "../utils/mode";
+import { useQuery } from "@tanstack/react-query";
+import { getStudentDashboard } from "../../studentDashboard/api/getStudentDashboard";
+import toast from "react-hot-toast";
 
 export default function ProgramForm({ selectType }) {
   const mode = MODES[selectType];
-  const { programs, selectedProgram, setSelectedProgram } = usePrograms(mode);
+  const { programs, selectedProgram, setSelectedProgram, selectedDegree, setSelectedDegree } = usePrograms(mode);
 
   const [isCommitting, setIsCommitting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -17,6 +20,15 @@ export default function ProgramForm({ selectType }) {
 
   const isAdd = useMemo(() => mode.startsWith("add"), [mode]);
   const isMajor = useMemo(() => mode.endsWith("major"), [mode]);
+
+  // Get current term from dashboard
+  const { data: dashboardData } = useQuery({
+    queryKey: ["student-dashboard"],
+    queryFn: () => getStudentDashboard(),
+    enabled: isAdd, // Only fetch if adding a program
+  });
+
+  const currentTerm = dashboardData?.term || { semester: "Fall", year: 2025 };
 
   const headerText = isAdd
     ? `Add a ${isMajor ? "major" : "minor"}`
@@ -39,30 +51,55 @@ export default function ProgramForm({ selectType }) {
       setFieldError("Please choose a program first.");
       return;
     }
+    if (isAdd && isMajor && !selectedDegree) {
+      setFieldError("Please choose a degree first.");
+      return;
+    }
     setFieldError("");
     setConfirmOpen(true);
   };
 
   const onPrimary = async () => {
+    if (!isAdd) {
+      // Drop functionality not implemented yet
+      toast.error("Drop functionality is not yet implemented");
+      setConfirmOpen(false);
+      return;
+    }
+
     setIsCommitting(true);
     setConfirmOpen(false);
 
-    const requestType = mode;
-    const sourceId = isAdd ? 1 : 2;
-
     try {
-      const response = await commitProgramChange(sourceId, requestType, selectedProgram);
+      const requestData = {
+        programName: selectedProgram,
+        type: isMajor ? "major" : "minor",
+        effectiveTerm: currentTerm,
+      };
 
-      const statusStr = String(response?.status || "").toLowerCase();
-      const ok =
-        response?.ok === true ||
-        response?.success === true ||
-        statusStr === "ok" ||
-        response?.statusCode === 200;
+      if (isMajor) {
+        requestData.degree = selectedDegree;
+      }
+
+      const response = await addProgram(requestData);
+
+      const ok = response?.message === "Success" || response?.code === 200 || response?.code === 201;
 
       setResultOk(ok);
-      setResultMessage(response?.message || (ok ? "Submitted successfully." : "Submission failed."));
+      setResultMessage(response?.message || (ok ? "Request submitted successfully." : "Submission failed."));
       setResultOpen(true);
+      
+      if (ok) {
+        toast.success("Program declaration request submitted successfully");
+      } else {
+        toast.error(response?.message || "Failed to submit request");
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || error.message || "Failed to submit request";
+      setResultOk(false);
+      setResultMessage(errorMessage);
+      setResultOpen(true);
+      toast.error(errorMessage);
     } finally {
       setIsCommitting(false);
     }
@@ -83,19 +120,63 @@ export default function ProgramForm({ selectType }) {
           <p className="ml-2">{headerText}</p>
         </div>
 
-        <div className="ml-4">
-          <select
-            className="mt-1 p-1 block w-[20%] rounded-xl bg-gray-200 text-[14px]"
-            value={selectedProgram || ""}
-            onChange={(e) => setSelectedProgram(e.target.value)}
-          >
-            <option value="">Choose a program</option>
-            {programs.map((program) => (
-              <option key={program} value={program}>
-                {program}
-              </option>
-            ))}
-          </select>
+        <div className="ml-4 space-y-3">
+          <div>
+            <select
+              className="mt-1 p-1 block w-[20%] rounded-xl bg-gray-200 text-[14px]"
+              value={selectedProgram || ""}
+              onChange={(e) => {
+                setSelectedProgram(e.target.value);
+                if (isMajor) {
+                  // Auto-select degree if there's only one option for this program
+                  const matchingPrograms = programs.filter(
+                    (p) => (typeof p === "object" ? p.name : p) === e.target.value
+                  );
+                  if (matchingPrograms.length === 1 && matchingPrograms[0].degree) {
+                    setSelectedDegree(matchingPrograms[0].degree);
+                  } else {
+                    setSelectedDegree(null);
+                  }
+                }
+              }}
+            >
+              <option value="">Choose a program</option>
+              {programs.map((program, index) => {
+                const programName = typeof program === "object" ? program.name : program;
+                const programKey = typeof program === "object" ? `${program.name}-${program.degree || index}` : program;
+                return (
+                  <option key={programKey} value={programName}>
+                    {programName} {isMajor && typeof program === "object" && program.degree ? `(${program.degree})` : ""}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+          {isAdd && isMajor && selectedProgram && (
+            <div>
+              <label className="block text-sm text-gray-700 mb-1">Degree:</label>
+              <select
+                className="mt-1 p-1 block w-[20%] rounded-xl bg-gray-200 text-[14px]"
+                value={selectedDegree || ""}
+                onChange={(e) => setSelectedDegree(e.target.value)}
+              >
+                <option value="">Choose a degree</option>
+                {programs
+                  .filter((p) => (typeof p === "object" ? p.name : p) === selectedProgram)
+                  .map((program, index) => {
+                    if (typeof program === "object" && program.degree) {
+                      return (
+                        <option key={`${program.degree}-${index}`} value={program.degree}>
+                          {program.degree}
+                        </option>
+                      );
+                    }
+                    return null;
+                  })
+                  .filter(Boolean)}
+              </select>
+            </div>
+          )}
           {fieldError && <p className="text-red-600 text-[12px] mt-1">{fieldError}</p>}
         </div>
       </div>

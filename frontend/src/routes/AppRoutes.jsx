@@ -20,6 +20,7 @@ import ProgramChangeRequestsPage from "../features/requests/pages/ProgramChangeR
 import RegistrationSchedule from "../features/registrationSchedule/pages/RegistrationSchedule";
 import DegreeRequirementsPage from "../features/degreeRequirements/pages/DegreeRequirementsPage";
 import DeclareProgramPage from "../features/declareProgram/pages/DeclareProgramPage";
+import MyProgramChangeRequestsPage from "../features/declareProgram/pages/MyProgramChangeRequestsPage";
 
 export default function AppRoutes() {
   // probably group routes BY FEATURE later in the future
@@ -97,6 +98,14 @@ export default function AppRoutes() {
           element={
             <Layout>
               <AcademicHistoryPage />
+            </Layout>
+          }
+        />
+      <Route
+          path="/my-program-requests"
+          element={
+            <Layout>
+              <MyProgramChangeRequestsPage />
             </Layout>
           }
         />
