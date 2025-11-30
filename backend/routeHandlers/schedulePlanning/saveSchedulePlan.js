@@ -39,6 +39,7 @@ function validArguments(req) {
 /**
  * Sanitize a schedule plan by:
  * - removing archived terms
+ * - removing terms from academic history
  * - filtering out planned terms that are after the planned graduation term
  * - filling in units/workload for planned courses:
  *    - if units == 0 and workload == 0, look up course in CourseDao
@@ -51,8 +52,9 @@ function validArguments(req) {
 async function sanitizePlan(plan) {
   if (!plan || typeof plan !== "object") return plan;
 
-  const cleaned = { ...plan };
+  let cleaned = { ...plan };
   delete cleaned._archivedTerms;
+	cleaned.plannedTerms = cleaned.plannedTerms.filter((term) => term.fromAcademicHistory !== true);
 
   const grad = cleaned.plannedGraduationTerm;
   const gradIsValid = isValidTerm(grad);
