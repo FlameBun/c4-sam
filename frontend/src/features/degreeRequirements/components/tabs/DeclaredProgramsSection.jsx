@@ -4,6 +4,7 @@ import Legend from "../Legend";
 import GeneralGraduationRequirements from "../cards/GeneralGraduationRequirements";
 import SbcRequirements from "../cards/SbcRequirements";
 import ProgramRequirements from "../cards/ProgramRequirements";
+import RequirementCard from "../RequirementCard";
 import { useState } from "react";
 
 export default function DeclaredProgramsDegreeRequirementsSection({
@@ -37,20 +38,18 @@ export default function DeclaredProgramsDegreeRequirementsSection({
           />
           <SbcRequirements generalRequirements={generalRequirements} />
           {[...majorDegreeRequirements, ...minorDegreeRequirements].map((degreeRequirements) => (
-            <ProgramRequirements
-              key={degreeRequirements._id}
-              programRequirements={degreeRequirements}
-            />
+            <RequirementCard key={degreeRequirements._id}>
+              <ProgramRequirements programRequirements={degreeRequirements} />
+            </RequirementCard>
           ))}
         </>
       )}
       {view === "admissionReq" &&
         [...majorAdmissionRequirements, ...minorAdmissionRequirements].map(
           (admissionRequirements) => (
-            <ProgramRequirements
-              key={admissionRequirements._id}
-              programRequirements={admissionRequirements}
-            />
+            <RequirementCard key={admissionRequirements._id}>
+              <ProgramRequirements programRequirements={admissionRequirements} />
+            </RequirementCard>
           ),
         )}
     </div>

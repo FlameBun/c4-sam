@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getProgramChangeRequests } from "../api/getProgramChangeRequests";
+import { getAdmissionRequirementsStatus } from "../api/getAdmissionRequirementsStatus";
 import { evaluateProgramChangeRequest } from "../api/evaluateProgramChangeRequest";
 import toast from "react-hot-toast";
+import * as Dialog from "@radix-ui/react-dialog";
+import AdmissionRequirementsModal from "../components/AdmissionRequirementsModal";
 
 export default function ProgramChangeRequestsPage() {
   const [statusFilter, setStatusFilter] = useState("pending");
@@ -11,6 +14,7 @@ export default function ProgramChangeRequestsPage() {
   const [evaluateAction, setEvaluateAction] = useState(null); // 'accept' or 'reject'
   const [evaluateModalOpen, setEvaluateModalOpen] = useState(false);
   const [evaluationNote, setEvaluationNote] = useState("");
+  const [admissionReqSelectedRequest, setAdmissionReqSelectedRequest] = useState(null);
 
   const queryClient = useQueryClient();
 
@@ -23,6 +27,19 @@ export default function ProgramChangeRequestsPage() {
       }),
   });
 
+  const { data: admissionReqStatusData, error: admissionReqStatusQueryError } = useQuery({
+    queryKey: [
+      "program-change-requests",
+      "admission-requirements-status",
+      admissionReqSelectedRequest,
+    ],
+    queryFn: () => getAdmissionRequirementsStatus(admissionReqSelectedRequest),
+    enabled: admissionReqSelectedRequest !== null,
+  });
+
+  console.log(data);
+  console.log(admissionReqSelectedRequest);
+
   const evaluateMutation = useMutation({
     mutationFn: ({ requestId, accepted, requestInfo }) =>
       evaluateProgramChangeRequest(requestId, accepted, evaluationNote),
@@ -33,7 +50,7 @@ export default function ProgramChangeRequestsPage() {
       setSelectedRequest(null);
       setEvaluateAction(null);
       setEvaluationNote("");
-      
+
       // Show appropriate success message
       if (variables.accepted) {
         const programType = requestInfo?.requestedProgram?.type === "major" ? "major" : "minor";
@@ -52,28 +69,26 @@ export default function ProgramChangeRequestsPage() {
               secondary: "#10b981",
             },
             duration: 6000,
-          }
+          },
         );
       } else {
-        toast.success(
-          "Request rejected successfully.",
-          {
-            style: {
-              background: "#f59e0b",
-              color: "#fff",
-              fontSize: "14px",
-            },
-            iconTheme: {
-              primary: "#fff",
-              secondary: "#f59e0b",
-            },
-            duration: 4000,
-          }
-        );
+        toast.success("Request rejected successfully.", {
+          style: {
+            background: "#f59e0b",
+            color: "#fff",
+            fontSize: "14px",
+          },
+          iconTheme: {
+            primary: "#fff",
+            secondary: "#f59e0b",
+          },
+          duration: 4000,
+        });
       }
     },
     onError: (error) => {
-      const errorMessage = error.response?.data?.message || error.message || "Failed to evaluate request";
+      const errorMessage =
+        error.response?.data?.message || error.message || "Failed to evaluate request";
       toast.error(errorMessage, {
         style: {
           background: "#ef4444",
@@ -108,10 +123,14 @@ export default function ProgramChangeRequestsPage() {
     }
   };
 
+  const handleViewAdmissionReqStatus = (requestId) => {
+    setAdmissionReqSelectedRequest(requestId);
+  };
+
   if (isLoading) {
     return (
       <div className="mr-8 ml-15 w-full overflow-y-auto [&::-webkit-scrollbar]:hidden">
-        <div className="flex justify-center items-center h-64">
+        <div className="flex h-64 items-center justify-center">
           <p className="text-gray-500">Loading requests...</p>
         </div>
       </div>
@@ -122,7 +141,7 @@ export default function ProgramChangeRequestsPage() {
     toast.error("Failed to load requests");
     return (
       <div className="mr-8 ml-15 w-full overflow-y-auto [&::-webkit-scrollbar]:hidden">
-        <div className="flex justify-center items-center h-64">
+        <div className="flex h-64 items-center justify-center">
           <p className="text-red-600">Error loading requests</p>
         </div>
       </div>
@@ -133,11 +152,19 @@ export default function ProgramChangeRequestsPage() {
 
   const getStatusBadge = (accepted) => {
     if (accepted === null) {
-      return <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Pending</span>;
+      return (
+        <span className="rounded-full bg-yellow-100 px-2 py-1 text-xs text-yellow-800">
+          Pending
+        </span>
+      );
     } else if (accepted === true) {
-      return <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Accepted</span>;
+      return (
+        <span className="rounded-full bg-green-100 px-2 py-1 text-xs text-green-800">Accepted</span>
+      );
     } else {
-      return <span className="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">Rejected</span>;
+      return (
+        <span className="rounded-full bg-red-100 px-2 py-1 text-xs text-red-800">Rejected</span>
+      );
     }
   };
 
@@ -148,16 +175,16 @@ export default function ProgramChangeRequestsPage() {
 
   return (
     <div className="mr-8 ml-15 w-full overflow-y-auto [&::-webkit-scrollbar]:hidden">
-      <div className="flex justify-between mt-10 mb-3 border-b">
+      <div className="mt-10 mb-3 flex justify-between border-b">
         <h2 className="text-[15px]">PROGRAM CHANGE REQUESTS</h2>
       </div>
 
       {/* Filters */}
       <div className="mt-6 mb-4 flex gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Status:</label>
+          <label className="mb-1 block text-sm font-medium text-gray-700">Status:</label>
           <select
-            className="p-2 rounded-xl bg-gray-200 text-sm"
+            className="rounded-xl bg-gray-200 p-2 text-sm"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -167,9 +194,9 @@ export default function ProgramChangeRequestsPage() {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Type:</label>
+          <label className="mb-1 block text-sm font-medium text-gray-700">Type:</label>
           <select
-            className="p-2 rounded-xl bg-gray-200 text-sm"
+            className="rounded-xl bg-gray-200 p-2 text-sm"
             value={requestTypeFilter}
             onChange={(e) => setRequestTypeFilter(e.target.value)}
           >
@@ -189,28 +216,31 @@ export default function ProgramChangeRequestsPage() {
           {requests.map((request) => (
             <div
               key={request._id}
-              className="border rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow"
+              className="rounded-lg border bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
             >
-              <div className="flex justify-between items-start mb-3">
+              <div className="mb-3 flex items-start justify-between">
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold">
                     {request.requestType === "add" ? "Add" : "Drop"}{" "}
                     {request.requestedProgram?.type === "major" ? "Major" : "Minor"}
                   </h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Program: <span className="font-medium">{request.requestedProgram?.programName}</span>
+                  <p className="mt-1 text-sm text-gray-600">
+                    Program:{" "}
+                    <span className="font-medium">{request.requestedProgram?.programName}</span>
                     {request.requestedProgram?.degree && (
                       <span className="ml-2">({request.requestedProgram.degree})</span>
                     )}
                   </p>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Student: {request.requestingStudent?.name?.first} {request.requestingStudent?.name?.last} (SBU ID: {request.requestingStudent?.sbuId})
+                  <p className="mt-1 text-sm text-gray-600">
+                    Student: {request.requestingStudent?.name?.first}{" "}
+                    {request.requestingStudent?.name?.last} (SBU ID:{" "}
+                    {request.requestingStudent?.sbuId})
                   </p>
                 </div>
                 {getStatusBadge(request.accepted)}
               </div>
 
-              <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mt-4">
+              <div className="mt-4 grid grid-cols-2 gap-4 text-sm text-gray-600">
                 <div>
                   <span className="font-medium">Submitted:</span> {formatDate(request.createdAt)}
                 </div>
@@ -222,33 +252,56 @@ export default function ProgramChangeRequestsPage() {
                 )}
                 {request.updatedAt && request.accepted !== null && (
                   <div>
-                    <span className="font-medium">Evaluated on:</span> {formatDate(request.updatedAt)}
+                    <span className="font-medium">Evaluated on:</span>{" "}
+                    {formatDate(request.updatedAt)}
                   </div>
                 )}
               </div>
 
               {request.requestToTransferIntoCeas && (
-                <div className="mt-3 p-2 bg-blue-50 rounded text-sm text-blue-800">
+                <div className="mt-3 rounded bg-blue-50 p-2 text-sm text-blue-800">
                   <span className="font-medium">Note:</span> This is a CEAS transfer request.
                 </div>
               )}
 
               {request.accepted === null && (
-                <div className="mt-4 flex gap-2">
-                  <button
-                    className="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 disabled:opacity-50 text-sm"
-                    onClick={() => handleEvaluate(request, "accept")}
-                    disabled={evaluateMutation.isPending}
-                  >
-                    Accept
-                  </button>
-                  <button
-                    className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 disabled:opacity-50 text-sm"
-                    onClick={() => handleEvaluate(request, "reject")}
-                    disabled={evaluateMutation.isPending}
-                  >
-                    Reject
-                  </button>
+                <div className="mt-4 flex items-center justify-between">
+                  <div className="flex gap-2">
+                    <button
+                      className="cursor-pointer rounded-xl bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700 disabled:opacity-50"
+                      onClick={() => handleEvaluate(request, "accept")}
+                      disabled={evaluateMutation.isPending}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      className="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700 disabled:opacity-50"
+                      onClick={() => handleEvaluate(request, "reject")}
+                      disabled={evaluateMutation.isPending}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                  {request.requestType === "add" && (
+                    <Dialog.Root>
+                      <Dialog.Trigger asChild={true}>
+                        <button
+                          className="cursor-pointer rounded-xl bg-gray-200 px-4 py-2 text-sm hover:bg-gray-300"
+                          onClick={() => handleViewAdmissionReqStatus(request._id)}
+                        >
+                          View Admission Requirements Status
+                        </button>
+                      </Dialog.Trigger>
+                      <Dialog.Portal>
+                        <Dialog.Overlay className="fixed inset-0 bg-black/50" />
+                        <AdmissionRequirementsModal
+                          student={request.requestingStudent}
+                          admissionRequirements={admissionReqStatusData?.admissionReq ?? null}
+                          error={admissionReqStatusQueryError}
+                        />
+                      </Dialog.Portal>
+                    </Dialog.Root>
+                  )}
                 </div>
               )}
             </div>
@@ -271,32 +324,33 @@ export default function ProgramChangeRequestsPage() {
           <div
             role="dialog"
             aria-modal="true"
-            className="relative bg-white rounded-xl shadow-xl w-[90%] max-w-md"
+            className="relative w-[90%] max-w-md rounded-xl bg-white shadow-xl"
           >
-            <div className="px-5 py-3 border-b">
+            <div className="border-b px-5 py-3">
               <h3 className="text-base font-semibold text-gray-900">
                 Confirm {evaluateAction === "accept" ? "Acceptance" : "Rejection"}
               </h3>
             </div>
             <div className="p-5">
-              <p className="text-sm text-gray-900 mb-4">
-                Are you sure you want to {evaluateAction === "accept" ? "accept" : "reject"} this request?
+              <p className="mb-4 text-sm text-gray-900">
+                Are you sure you want to {evaluateAction === "accept" ? "accept" : "reject"} this
+                request?
               </p>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="mb-1 block text-sm font-medium text-gray-700">
                   Note (optional):
                 </label>
                 <textarea
-                  className="w-full p-2 border rounded-lg text-sm"
+                  className="w-full rounded-lg border p-2 text-sm"
                   rows="3"
                   value={evaluationNote}
                   onChange={(e) => setEvaluationNote(e.target.value)}
                   placeholder="Add a note about this evaluation..."
                 />
               </div>
-              <div className="mt-4 flex gap-3 justify-end">
+              <div className="mt-4 flex justify-end gap-3">
                 <button
-                  className="px-3 py-2 rounded-xl bg-gray-200 hover:cursor-pointer"
+                  className="rounded-xl bg-gray-200 px-3 py-2 hover:cursor-pointer"
                   onClick={() => {
                     setEvaluateModalOpen(false);
                     setSelectedRequest(null);
@@ -307,7 +361,7 @@ export default function ProgramChangeRequestsPage() {
                   Cancel
                 </button>
                 <button
-                  className={`px-3 py-2 rounded-xl text-white hover:cursor-pointer disabled:opacity-50 ${
+                  className={`rounded-xl px-3 py-2 text-white hover:cursor-pointer disabled:opacity-50 ${
                     evaluateAction === "accept" ? "bg-green-600" : "bg-red-600"
                   }`}
                   onClick={confirmEvaluate}

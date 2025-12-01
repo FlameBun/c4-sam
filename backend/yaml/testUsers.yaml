@@ -126,7 +126,8 @@ students:
     - {class_id: 23456, department: AMS, course_num: 151, section: 01, semester: Spring, year: 2021, credits: 3, GPNC: null, grade: A-}
     - {class_id: 14903, department: AMS, course_num: 151, section: 01, semester: Spring, year: 2020, credits: 3, GPNC: null, grade: B+}
     - {class_id: 34567, department: CSE, course_num: 214, section: 02, semester: SummerI, year: 2020, credits: 4, GPNC: B, grade: P}
-    - {class_id: 45678, department: AMS, course_num: 261, section: 01, semester: Fall, year: 2025, credits: 3, GPNC: null, grade: null}
+    - {class_id: 45678, department: AMS, course_num: 261, section: 01, semester: Fall, year: 2025, credits: 3, GPNC: null, grade: B+}
+    - {class_id: 45678, department: AMS, course_num: 210, section: 01, semester: Fall, year: 2025, credits: 3, GPNC: null, grade: A-}
     - {class_id: 56789, department: CSE, course_num: 220, section: R01, semester: Spring, year: 2026, credits: 4, GPNC: null, grade: null}
     - {class_id: 85429, department: AAS, course_num: 110, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: C+}
     - {class_id: 93729, department: AAS, course_num: 201, section: "01", semester: Fall, year: 2025, credits: 3, GPNC: null, grade: D}

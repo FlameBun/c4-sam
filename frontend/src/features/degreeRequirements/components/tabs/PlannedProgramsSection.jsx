@@ -2,6 +2,7 @@ import PlannedProgramsHeader from "../PlannedProgramsHeader";
 import ProgramRequirements from "../cards/ProgramRequirements";
 import ButtonGroup from "../ButtonGroup";
 import Legend from "../Legend";
+import RequirementCard from "../RequirementCard";
 import { useState } from "react";
 
 export default function PlannedProgramsDegreeRequirementsSection({
@@ -30,18 +31,16 @@ export default function PlannedProgramsDegreeRequirementsSection({
         <>
           {view === "degreeReq" &&
             [...majorDegreeRequirements, ...minorDegreeRequirements].map((degreeRequirements) => (
-              <ProgramRequirements
-                key={degreeRequirements._id}
-                programRequirements={degreeRequirements}
-              />
+              <RequirementCard key={degreeRequirements._id}>
+                <ProgramRequirements programRequirements={degreeRequirements} />
+              </RequirementCard>
             ))}
           {view === "admissionReq" &&
             [...majorAdmissionRequirements, ...minorAdmissionRequirements].map(
               (admissionRequirements) => (
-                <ProgramRequirements
-                  key={admissionRequirements._id}
-                  programRequirements={admissionRequirements}
-                />
+                <RequirementCard key={admissionRequirements._id}>
+                  <ProgramRequirements programRequirements={admissionRequirements} />
+                </RequirementCard>
               ),
             )}
         </>
