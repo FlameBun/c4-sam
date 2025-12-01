@@ -36,7 +36,7 @@ export async function getStudentClassSchedule(req, res) {
     }));
 
     const enrolledCourses = await Course.find({ $or: subjectEnrolledCourseNumPairs })
-      .select("_id title subject courseNum")
+      .select("_id title subject courseNum version")
       .lean();
 
     // Populate each class with its appropriate course title, or null if the appropriate course
@@ -92,7 +92,7 @@ export async function getStudentClassSchedule(req, res) {
     }));
 
     const waitlistCourses = await Course.find({ $or: subjectWaitlistCourseNumPairs })
-      .select("_id title subject courseNum")
+      .select("_id title subject courseNum version")
       .lean();
 
     // Populate each class with its appropriate course title, or null if the appropriate course
