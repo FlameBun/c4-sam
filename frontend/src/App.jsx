@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
 import AppRoutes from "./routes/AppRoutes";
 import AuthContextProvider from "./contexts/AuthContextProvider";
+import TermContextProvider from "./contexts/TermContextProvider";
 
 // Query client shared by ALL components; all components have access to the same cached data
 const queryClient = new QueryClient({
@@ -18,10 +19,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthContextProvider>
-        <BrowserRouter>
-          <Toaster position="bottom-right" />
-          <AppRoutes />
-        </BrowserRouter>
+        <TermContextProvider>
+          <BrowserRouter>
+            <Toaster position="bottom-right" />
+            <AppRoutes />
+          </BrowserRouter>
+        </TermContextProvider>
       </AuthContextProvider>
     </QueryClientProvider>
   );
