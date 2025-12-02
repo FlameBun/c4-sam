@@ -1,5 +1,5 @@
-import PlannedProgramsHeader from "../PlannedProgramsHeader";
-import SecondaryHeader from "../SecondaryHeader";
+import PlannedProgramsHeader from "../headers/PlannedProgramsHeader";
+import SecondaryHeader from "../headers/SecondaryHeader";
 import ProgramRequirements from "../cards/ProgramRequirements";
 import RequirementCard from "../RequirementCard";
 import { useState } from "react";

@@ -1,5 +1,5 @@
-import DeclaredProgramsHeader from "../DeclaredProgramsHeader";
-import SecondaryHeader from "../SecondaryHeader";
+import DeclaredProgramsHeader from "../headers/DeclaredProgramsHeader";
+import SecondaryHeader from "../headers/SecondaryHeader";
 import GeneralGraduationRequirements from "../cards/GeneralGraduationRequirements";
 import SbcRequirements from "../cards/SbcRequirements";
 import ProgramRequirements from "../cards/ProgramRequirements";

@@ -1,12 +1,12 @@
-import ButtonGroup from "./ButtonGroup";
-import Legend from "./Legend";
+import ButtonGroup from "../ButtonGroup";
+import Legend from "../Legend";
 import toast from "react-hot-toast";
 import { useParams } from "react-router-dom";
 import { useState, useContext } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AuthContext } from "../../../contexts/AuthContext";
-import { waiveDegreeReq } from "../api/waiveDegreeReq";
-import { unwaiveDegreeReq } from "../api/unwaiveDegreeReq";
+import { AuthContext } from "../../../../contexts/AuthContext";
+import { waiveDegreeReq } from "../../api/waiveDegreeReq";
+import { unwaiveDegreeReq } from "../../api/unwaiveDegreeReq";
 
 export default function SecondaryHeader({ view, setView, sectionType }) {
   const { authUser } = useContext(AuthContext);
