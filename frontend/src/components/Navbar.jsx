@@ -187,7 +187,15 @@ function Navbar({ role, mode, student }) {
             <div>
               <button
                 className="mt-5 mb-8 flex cursor-pointer items-center gap-1 pl-5 text-[13px] text-white"
-                onClick={() => navigate("/search/users/students")}
+                onClick={() =>
+                  navigate(
+                    role === "registrar"
+                      ? "/search/users/students"
+                      : role === "academic_advisor"
+                        ? "/search/students"
+                        : "",
+                  )
+                }
               >
                 <IoIosArrowBack />
                 <p>User Search</p>
