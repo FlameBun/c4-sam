@@ -5,13 +5,15 @@ import { LiaEditSolid } from "react-icons/lia";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FaRegCircleCheck } from "react-icons/fa6";
 import WaitlistIcon from "../assets/WaitlistIcon";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
 import { getRegistrationHolds } from "../api/getRegistrationHolds";
+import { AuthContext } from "../../../contexts/AuthContext";
 
 export default function EnrollmentSection() {
+  const { authUser } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const [enrollmentDate, setEnrollmentDate] = useState(null);
@@ -25,8 +27,8 @@ export default function EnrollmentSection() {
   console.log(classes);
 
   const { data: holds, isFetching: isHoldsLoading } = useQuery({
-    queryKey: ["registration-holds"],
-    queryFn: () => getRegistrationHolds(),
+    queryKey: ["registration-holds", authUser._id],
+    queryFn: () => getRegistrationHolds(authUser._id),
   });
 
   console.log(holds);
@@ -140,7 +142,6 @@ export default function EnrollmentSection() {
             </button>
           </div>
 
-          {/* sample data */}
           {isClassLoading ? (
             <div>Loading...</div>
           ) : (
@@ -304,7 +305,7 @@ export default function EnrollmentSection() {
           <div className="mt-8 border-b text-[15px]">REGISTRATION HOLDS</div>
           <div className="h-[22vh] overflow-y-auto">
             {!isHoldsLoading &&
-              (holds.holds.length > 0 ? (
+              (holds?.holds?.length > 0 ? (
                 holds?.holds?.map(({ _doc }) => {
                   const { formattedDate, formattedTime } = formatDateTime(_doc.createdAt);
 

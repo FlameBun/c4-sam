@@ -14,12 +14,20 @@ export async function getStudentDashboard(req, res) {
   try {
     // authUser is the requesting student user
     const { authUser } = req;
+    const { studentId } = req.params;
+
+    let targetStudentId;
+    if (authUser.role === "student") {
+      targetStudentId = authUser._id;
+    } else {
+      targetStudentId = studentId;
+    }
 
     const currentTerm = await getCurrentTerm();
 
     // (TP: ChatGPT) Query for student info and unknown classes for the current term
     const studentDataQuery = Student.aggregate([
-      { $match: { _id: new Types.ObjectId(authUser._id) } },
+      { $match: { _id: new Types.ObjectId(targetStudentId) } },
       {
         $project: {
           _id: 0,
@@ -72,7 +80,7 @@ export async function getStudentDashboard(req, res) {
 
     // Query for classes the student is enrolled in for the current term
     const classesQuery = await ClassModel.find({
-      "enrolledStudents.student": authUser._id,
+      "enrolledStudents.student": targetStudentId,
       "term.year": currentTerm.year,
       "term.semester": currentTerm.semester,
     })

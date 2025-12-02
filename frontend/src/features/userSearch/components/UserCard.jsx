@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { AuthContext } from "../../../contexts/AuthContext";
 import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { placeRegistrationHold } from "../api/placeRegistrationHold";
@@ -9,6 +10,7 @@ import { exportUser } from "../api/exportUser";
 
 export default function UserCard({ user, role }) {
   const { authUser } = useContext(AuthContext);
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const placeHoldMutation = useMutation({
@@ -88,7 +90,10 @@ export default function UserCard({ user, role }) {
                   </button>
                 )}
 
-                <button className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
+                <button
+                  className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                  onClick={() => navigate(`/students/${user._id}/overview`)}
+                >
                   View Profile
                 </button>
               </>

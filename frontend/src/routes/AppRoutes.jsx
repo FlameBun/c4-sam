@@ -21,6 +21,7 @@ import RegistrationSchedule from "../features/registrationSchedule/pages/Registr
 import DegreeRequirementsPage from "../features/degreeRequirements/pages/DegreeRequirementsPage";
 import DeclareProgramPage from "../features/declareProgram/pages/DeclareProgramPage";
 import MyProgramChangeRequestsPage from "../features/declareProgram/pages/MyProgramChangeRequestsPage";
+import StudentProfilePage from "../features/studentProfile/pages/StudentProfilePage";
 
 export default function AppRoutes() {
   return (
@@ -95,7 +96,7 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-      <Route
+        <Route
           path="/my-program-requests"
           element={
             <Layout>
@@ -184,6 +185,18 @@ export default function AppRoutes() {
         {/*
         <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
         */}
+      </Route>
+
+      {/* shared student profile route for registrars and advisors */}
+      <Route element={<ProtectedRoute allowedRoles={["academic_advisor", "registrar"]} />}>
+        <Route path="/students/:studentId" element={<StudentProfilePage />}>
+          {/* default tab */}
+          <Route index element={<DashboardPage />} />
+
+          <Route path="overview" element={<DashboardPage />} />
+          <Route path="degree-requirements/:tab" element={<DegreeRequirementsPage />} />
+          <Route path="academic-history" element={<AcademicHistoryPage />} />
+        </Route>
       </Route>
 
       {/* shared authenticated routes */}
