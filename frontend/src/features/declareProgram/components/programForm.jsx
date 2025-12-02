@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useContext } from "react";
 import { addProgram } from "../api/addProgram";
 import { dropProgram } from "../api/dropProgram";
 import { usePrograms } from "../hooks/usePrograms";
@@ -6,6 +6,7 @@ import { MODES } from "../utils/mode";
 import { useQuery } from "@tanstack/react-query";
 import { getStudentDashboard } from "../../studentDashboard/api/getStudentDashboard";
 import toast from "react-hot-toast";
+import { AuthContext } from "../../../contexts/AuthContext";
 
 export default function ProgramForm({ selectType }) {
   const mode = MODES[selectType];
@@ -21,15 +22,20 @@ export default function ProgramForm({ selectType }) {
 
   const isAdd = useMemo(() => mode.startsWith("add"), [mode]);
   const isMajor = useMemo(() => mode.endsWith("major"), [mode]);
+  
+  const { authUser } = useContext(AuthContext);
 
   // Get current term from dashboard (needed for both add and drop)
   const { data: dashboardData } = useQuery({
     queryKey: ["student-dashboard"],
-    queryFn: () => getStudentDashboard(),
+    queryFn: () => getStudentDashboard(authUser.role === "student" ? authUser._id : studentId),
   });
+
+  console.log('dashboard data -----', dashboardData)
 
   const currentTerm = dashboardData?.term || { semester: "Fall", year: 2025 };
   const student = dashboardData?.student;
+  console.log(student)
 
   const headerText = isAdd
     ? `Add a ${isMajor ? "major" : "minor"}`
@@ -217,8 +223,8 @@ export default function ProgramForm({ selectType }) {
             >
               <option value="">Choose a program</option>
               {programs.map((program, index) => {
-                const programName = program.name ?? program;
                 
+                const programName = program.name ?? program;
                 if (isAdd) {
                   // For add mode, programs are objects with name and degree
                   const programKey = `${program.name}-${program.degree || index}`;
