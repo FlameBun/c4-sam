@@ -7,10 +7,11 @@ import ProgramRequirements from "../cards/ProgramRequirements";
 import RequirementCard from "../RequirementCard";
 import toast from "react-hot-toast";
 import { useParams } from "react-router-dom";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { waiveDegreeReq } from "../../api/waiveDegreeReq";
+import { AuthContext } from "../../../../contexts/AuthContext";
 
 export default function DeclaredProgramsDegreeRequirementsSection({
   majors,
@@ -21,6 +22,8 @@ export default function DeclaredProgramsDegreeRequirementsSection({
   majorAdmissionRequirements,
   minorAdmissionRequirements,
 }) {
+  const { authUser } = useContext(AuthContext);
+
   const { studentId } = useParams();
 
   const [view, setView] = useState("degreeReq");
@@ -160,7 +163,7 @@ export default function DeclaredProgramsDegreeRequirementsSection({
           <div>Requirements:</div>
           <ButtonGroup view={view} setView={setView} sectionType="declared" />
         </div>
-        {studentId && (
+        {studentId && authUser.role === "registrar" && (
           // Waive degree requirement UI for registrars and academic advisors
           <div className="grid grid-cols-[min-content_52px_52px] gap-x-2 gap-y-0.5">
             <div></div>
