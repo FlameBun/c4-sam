@@ -1,4 +1,4 @@
-import StaticProgramList from "./StaticProgramList";
+import StaticProgramList from "../StaticProgramList";
 
 export default function DeclaredProgramsHeader({ majors, minors }) {
   return (

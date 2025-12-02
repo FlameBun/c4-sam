@@ -57,6 +57,18 @@ const admissionRequirementsSchema = new Schema(
               required: true,
               default: false,
             },
+            /**
+             * `transferCoursesAllowed` is true only if this requirement is allowed to be satisfied
+             * using transfer courses.
+             *
+             * NOTE: A requirement of any type can have this field, but they must be a top-level
+             * requirement, not one that is nested.
+             */
+            transferCoursesAllowed: {
+              type: Boolean,
+              required: true,
+              default: true,
+            },
           },
           { discriminatorKey: "type", _id: false }
         ),

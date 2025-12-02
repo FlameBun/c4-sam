@@ -9,7 +9,6 @@ import { AuthContext } from "../../../contexts/AuthContext";
 
 export default function UsersPage() {
   const { authUser } = useContext(AuthContext);
-  console.log(authUser.role);
 
   const { role } = useParams();
 

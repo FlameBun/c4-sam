@@ -14,8 +14,17 @@ export async function getStudentAcademicHistory(req, res) {
   try {
     // authUser is the requesting student user
     const { authUser } = req;
-    const history = await UserDao.getStudentAcademicHistory(authUser._id);
-		Result.success(res, StatusCodes.OK, "Success", history);
+    const { studentId } = req.params;
+
+    let targetStudentId;
+    if (authUser.role === "student") {
+      targetStudentId = authUser._id;
+    } else {
+      targetStudentId = studentId;
+    }
+
+    const history = await UserDao.getStudentAcademicHistory(targetStudentId);
+    Result.success(res, StatusCodes.OK, "Success", history);
   } catch (error) {
     logger.error(error);
     Result.failure(

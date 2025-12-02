@@ -34,7 +34,11 @@ registrationRouter.post("/classes/drop", authorize(["student"]), dropEnrolledCla
 registrationRouter.post("/courses/add-by-prefix", addCoursesByPrefix);
 
 // Fetch student's registration holds
-registrationRouter.get("/holds", authorize(["student"]), getRegistrationHolds);
+registrationRouter.get(
+  "/holds/:studentId",
+  authorize(["student", "registrar", "academic_advisor"]),
+  getRegistrationHolds
+);
 
 // Add financial/advising hold to the specified student
 registrationRouter.post(

@@ -13,7 +13,7 @@ import * as Popover from "@radix-ui/react-popover";
  */
 export default function ProgramRequirements({ programRequirements }) {
   return (
-    <RequirementCard>
+    <>
       <div className="mb-6">
         <div className="flex items-center gap-3">
           <h2 className="text-xl font-bold">
@@ -31,19 +31,20 @@ export default function ProgramRequirements({ programRequirements }) {
             "minorDegreeRequirements",
             "majorAdmissionRequirements",
             "minorAdmissionRequirements",
-          ].includes(programRequirements.type) && (
-            <div
-              className={`border px-2.5 py-0.5 text-xs ${
-                programRequirements.status === "unsatisfied"
-                  ? "text-red-700"
-                  : programRequirements.status === "pending"
-                    ? "text-blue-500"
-                    : "text-green-700"
-              }`}
-            >
-              {programRequirements.status.toUpperCase()}
-            </div>
-          )}
+          ].includes(programRequirements.type) &&
+            programRequirements.requirements.length > 0 && (
+              <div
+                className={`border px-2.5 py-0.5 text-xs ${
+                  programRequirements.status === "unsatisfied"
+                    ? "text-red-700"
+                    : programRequirements.status === "pending"
+                      ? "text-blue-500"
+                      : "text-green-700"
+                }`}
+              >
+                {programRequirements.status.toUpperCase()}
+              </div>
+            )}
         </div>
         <div className="text-sm text-gray-600">
           {[
@@ -73,7 +74,7 @@ export default function ProgramRequirements({ programRequirements }) {
         "majorAdmissionRequirements",
         "minorDegreeRequirements",
         "minorAdmissionRequirements",
-      ].includes(programRequirements.type) ? (
+      ].includes(programRequirements.type) && programRequirements.requirements.length > 0 ? (
         <div className="grid grid-cols-[2.5fr_1.2fr_1.75fr_0.6fr_0.6fr_0.8fr] text-sm">
           <h3 className="px-4 py-3.5 font-bold"></h3>
           <h3 className="px-4 py-3.5 font-bold">Course</h3>
@@ -112,7 +113,7 @@ export default function ProgramRequirements({ programRequirements }) {
             : "There are no additional admission requirements for this program."}
         </div>
       )}
-    </RequirementCard>
+    </>
   );
 }
 

@@ -32,12 +32,16 @@ export default function ClassRow({ sbuClass }) {
         {formatDate(sbuClass.startDate)} - {formatDate(sbuClass.endDate)}
       </div>
       <div className="text-center">{sbuClass.credits}</div>
-      <div className="text-center">
-        {sbuClass.numEnrolled < sbuClass.enrolledCapacity
-          ? "Open"
-          : sbuClass.numWaitlist < sbuClass.waitlistCapacity
-            ? "Waitlist"
-            : "Full"}
+      <div className="flex justify-center">
+        <div
+          className={`h-[14px] w-[14px] rounded-full ${
+            sbuClass.enrolledStudents.length < sbuClass.enrolledCapacity
+              ? "bg-[#11FF00]"
+              : sbuClass.waitlist.length < sbuClass.waitlistCapacity
+                ? "bg-[#FFBB4D]"
+                : "bg-[#6b000d]"
+          }`}
+        ></div>
       </div>
     </>
   );

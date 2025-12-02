@@ -2,11 +2,11 @@ import Select from "react-select";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { useContext } from "react";
-import { AuthContext } from "../../../contexts/AuthContext";
-import { getPrograms } from "../api/getPrograms";
-import { setPlannedMajors } from "../api/setPlannedMajors";
-import { setPlannedMinors } from "../api/setPlannedMinors";
-import StaticProgramList from "./StaticProgramList";
+import { AuthContext } from "../../../../contexts/AuthContext";
+import { getPrograms } from "../../api/getPrograms";
+import { setPlannedMajors } from "../../api/setPlannedMajors";
+import { setPlannedMinors } from "../../api/setPlannedMinors";
+import StaticProgramList from "../StaticProgramList";
 
 export default function PlannedProgramsHeader({ plannedMajors, plannedMinors }) {
   const { authUser } = useContext(AuthContext);
@@ -88,7 +88,8 @@ function ModifiableProgramList({ type, plannedPrograms, offeredPrograms }) {
   const mutation = useMutation({
     mutationFn: ({ type, programs }) =>
       type === "major" ? setPlannedMajors(programs) : setPlannedMinors(programs),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["degreeAdmissionRequirements"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["degreeAdmissionRequirements", undefined] }),
   });
 
   const handleOptionChange = (selectedOptions) => {

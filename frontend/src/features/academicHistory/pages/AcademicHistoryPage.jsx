@@ -1,12 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
+import { useContext } from "react";
+import { useParams } from "react-router-dom";
+import { AuthContext } from "../../../contexts/AuthContext";
 import { getStudentAcademicHistory } from "../api/getStudentAcademicHistory";
 import { gradeToPointValueMap } from "../../../../../backend/services/gradeToPointValueMap";
 import TermClassCard from "../components/TermClassCard";
 
 export default function AcademicHistoryPage() {
+  const { authUser } = useContext(AuthContext);
+  const { studentId } = useParams();
+
   const { data, isFetching } = useQuery({
-    queryKey: ["student-academic-history"],
-    queryFn: () => getStudentAcademicHistory(),
+    queryKey: ["student-academic-history", studentId],
+    queryFn: () =>
+      getStudentAcademicHistory(authUser.role === "student" ? authUser._id : studentId),
   });
 
   console.log(data);

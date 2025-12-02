@@ -10,10 +10,15 @@ import AcademicHistoryIcon from "../assets/navbarIcons/AcademicHistoryIcon";
 import { MdBookmarkBorder } from "react-icons/md";
 import { LuPenTool } from "react-icons/lu";
 import { GrDocumentText } from "react-icons/gr";
+import { IoIosArrowBack } from "react-icons/io";
+import { HiOutlineUserCircle } from "react-icons/hi2";
+import { useNavigate } from "react-router-dom";
 
 import NavItem from "./navbarSections/NavItem";
 
-function Navbar({ role }) {
+function Navbar({ role, mode, student }) {
+  const navigate = useNavigate();
+
   const navbarSections = {
     registrar: [
       {
@@ -151,22 +156,87 @@ function Navbar({ role }) {
     ],
   };
 
+  const navbarProfileSections = student
+    ? [
+        {
+          label: "OVERVIEW",
+          icon: DashboardIcon,
+          path: `/students/${student._id}/overview`,
+          pathPrefix: `/students/${student._id}/overview`,
+        },
+        {
+          label: "DEGREE REQUIREMENTS",
+          icon: DegreeRequirementsIcon,
+          path: `/students/${student._id}/degree-requirements/declared`,
+          pathPrefix: `/students/${student._id}/degree-requirements`,
+        },
+        {
+          label: "ACADEMIC HISTORY",
+          icon: AcademicHistoryIcon,
+          path: `/students/${student._id}/academic-history`,
+          pathPrefix: `/students/${student._id}/academic-history`,
+        },
+      ]
+    : [];
+
   return (
     <>
       <div className="flex">
         <div className="w-[200px] grow rounded-tr-[22.5px] bg-[#6B000d]">
-          <div className="py-10 text-[13.5px] text-white">
-            {navbarSections[role].map((section) => (
-              <NavItem
-                key={section.path}
-                path={section.path}
-                pathPrefix={section.pathPrefix}
-                section={section.label}
-                icon={section.icon}
-                iconClassName={section.iconClassName}
-              />
-            ))}
-          </div>
+          {mode === "studentProfile" && student ? (
+            <div>
+              <button
+                className="mt-5 mb-8 flex cursor-pointer items-center gap-1 pl-5 text-[13px] text-white"
+                onClick={() =>
+                  navigate(
+                    role === "registrar"
+                      ? "/search/users/students"
+                      : role === "academic_advisor"
+                        ? "/search/students"
+                        : "",
+                  )
+                }
+              >
+                <IoIosArrowBack />
+                <p>User Search</p>
+              </button>
+
+              <div className="flex flex-col items-center gap-y-[6px] text-[15px] text-white">
+                <HiOutlineUserCircle className="h-[100px] w-[100px]" />
+                <p className="my-2 text-xs">UNDERGRADUATE</p>
+                <p>
+                  {student.name.first} {student.name.last}
+                </p>
+                <p>{student.sbuId}</p>
+                <p>Standing: {student.classStanding}</p>
+              </div>
+
+              <div className="py-10 text-[13.5px] text-white">
+                {navbarProfileSections.map((section) => (
+                  <NavItem
+                    key={section.path}
+                    path={section.path}
+                    pathPrefix={section.pathPrefix}
+                    section={section.label}
+                    icon={section.icon}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="py-10 text-[13.5px] text-white">
+              {navbarSections[role].map((section) => (
+                <NavItem
+                  key={section.path}
+                  path={section.path}
+                  pathPrefix={section.pathPrefix}
+                  section={section.label}
+                  icon={section.icon}
+                  iconClassName={section.iconClassName}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </>
