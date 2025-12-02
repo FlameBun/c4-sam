@@ -38,8 +38,8 @@ export default function ClassRow({ sbuClass }) {
             sbuClass.enrolledStudents.length < sbuClass.enrolledCapacity
               ? "bg-[#11FF00]"
               : sbuClass.waitlist.length < sbuClass.waitlistCapacity
-                ? "bg-[#6b000d]"
-                : "bg-[#FFBB4D]"
+                ? "bg-[#FFBB4D]"
+                : "bg-[#6b000d]"
           }`}
         ></div>
       </div>
