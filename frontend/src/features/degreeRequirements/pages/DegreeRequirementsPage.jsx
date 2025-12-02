@@ -32,7 +32,7 @@ export default function DegreeRequirementsPage() {
       : "/degree-requirements";
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["degreeAdmissionRequirements"],
+    queryKey: ["degreeAdmissionRequirements", studentId],
     queryFn: () =>
       getDegreeAdmissionRequirementsStatus(authUser.role === "student" ? authUser._id : studentId),
     enabled: activeTabLabel !== null,

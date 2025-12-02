@@ -7,7 +7,6 @@ import { getCurrentTerm } from "../../services/termUtils.js";
 export async function fetchCurrentTerm(req, res) {
   try {
     const currentTerm = await getCurrentTerm();
-    logger.debug(currentTerm);
 
     Result.success(res, StatusCodes.OK, ShareMessages.SUCCESS, {
       currentTerm,
