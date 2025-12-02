@@ -5,6 +5,7 @@ import { dropProgram } from "../routeHandlers/programChangeRequest/dropProgram.j
 import { getProgramChangeRequests } from "../routeHandlers/programChangeRequest/getProgramChangeRequests.js";
 import { evaluateProgramChangeRequest } from "../routeHandlers/programChangeRequest/evaluateProgramChangeRequest.js";
 import { getStudentProgramChangeRequests } from "../routeHandlers/programChangeRequest/getStudentProgramChangeRequests.js";
+import { getAdmissionRequirementsStatus } from "../routeHandlers/programChangeRequest/getAdmissionRequirementsStatus.js";
 
 const programChangeRequestRouter = express.Router();
 
@@ -21,6 +22,17 @@ programChangeRequestRouter.get("/student", authorize(["student"]), getStudentPro
 programChangeRequestRouter.get("/", authorize(["academic_advisor"]), getProgramChangeRequests);
 
 // Advisors: Evaluate (accept/reject) a program change request
-programChangeRequestRouter.put("/:requestId/evaluate", authorize(["academic_advisor"]), evaluateProgramChangeRequest);
+programChangeRequestRouter.put(
+  "/:requestId/evaluate",
+  authorize(["academic_advisor"]),
+  evaluateProgramChangeRequest
+);
+
+// Advisors: View a student's admission requirement status for a program add request
+programChangeRequestRouter.get(
+  "/:requestId/admission-requirements",
+  authorize(["academic_advisor"]),
+  getAdmissionRequirementsStatus
+);
 
 export default programChangeRequestRouter;

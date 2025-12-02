@@ -124,7 +124,7 @@ export async function registerClasses(req, res) {
         // Check if class is full
         if (currentClass.enrolledStudents.length >= currentClass.enrolledCapacity) {
           // Calculate waitlist capacity as 20% of room capacity (enrolledCapacity)
-          const calculatedWaitlistCapacity = Math.floor(currentClass.enrolledCapacity * 0.20);
+          const calculatedWaitlistCapacity = Math.ceil(currentClass.enrolledCapacity * 0.20);
           const effectiveWaitlistCapacity = Math.max(currentClass.waitlistCapacity, calculatedWaitlistCapacity);
           const hasWaitlistRoom = currentClass.waitlist.length < effectiveWaitlistCapacity;
           

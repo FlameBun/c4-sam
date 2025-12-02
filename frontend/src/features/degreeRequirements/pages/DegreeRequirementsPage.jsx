@@ -7,8 +7,10 @@ import DeclaredProgramsSection from "../components/tabs/DeclaredProgramsSection"
 import PlannedProgramsSection from "../components/tabs/PlannedProgramsSection";
 import { getDegreeAdmissionRequirementsStatus } from "../api/getDegreeAdmissionRequirements";
 
-export default function DegreeRequirementsPage(studentId) {
-  const { tab } = useParams();
+export default function DegreeRequirementsPage() {
+  const { studentId, tab } = useParams();
+
+  console.log(studentId);
 
   let activeTabLabel;
   switch (tab) {
@@ -24,8 +26,13 @@ export default function DegreeRequirementsPage(studentId) {
 
   const { authUser } = useContext(AuthContext);
 
+  const baseRoute =
+    authUser.role === "academic_advisor" || authUser.role === "registrar"
+      ? `/students/${studentId}/degree-requirements`
+      : "/degree-requirements";
+
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["degreeAdmissionRequirements"],
+    queryKey: ["degreeAdmissionRequirements", studentId],
     queryFn: () =>
       getDegreeAdmissionRequirementsStatus(authUser.role === "student" ? authUser._id : studentId),
     enabled: activeTabLabel !== null,
@@ -41,10 +48,10 @@ export default function DegreeRequirementsPage(studentId) {
   return (
     <div className="flex w-full flex-col overflow-y-auto pr-8 pl-15">
       <div className="mt-10 flex border-b text-[12px]">
-        <Tab route="/degree-requirements/declared" activeTab={activeTabLabel}>
+        <Tab route={`${baseRoute}/declared`} activeTab={activeTabLabel}>
           DECLARED PROGRAMS
         </Tab>
-        <Tab route="/degree-requirements/planned" activeTab={activeTabLabel}>
+        <Tab route={`${baseRoute}/planned`} activeTab={activeTabLabel}>
           PLANNED PROGRAMS
         </Tab>
       </div>

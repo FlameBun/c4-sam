@@ -4,6 +4,10 @@ import { authorize } from "../middleware/authorize.js";
 
 const academicHistoryRouter = express.Router();
 
-academicHistoryRouter.get("/", authorize(["student"]), getStudentAcademicHistory);
+academicHistoryRouter.get(
+  "/:studentId",
+  authorize(["student", "registrar", "academic_advisor"]),
+  getStudentAcademicHistory
+);
 
 export default academicHistoryRouter;

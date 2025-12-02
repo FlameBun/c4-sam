@@ -273,7 +273,7 @@ function classWrapper(section, term, subject, courseNum, capacity) {
         },
         instructors: [section.instructor],
         enrolledCapacity: capacity,
-        waitlistCapacity: Math.floor(capacity / 5),   // 20% of enrolled capacity
+        waitlistCapacity: Math.ceil(capacity / 5),   // 20% of enrolled capacity
     };
 }
 

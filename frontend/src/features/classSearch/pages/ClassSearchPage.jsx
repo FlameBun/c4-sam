@@ -7,6 +7,7 @@ import { days } from "../utils/days";
 import { getClasses } from "../api/getClasses";
 import ClassCard from "../components/ClassCard";
 import Pagination from "@mui/material/Pagination";
+import Legend from "../components/Legend";
 import api from "../../../api/axios";
 import { AuthContext } from "../../../contexts/AuthContext";
 import { useContext } from "react";
@@ -38,30 +39,31 @@ export default function ClassSearchPage() {
     { name: "keyword", label: "KEYWORD", type: "input" },
   ];
 
-  // Map of filter name to filter value
-  const [filters, setFilters] = useState(
-    Object.fromEntries(
-      filterConfigs.map((filterConfig) =>
-        filterConfig.type === "multiSelect" ? [filterConfig.name, []] : [filterConfig.name, ""],
-      ),
+  const [page, setPage] = useState(1);
+
+  const initialFilters = Object.fromEntries(
+    filterConfigs.map((filterConfig) =>
+      filterConfig.type === "multiSelect" ? [filterConfig.name, []] : [filterConfig.name, ""],
     ),
   );
+  // Map of filter name to filter value
+  const [filters, setFilters] = useState(initialFilters);
+  const [searchFilters, setSearchFilters] = useState(initialFilters);
 
   const handleFilterValueChange = (name, value) => {
     setFilters((filter) => ({ ...filter, [name]: value }));
   };
 
-  const [page, setPage] = useState(1);
-
   const { data, isFetching, refetch } = useQuery({
-    queryKey: ["classSearch", JSON.stringify(filters), page],
-    queryFn: async () => getClasses(filters, { semester: "Fall", year: 2025 }, page),
+    queryKey: ["classSearch", JSON.stringify(searchFilters), page],
+    queryFn: async () => getClasses(searchFilters, { semester: "Fall", year: 2025 }, page),
   });
 
   console.log(data);
 
-  const handleSearch = () => {
+  const handleSearch = async () => {
     setPage(1);
+    setSearchFilters(filters);
     refetch();
   };
 
@@ -72,14 +74,24 @@ export default function ClassSearchPage() {
     });
   }
 
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSearch();
+    }
+  };
+
   return (
     <div className={` ${authUser.role !== "student" && "mr-8 ml-15"} w-full`}>
-      <div className={` ${authUser.role !== "student" && "mt-10"} mb-3 flex border-b text-xs`}>
+      <div
+        className={` ${authUser.role !== "student" && "mt-10"} mb-3 flex items-center justify-between border-b text-xs`}
+      >
         <div className="text-[15px]">CLASS SEARCH</div>
+        <Legend />
       </div>
       <div>
         <p className="mb-0.5 text-[9px] text-[#4b4b4b]">FILTERS</p>
-        <div className="mb-8 flex items-center space-x-3 gap-y-2.5">
+        <div className="mb-8 flex items-center space-x-3 gap-y-2.5" onKeyDown={handleKeyDown}>
           {filterConfigs.map((filterConfig) =>
             filterConfig.type === "multiSelect" ? (
               <div key={filterConfig.name}>
@@ -144,26 +156,28 @@ export default function ClassSearchPage() {
         </div>
       </div>
 
-      <div className="mb-2 grid grid-cols-[0.5fr_1fr_1fr_1fr_2fr_3fr_3fr_2fr_1.25fr_1.25fr_1.5fr] gap-3 border-b px-2 text-xs">
-        <div className="text-center"></div>
-        <div className="text-center">NUM.</div>
-        <div className="text-center">SEC.</div>
-        <div className="text-center">CMP.</div>
-        <div className="text-center">TIME</div>
-        <div className="text-center">LOCATION</div>
-        <div className="text-center">INSTRUCTOR</div>
-        <div className="text-center">MEETING DATES</div>
-        <div className="text-center">CREDITS</div>
-        <div className="text-center">STATUS</div>
-        <div className="text-center"></div>
-      </div>
+      {isFetching ? (
+        <div className="flex h-[50vh] w-full items-center justify-center text-[13px] text-[#6b000d]">
+          Loading...
+        </div>
+      ) : data.classes.length > 0 ? (
+        <>
+          <div className="mb-2 grid grid-cols-[0.5fr_1fr_1fr_1fr_2fr_3fr_3fr_2fr_1.25fr_1.25fr_1.5fr] gap-3 border-b px-2 text-xs">
+            <div className="text-center"></div>
+            <div className="text-center">NUM.</div>
+            <div className="text-center">SEC.</div>
+            <div className="text-center">CMP.</div>
+            <div className="text-center">TIME</div>
+            <div className="text-center">LOCATION</div>
+            <div className="text-center">INSTRUCTOR</div>
+            <div className="text-center">MEETING DATES</div>
+            <div className="text-center">CREDITS</div>
+            <div className="text-center">STATUS</div>
+            <div className="text-center"></div>
+          </div>
 
-      {/* <div className="text-[9px]">X Results</div> */}
-      <div className="overflow-auto-y flex flex-col gap-y-1.5">
-        {isFetching ? (
-          <div>Loading...</div>
-        ) : (
-          <>
+          {/* <div className="text-[9px]">X Results</div> */}
+          <div className="overflow-auto-y flex flex-col gap-y-1.5">
             {data?.classes?.map((sbuClass) => (
               <>
                 <div className="rounded-full bg-[#6b000d] pl-2 text-xs text-white">
@@ -182,13 +196,16 @@ export default function ClassSearchPage() {
               page={page}
               onChange={(event, value) => {
                 setPage(value);
-                refetch();
               }}
               className="mt-5 mb-5 flex justify-center"
             />
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      ) : (
+        <div className="flex h-[50vh] w-full items-center justify-center text-[13px] text-[#6b000d]">
+          No Class(es) Found
+        </div>
+      )}
     </div>
   );
 }

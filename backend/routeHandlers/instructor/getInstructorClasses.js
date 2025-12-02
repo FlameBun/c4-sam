@@ -37,7 +37,7 @@ export async function getInstructorClasses(req, res) {
     }));
 
     const courses = await Course.find({ $or: subjectCourseNumPairs })
-      .select("_id title subject courseNum")
+      .select("_id title subject courseNum version")
       .lean();
 
     // Populate each class with its appropriate course title, or null if the appropriate course
