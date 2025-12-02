@@ -113,7 +113,7 @@ export async function importClassSchedule(req, res) {
         // 5. Transform the input classes to match ClassModel schema
         const transformedClasses = transformedImportClasses(parsedData[1], term, subjects);
 
-        // // 6. Insert or update the classes into the database
+        // 6. Insert or update the classes into the database
         const insertResult = await ClassDao.importClassSchedule(transformedClasses);
         if (!insertResult.success)
             return Result.failure(res, insertResult.code || 500, insertResult.message || 'Failed to import class schedule');
@@ -307,7 +307,7 @@ async function isRegistrationOpen(term) {
 
         return currentDateResult.data >= lastDates.advanced_registration_begins;
     }
-    return true; // If no last term academic calendar found, assume registration is open
+    return false; // If no last term academic calendar found, assume registration is not open
 }
 
 /**

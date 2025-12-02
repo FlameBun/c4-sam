@@ -25,24 +25,24 @@ export async function getClasses(req, res) {
       : 1;
 
   // If classNum is provided, return the specific class
-  if (req.query.classNum && !isNaN(Number.parseInt(req.query.classNum))) {
-    const classNum = Number.parseInt(req.query.classNum);
-    const searchResult = await ClassDao.getClassByClassNum(
-      {
-        semester: req.query.semester,
-        semesterOrder: semesterToOrderMap[req.query.semester],
-        year: Number.parseInt(req.query.year),
-      },
-      classNum
-    );
-    if (searchResult.success)
-      return Result.success(res, 200, "Success", {
-        classes: searchResult.data,
-        page: 1,
-        pageSize: 1,
-      });
-    return Result.failure(res, searchResult.code, searchResult.message);
-  }
+//   if (req.query.classNum && !isNaN(Number.parseInt(req.query.classNum))) {
+//     const classNum = Number.parseInt(req.query.classNum);
+//     const searchResult = await ClassDao.getClassByClassNum(
+//       {
+//         semester: req.query.semester,
+//         semesterOrder: semesterToOrderMap[req.query.semester],
+//         year: Number.parseInt(req.query.year),
+//       },
+//       classNum
+//     );
+//     if (searchResult.success)
+//       return Result.success(res, 200, "Success", {
+//         classes: searchResult.data,
+//         page: 1,
+//         pageSize: 1,
+//       });
+//     return Result.failure(res, searchResult.code, searchResult.message);
+//   }
 
 //   const keyword = 'introduction';
 //   const courseSearchResult = await CourseDao.searchCoursesByKeyword(keyword);
@@ -54,8 +54,10 @@ export async function getClasses(req, res) {
   if (searchResult.success)
     return Result.success(res, 200, "Success", {
       classes: searchResult.data,
-      page,
-      pageSize: PAGE_SIZE,
+      page: searchResult.pagination.page,
+      pageSize: searchResult.pagination.pageSize,
+      totalResults: searchResult.pagination.totalResults,
+			totalPages: searchResult.pagination.totalPages,
     });
   return Result.failure(res, searchResult.code, searchResult.message);
 }
