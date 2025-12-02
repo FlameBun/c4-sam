@@ -88,7 +88,8 @@ function ModifiableProgramList({ type, plannedPrograms, offeredPrograms }) {
   const mutation = useMutation({
     mutationFn: ({ type, programs }) =>
       type === "major" ? setPlannedMajors(programs) : setPlannedMinors(programs),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["degreeAdmissionRequirements"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["degreeAdmissionRequirements", undefined] }),
   });
 
   const handleOptionChange = (selectedOptions) => {
