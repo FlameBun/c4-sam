@@ -12,6 +12,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { waiveDegreeReq } from "../../api/waiveDegreeReq";
 import { AuthContext } from "../../../../contexts/AuthContext";
+import { unwaiveDegreeReq } from "../../api/unwaiveDegreeReq";
 
 export default function DeclaredProgramsDegreeRequirementsSection({
   majors,
@@ -49,9 +50,14 @@ export default function DeclaredProgramsDegreeRequirementsSection({
     onMutate: () => {
       setIsWaiveButtonDisabled(true);
     },
-    onSuccess: (data) => {
-      const { subject, courseNum } = data;
+    onSuccess: (course) => {
+      const { subject, courseNum } = course;
       queryClient.invalidateQueries(["degreeAdmissionRequirements", studentId]);
+      setFormData((prev) => ({
+        ...prev,
+        waiveSubject: "",
+        waiveNumber: "",
+      }));
       toast.success(`${subject} ${courseNum} successfully waived.`);
     },
     onError: (error) => {
@@ -67,7 +73,40 @@ export default function DeclaredProgramsDegreeRequirementsSection({
     },
   });
 
-  const unwaiveDegreeReqMutation = useMutation();
+  const unwaiveDegreeReqMutation = useMutation({
+    mutationFn: async ({ studentId, subject, courseNum }) => {
+      await unwaiveDegreeReq(studentId, subject, courseNum);
+      return { subject, courseNum };
+    },
+    onMutate: () => {
+      setIsUnwaiveButtonDisabled(true);
+    },
+    onSuccess: (course) => {
+      const { subject, courseNum } = course;
+      queryClient.invalidateQueries(["degreeAdmissionRequirements", studentId]);
+      setFormData((prev) => ({
+        ...prev,
+        unwaiveSubject: "",
+        unwaiveNumber: "",
+      }));
+      toast.success(`${subject} ${courseNum} successfully unwaived.`);
+    },
+    onError: (error) => {
+      // Check if such waiver existed
+      if (
+        error?.status === 404 &&
+        error?.response?.data?.data?.errorType === "WAIVER_NOT_FOUND" &&
+        error?.response?.data?.message
+      ) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Unexpected unwaive error.");
+      }
+    },
+    onSettled: () => {
+      setIsUnwaiveButtonDisabled(false);
+    },
+  });
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -111,8 +150,8 @@ export default function DeclaredProgramsDegreeRequirementsSection({
     if (formData.waiveSubject.length !== 3 || formData.waiveNumber.length !== 3) {
       toast.error(
         <div>
-          <span className="font-bold">Waive Error:</span> Subject and number must be three letters
-          long and three digits long respectively.
+          <span className="font-bold">Waive Error:</span> Subject and number must be 3 letters long
+          and 3 digits long respectively.
         </div>,
       );
       return;
@@ -140,18 +179,18 @@ export default function DeclaredProgramsDegreeRequirementsSection({
     if (formData.unwaiveSubject.length !== 3 || formData.unwaiveNumber.length !== 3) {
       toast.error(
         <div>
-          <span className="font-bold">Unwaive Error:</span> Subject and number must be three letters
-          long and three digits long respectively.
+          <span className="font-bold">Unwaive Error:</span> Subject and number must be 3 letters
+          long and 3 digits long respectively.
         </div>,
       );
       return;
     }
 
-    // unwaiveDegreeReqMutation.mutate({
-    //   studentId,
-    //   subject: formData.waiveSubject,
-    //   courseNum: Number(formData.waiveNumber),
-    // });
+    unwaiveDegreeReqMutation.mutate({
+      studentId,
+      subject: formData.unwaiveSubject,
+      courseNum: Number(formData.unwaiveNumber),
+    });
   };
 
   return (

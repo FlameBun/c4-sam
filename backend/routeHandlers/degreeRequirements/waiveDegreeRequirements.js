@@ -29,7 +29,7 @@ export async function waiveDegreeRequirements(req, res) {
     // Verify the student exists on SAM
     const studentExists = await Student.exists({ _id: studentId });
     if (!studentExists) {
-      return Result.failure(res, StatusCodes.BAD_REQUEST, "Student not found.");
+      return Result.failure(res, StatusCodes.NOT_FOUND, "Student not found.");
     }
 
     const currentTerm = await getCurrentTerm();
@@ -52,7 +52,7 @@ export async function waiveDegreeRequirements(req, res) {
         return Result.failure(
           res,
           StatusCodes.CONFLICT,
-          `The student has already been waived for ${course.subject} ${course.courseNum}.`
+          `${course.subject} ${course.courseNum} has already been waived.`
         );
       } else {
         throw error;

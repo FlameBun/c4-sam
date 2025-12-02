@@ -5,6 +5,7 @@ import { getPrograms } from "../routeHandlers/degreeRequirements/getPrograms.js"
 import { setPlannedMajors } from "../routeHandlers/degreeRequirements/setPlannedMajors.js";
 import { setPlannedMinors } from "../routeHandlers/degreeRequirements/setPlannedMinors.js";
 import { waiveDegreeRequirements } from "../routeHandlers/degreeRequirements/waiveDegreeRequirements.js";
+import { unwaiveDegreeRequirements } from "../routeHandlers/degreeRequirements/unwaiveDegreeRequirements.js";
 
 /**
  * Router that involves endpoints relating to both degree and admission requirements.
@@ -27,5 +28,12 @@ degreeRequirementsRouter.put("/planned-minors", authorize(["student"]), setPlann
 
 // Waives student's degree requirements
 degreeRequirementsRouter.post("/waive/degree", authorize(["registrar"]), waiveDegreeRequirements);
+
+// Unwaives student's degree requirements
+degreeRequirementsRouter.post(
+  "/unwaive/degree",
+  authorize(["registrar"]),
+  unwaiveDegreeRequirements
+);
 
 export default degreeRequirementsRouter;
