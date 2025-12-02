@@ -187,7 +187,7 @@ export default function ProgramForm({ selectType }) {
       setResultOpen(false);
     }
   };
-
+ console.log(programs)
   return (
     <>
       <div className="mt-3">
@@ -217,9 +217,10 @@ export default function ProgramForm({ selectType }) {
             >
               <option value="">Choose a program</option>
               {programs.map((program, index) => {
+                const programName = program.name ?? program;
+                
                 if (isAdd) {
                   // For add mode, programs are objects with name and degree
-                  const programName = program.name;
                   const programKey = `${program.name}-${program.degree || index}`;
                   return (
                     <option key={programKey} value={programName}>
@@ -229,8 +230,10 @@ export default function ProgramForm({ selectType }) {
                 } else {
                   // For drop mode, programs are already formatted strings like "Major Name (Degree)" or "Minor Name"
                   return (
-                    <option key={`${program}-${index}`} value={program}>
-                      {program}
+                    <option 
+                      key={`${programName}-${index}`} 
+                      value={programName}>
+                      {programName}
                     </option>
                   );
                 }
