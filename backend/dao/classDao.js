@@ -407,7 +407,7 @@ export class ClassDao {
           classId,
           {
             enrolledCapacity: newCapacity,
-            waitlistCapacity: Math.floor(newCapacity / 5),
+            waitlistCapacity: Math.ceil(newCapacity / 5),
           },
           { new: false, session }
         )
