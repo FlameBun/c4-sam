@@ -8,14 +8,9 @@ export async function getClassRoster(req, res) {
   try {
     const classId = req.params.classId;
 
-    // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
-    const currentTerm = { semester: "Fall", year: 2025 };
-
     // query for class roster
     const classQuery = await ClassModel.findOne({
       _id: classId,
-      "term.year": currentTerm.year,
-      "term.semester": currentTerm.semester,
     })
       .select("_id course.subject course.courseNum section enrolledStudents")
       .populate({
@@ -39,7 +34,6 @@ export async function getClassRoster(req, res) {
     }
 
     Result.success(res, StatusCodes.OK, "Success", {
-      term: currentTerm,
       classQuery,
     });
   } catch (error) {

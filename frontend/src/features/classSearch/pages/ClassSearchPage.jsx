@@ -10,10 +10,14 @@ import Pagination from "@mui/material/Pagination";
 import Legend from "../components/Legend";
 import api from "../../../api/axios";
 import { AuthContext } from "../../../contexts/AuthContext";
+import { TermContext } from "../../../contexts/TermContext";
 import { useContext } from "react";
 
 export default function ClassSearchPage() {
   const { authUser } = useContext(AuthContext);
+  const { currentTerm } = useContext(TermContext);
+
+  console.log(currentTerm);
 
   const filterConfigs = [
     { name: "classNum", label: "CLASS NUMBER", type: "input" },
@@ -40,6 +44,15 @@ export default function ClassSearchPage() {
   ];
 
   const [page, setPage] = useState(1);
+  const [selectedTerm, setSelectedTerm] = useState({
+    semester: currentTerm.semester,
+    year: currentTerm.year,
+  });
+
+  const termOptions = [
+    { semester: "Fall", year: 2025 },
+    { semester: "Spring", year: 2026 },
+  ];
 
   const initialFilters = Object.fromEntries(
     filterConfigs.map((filterConfig) =>
@@ -55,8 +68,8 @@ export default function ClassSearchPage() {
   };
 
   const { data, isFetching, refetch } = useQuery({
-    queryKey: ["classSearch", JSON.stringify(searchFilters), page],
-    queryFn: async () => getClasses(searchFilters, { semester: "Fall", year: 2025 }, page),
+    queryKey: ["classSearch", JSON.stringify(searchFilters), selectedTerm, page],
+    queryFn: async () => getClasses(searchFilters, selectedTerm, page),
   });
 
   console.log(data);
@@ -86,7 +99,28 @@ export default function ClassSearchPage() {
       <div
         className={` ${authUser.role !== "student" && "mt-10"} mb-3 flex items-center justify-between border-b text-xs`}
       >
-        <div className="text-[15px]">CLASS SEARCH</div>
+        <div className="flex items-center">
+          <p className="text-[15px]">CLASS SEARCH</p>
+          <select
+            name="dropdown"
+            id="dropdown"
+            className="ml-5 w-[130px] rounded-full bg-[#6b000d] text-center text-[12px] text-white"
+            onChange={(e) => {
+              const [semester, year] = e.target.value.split("-");
+              setSelectedTerm({ semester, year: Number(year) });
+            }}
+          >
+            {termOptions.map((term) => (
+              <option
+                key={`${term.semester}-${term.year}`}
+                value={`${term.semester}-${term.year}`}
+                className="bg-white text-black"
+              >
+                {term.semester} {term.year}
+              </option>
+            ))}
+          </select>
+        </div>
         <Legend />
       </div>
       <div>

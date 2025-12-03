@@ -70,7 +70,7 @@ export default function ShoppingCart() {
               </div>
             ) : (
               shoppingCart?.map((sem, index) => (
-                <div key={index} className="mb-10">
+                <div key={index} className="mb-6">
                   <div className="mt-2 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
                     {sem.term}
                   </div>

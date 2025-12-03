@@ -11,17 +11,29 @@ import { useQuery } from "@tanstack/react-query";
 import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
 import { getRegistrationHolds } from "../api/getRegistrationHolds";
 import { AuthContext } from "../../../contexts/AuthContext";
+import { TermContext } from "../../../contexts/TermContext";
 
 export default function EnrollmentSection() {
-  const { authUser } = useContext(AuthContext);
   const navigate = useNavigate();
+
+  const { authUser } = useContext(AuthContext);
+  const { currentTerm } = useContext(TermContext);
+  const [selectedTerm, setSelectedTerm] = useState({
+    semester: currentTerm.semester,
+    year: currentTerm.year,
+  });
+
+  const termOptions = [
+    { semester: "Fall", year: 2025 },
+    { semester: "Spring", year: 2026 },
+  ];
 
   const [enrollmentDate, setEnrollmentDate] = useState(null);
   const [enrollmentTime, setEnrollmentTime] = useState(null);
 
   const { data: classes, isFetching: isClassLoading } = useQuery({
-    queryKey: ["student-classes"],
-    queryFn: () => getStudentClassSchedule(),
+    queryKey: ["student-classes", selectedTerm],
+    queryFn: () => getStudentClassSchedule(selectedTerm),
   });
 
   console.log(classes);
@@ -111,10 +123,20 @@ export default function EnrollmentSection() {
               name="dropdown"
               id="dropdown"
               className="ml-5 w-[130px] rounded-full bg-[#6b000d] text-center text-[12px] text-white"
+              onChange={(e) => {
+                const [semester, year] = e.target.value.split("-");
+                setSelectedTerm({ semester, year: Number(year) });
+              }}
             >
-              <option value="Fall 2025" className="bg-white text-black">
-                Fall 2025
-              </option>
+              {termOptions.map((term) => (
+                <option
+                  key={`${term.semester}-${term.year}`}
+                  value={`${term.semester}-${term.year}`}
+                  className="bg-white text-black"
+                >
+                  {term.semester} {term.year}
+                </option>
+              ))}
             </select>
           </div>
 
