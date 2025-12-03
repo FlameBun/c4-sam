@@ -129,5 +129,31 @@ export const UserImportLog = ImportLog.discriminator(
       required: true,
       default: [],
     },
+    transferCourseErrors: {
+      type: [
+        new Schema({
+          // User with the invalid transfer courses
+          user: {
+            type: userSubschema,
+            required: true,
+          },
+          // String representations of invalid transfer courses in YAML file
+          invalidTransferCourses: {
+            type: [
+              new Schema({
+                transferCourseStr: {
+                  type: String,
+                  required: true,
+                },
+              }),
+            ],
+            required: true,
+            default: [],
+          },
+        }),
+      ],
+      required: true,
+      default: [],
+    },
   })
 );

@@ -7,7 +7,9 @@ import { logger } from "../../config/logger.js";
 export async function getUserImportLogs(req, res) {
   try {
     const logs = await UserImportLog.find({ registrar: req.authUser._id })
-      .select("_id status fileName userImportErrors classScheduleErrors createdAt")
+      .select(
+        "_id status fileName userImportErrors classScheduleErrors transferCourseErrors createdAt"
+      )
       .sort({ createdAt: -1 });
 
     Result.success(res, StatusCodes.OK, ShareMessages.SUCCESS, {
