@@ -71,12 +71,12 @@ export async function addProgram(req, res) {
       }
 
       // Check planned majors
-      const hasPlannedMajor = student.plannedMajors.some(
-        m => m.majorName === programName && m.degree === degree
-      );
-      if (hasPlannedMajor) {
-        return Result.failure(res, 400, "Student already has a pending request for this major");
-      }
+      // const hasPlannedMajor = student.plannedMajors.some(
+      //   m => m.majorName === programName && m.degree === degree
+      // );
+      // if (hasPlannedMajor) {
+      //   return Result.failure(res, 400, "Student already has a pending request for this major");
+      // }
     } else {
       const hasMinor = student.minors.some(m => m.minorName === programName);
       if (hasMinor) {
@@ -84,20 +84,22 @@ export async function addProgram(req, res) {
       }
 
       // Check planned minors
-      const hasPlannedMinor = student.plannedMinors.some(m => m.minorName === programName);
-      if (hasPlannedMinor) {
-        return Result.failure(res, 400, "Student already has a pending request for this minor");
-      }
+      // const hasPlannedMinor = student.plannedMinors.some(m => m.minorName === programName);
+      // if (hasPlannedMinor) {
+      //   return Result.failure(res, 400, "Student already has a pending request for this minor");
+      // }
     }
 
     // 5. Check limits (2 majors, 3 minors)
     if (type === "major") {
-      const totalMajors = student.majors.length + student.plannedMajors.length;
+      //const totalMajors = student.majors.length + student.plannedMajors.length;
+      const totalMajors = student.majors.length;
       if (totalMajors >= 2) {
         return Result.failure(res, 400, "Students cannot have more than 2 majors");
       }
     } else {
-      const totalMinors = student.minors.length + student.plannedMinors.length;
+      // const totalMinors = student.minors.length + student.plannedMinors.length;
+      const totalMinors = student.minors.length;
       if (totalMinors >= 3) {
         return Result.failure(res, 400, "Students cannot have more than 3 minors");
       }
@@ -122,6 +124,7 @@ export async function addProgram(req, res) {
       return Result.failure(res, 500, ShareMessages.SERVER_ERROR);
     }
     const currentDate = currentDateResult.data;
+    console.log(currentDate)
 
     // Get academic calendar for effective term
     const effectiveTermObj = {
@@ -215,6 +218,10 @@ export async function addProgram(req, res) {
     });
 
     await programAddRequest.save();
+
+    //10. Remove major or minor from planned majors or minors
+
+
 
     return Result.success(res, 201, "Program declaration request created successfully", {
       requestId: programAddRequest._id
