@@ -6,6 +6,7 @@ import { getImportLogs } from "../api/getImportLogs";
 import UserImportModal from "./UserImportModal";
 import { formatDate } from "../utils/formatDate";
 import { useState } from "react";
+import DegreeAdmissionReqModal from "./DegreeAdmissionReqModal";
 
 export default function ImportHistory({ activeTabRoute }) {
   const [selectedImportLog, setSelectedImportLog] = useState(null);
@@ -23,16 +24,16 @@ export default function ImportHistory({ activeTabRoute }) {
   //   queryKey: ["importLogs", "classSchedule"],
   //   queryFn: () => getImportLogs("class-schedule"),
   // });
-  // const { data: degreeRequirementsImportLogs, degreeRequirementsImportLogsIsLoading } = useQuery({
-  //   queryKey: ["importLogs", "degreeRequirements"],
-  //   queryFn: () => getImportLogs("degree-requirements"),
-  // });
+  const { data: degreeAdmissionReqImportLogs, degreeAdmissionReqImportLogsIsLoading } = useQuery({
+    queryKey: ["importLogs", "degreeAdmissionRequirements"],
+    queryFn: () => getImportLogs("degree-admission-requirements"),
+  });
   // const { data: academicCalendarImportLogs, academicCalendarImportLogsIsLoading } = useQuery({
   //   queryKey: ["importLogs", "academicCalendar"],
   //   queryFn: () => getImportLogs("academic-calendar"),
   // });
 
-  if (userImportLogsIsLoading) {
+  if (userImportLogsIsLoading || degreeAdmissionReqImportLogsIsLoading) {
     return (
       <div className="flex w-[35%] flex-col gap-16">
         <h3 className="border-b text-[15px]">IMPORT HISTORY</h3>
@@ -46,14 +47,14 @@ export default function ImportHistory({ activeTabRoute }) {
     case "user-data":
       importLogs = userImportLogs;
       break;
+    case "degree-requirements":
+      importLogs = degreeAdmissionReqImportLogs;
+      break;
     // case "course-catalog":
     //   importLogs = courseCatalogImportLogs;
     //   break;
     // case "class-schedule":
     //   importLogs = classScheduleImportLogs;
-    //   break;
-    // case "degree-requirements":
-    //   importLogs = degreeRequirementsImportLogs;
     //   break;
     // default: // Segment is "academic-calendar"
     //   importLogs = academicCalendarImportLogs;
@@ -106,6 +107,9 @@ export default function ImportHistory({ activeTabRoute }) {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
         {activeTabRoute === "user-data" && <UserImportModal importLog={selectedImportLog} />}
+        {activeTabRoute === "degree-requirements" && (
+          <DegreeAdmissionReqModal importLog={selectedImportLog} />
+        )}
       </Dialog.Portal>
     </Dialog.Root>
   );

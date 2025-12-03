@@ -28,12 +28,6 @@ export default function ImportPage() {
   const [termError, setTermError] = useState("");
   const [noFileError, setNoFileError] = useState("");
 
-  // Errors if user data or degree/admission requirements import partially goes wrong
-  const [degreeReqErrors, setDegreeReqErrors] = useState({
-    degreeReqImportErrorLogs: [],
-    admissionReqImportErrorLogs: [],
-  });
-
   const queryClient = useQueryClient();
 
   // mutations
@@ -77,10 +71,12 @@ export default function ImportPage() {
     onSuccess: (data) => {
       console.log("Upload successful:", data);
       handleTabDataChange({ file: null });
-      setDegreeReqErrors(data.data);
     },
     onError: (error) => {
       console.error("Upload error:", error);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["importLogs", "degreeAdmissionRequirements"] });
     },
   });
 
@@ -241,38 +237,6 @@ export default function ImportPage() {
             <ImportIcon />
             <h3 className="text-[13.5px] text-white">IMPORT</h3>
           </button>
-          {activeTabRoute === "degree-requirements" &&
-            degreeReqErrors.degreeReqImportErrorLogs.length > 0 && (
-              <>
-                <div className="mt-4 text-xl font-extrabold text-red-500">
-                  Degree Requirement Import Failures (Version already exists)
-                </div>
-                {degreeReqErrors.degreeReqImportErrorLogs.map((error, i) => (
-                  <div className="mt-4 text-lg text-red-500">
-                    {i + 1}. [Error: {error.errorType}]{"  "}
-                    {error.programType === "major"
-                      ? `Major: ${error.major} (${error.degree}), ${error.version.semester} ${error.version.year}`
-                      : `Minor: ${error.minor}, ${error.version.semester} ${error.version.year}`}
-                  </div>
-                ))}
-              </>
-            )}
-          {activeTabRoute === "degree-requirements" &&
-            degreeReqErrors.admissionReqImportErrorLogs.length > 0 && (
-              <>
-                <div className="mt-4 text-xl font-extrabold text-red-500">
-                  Admission Requirement Import Failures (Version already exists)
-                </div>
-                {degreeReqErrors.admissionReqImportErrorLogs.map((error, i) => (
-                  <div className="mt-4 text-lg text-red-500">
-                    {i + 1}. [Error: {error.errorType}]{"  "}
-                    {error.programType === "major"
-                      ? `Major: ${error.major} (${error.degree}), ${error.version.semester} ${error.version.year}`
-                      : `Minor: ${error.minor}, ${error.version.semester} ${error.version.year}`}
-                  </div>
-                ))}
-              </>
-            )}
         </div>
 
         <ImportHistory activeTabRoute={activeTabRoute} />

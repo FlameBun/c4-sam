@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { userNameSchema } from "./shared/userNameSchema.js";
+import { termSchema } from "./shared/termSchema.js";
 
 const importLogSchema = new Schema(
   {
@@ -30,13 +31,7 @@ const importLogSchema = new Schema(
     },
     logType: {
       type: String,
-      enum: [
-        "user",
-        "class_schedule",
-        "degree_requirement",
-        "admission_requirement",
-        "academic_calendar",
-      ],
+      enum: ["user", "degreeAdmission", "academic_calendar"],
     },
   },
   {
@@ -152,6 +147,52 @@ export const UserImportLog = ImportLog.discriminator(
           },
         }),
       ],
+      required: true,
+      default: [],
+    },
+  })
+);
+
+const reqImportErrorSchema = new Schema({
+  errorType: {
+    type: String,
+    enum: ["duplicate", "unknown"],
+    required: true,
+  },
+  programType: {
+    type: String,
+    enum: ["major", "minor"],
+    required: true,
+  },
+  major: {
+    type: String,
+  },
+  degree: {
+    type: String,
+  },
+  minor: {
+    type: String,
+  },
+  version: {
+    type: termSchema,
+    required: true,
+  },
+});
+
+export const DegreeAdmissionRequirementsLog = ImportLog.discriminator(
+  "degreeAdmission",
+  new Schema({
+    fileName: {
+      type: String,
+      required: true,
+    },
+    degreeReqImportErrors: {
+      type: [reqImportErrorSchema],
+      required: true,
+      default: [],
+    },
+    admissionReqImportErrors: {
+      type: [reqImportErrorSchema],
       required: true,
       default: [],
     },
