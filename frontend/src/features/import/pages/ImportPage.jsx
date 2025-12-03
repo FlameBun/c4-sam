@@ -89,6 +89,9 @@ export default function ImportPage() {
     onError: (error) => {
       console.error("Upload error:", error);
     },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["importLogs", "academicCalendar"] });
+    },
   });
 
   const mutations = {

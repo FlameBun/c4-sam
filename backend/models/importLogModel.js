@@ -198,3 +198,13 @@ export const DegreeAdmissionRequirementsLog = ImportLog.discriminator(
     },
   })
 );
+
+export const AcademicCalendarLog = ImportLog.discriminator(
+  "academic_calendar",
+  new Schema({
+    version: {
+      type: termSchema,
+      required: true,
+    },
+  })
+);
