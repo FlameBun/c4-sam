@@ -242,7 +242,9 @@ export default function ImportPage() {
           </button>
         </div>
 
-        <ImportHistory activeTabRoute={activeTabRoute} />
+        {["user-data", "degree-requirements", "academic-calendar"].includes(activeTabRoute) && (
+          <ImportHistory activeTabRoute={activeTabRoute} />
+        )}
       </div>
     </div>
   );
