@@ -5,18 +5,30 @@ import toast from "react-hot-toast";
 import { IoIosArrowBack } from "react-icons/io";
 import { getStudentClassGpnc } from "../api/getStudentClassGpnc.js";
 import { updateStudentGpnc } from "../api/updateStudentGpnc.js";
+import { useContext } from "react";
+import { TermContext } from "../../../contexts/TermContext.js";
 
 export default function EditClassSection() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { currentTerm } = useContext(TermContext);
 
   const [updatedGpnc, setUpdatedGpnc] = useState({});
   const [originalGpnc, setOriginalGpnc] = useState({});
   const [showSaveModal, setShowSaveModal] = useState(false);
+  const [selectedTerm, setSelectedTerm] = useState({
+    semester: currentTerm.semester,
+    year: currentTerm.year,
+  });
+
+  const termOptions = [
+    { semester: "Fall", year: 2025 },
+    { semester: "Spring", year: 2026 },
+  ];
 
   const { data, isFetching } = useQuery({
-    queryKey: ["edit-classes"],
-    queryFn: () => getStudentClassGpnc(),
+    queryKey: ["edit-classes", selectedTerm],
+    queryFn: () => getStudentClassGpnc(selectedTerm),
   });
 
   useEffect(() => {
@@ -62,18 +74,25 @@ export default function EditClassSection() {
 
       <div className="flex items-center border-b text-[15px]">
         <p>EDIT CLASS</p>
-        {/* <select
+        <select
           name="dropdown"
           id="dropdown"
+          onChange={(e) => {
+            const [semester, year] = e.target.value.split("-");
+            setSelectedTerm({ semester, year: Number(year) });
+          }}
           className="ml-5 w-[130px] rounded-full bg-[#6b000d] text-center text-[12px] text-white"
         >
-          <option value="Fall 2025" className="bg-white text-black">
-            Fall 2025
-          </option>
-          <option value="Spring 2026" className="bg-white text-black">
-            Spring 2026
-          </option>
-        </select> */}
+          {termOptions.map((term) => (
+            <option
+              key={`${term.semester}-${term.year}`}
+              value={`${term.semester}-${term.year}`}
+              className="bg-white text-black"
+            >
+              {term.semester} {term.year}
+            </option>
+          ))}
+        </select>
       </div>
 
       {isFetching ? (

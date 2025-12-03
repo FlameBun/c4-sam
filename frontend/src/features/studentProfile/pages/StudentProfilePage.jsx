@@ -5,7 +5,6 @@ import { getStudentProfile } from "../api/getStudentProfile";
 
 export default function StudentProfilePage() {
   const { studentId } = useParams();
-  console.log("StudentProfilePage rendered");
 
   const { data: student, isFetching } = useQuery({
     queryKey: ["studentProfile", studentId],

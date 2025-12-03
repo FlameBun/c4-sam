@@ -10,10 +10,12 @@ export default function ClassRosterPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: ["class-roster", classId],
     queryFn: () => getClassRoster(classId),
   });
+
+  console.log(data);
 
   const cls = useMemo(() => data?.classQuery || {}, [data?.classQuery]);
 
@@ -65,8 +67,8 @@ export default function ClassRosterPage() {
 
   return (
     <>
-      <div className="relative w-full">
-        <div className="mr-8 ml-15">
+      <div className="relative w-full overflow-y-auto">
+        <div className="mr-8 ml-15 flex flex-col">
           <button
             className="mt-10 flex cursor-pointer items-center gap-1 text-[14px]"
             onClick={() => navigate("/my-classes")}
@@ -75,7 +77,7 @@ export default function ClassRosterPage() {
             <p>Return to My Classes</p>
           </button>
 
-          {!isLoading && (
+          {!isFetching && (
             <>
               <div className="mt-6 flex border-b text-xs">
                 <div className="text-[15px]">
@@ -97,7 +99,7 @@ export default function ClassRosterPage() {
                 <div className="text-center">STATUS</div>
               </div>
 
-              <div className="overflow-y-auto">
+              <div>
                 {cls.enrolledStudents.length > 0 ? (
                   <>
                     {cls.enrolledStudents.map((student, index) => (
@@ -147,7 +149,7 @@ export default function ClassRosterPage() {
                         </div>
                       </>
                     ))}
-                    <div className="fixed bottom-5 w-full border-t bg-white">
+                    <div className="right-0 bottom-0 left-0 mt-6 flex items-center justify-between border-t border-gray-500 p-3 backdrop-blur">
                       <button
                         className="w-[120px] cursor-pointer rounded-full bg-[#6b000d] py-0.75 text-[13px] text-white"
                         onClick={() => setShowSubmitModal(true)}
