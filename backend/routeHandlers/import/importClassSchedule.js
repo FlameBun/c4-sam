@@ -215,7 +215,7 @@ function transformedImportClasses(classes, term, subjects) {
             
                 if (section.component === 'LEC') {
                     // Extract lab/rec if it is lecture
-                    const [labs, nextIndex] = extractAssociatedLabs(cls.sections, term, transformedClass.course.subject, transformedClass.course.courseNum, transformedClass.section, capacity, i);
+                    const [labs, nextIndex] = extractAssociatedLabs(cls.sections, term, transformedClass.course.subject, transformedClass.course.courseNum, transformedClass.section, DEFAULT_ROOM_CAPACITY, i);
                     if (labs.length > 0) {
                         transformedClass.hasLab = true;
                         transformedClasses.push(transformedClass, ...labs);
@@ -229,14 +229,21 @@ function transformedImportClasses(classes, term, subjects) {
             }
         }
     }
+
     return transformedClasses;
 }
 
-function extractAssociatedLabs(sections, term, subject, courseNum, lectureSection, capacity, startIndex) {
+function extractAssociatedLabs(sections, term, subject, courseNum, lectureSection, defaultCapacity, startIndex) {
     const labs = [];
     let i = startIndex + 1;
     while (i < sections.length) {
         const section = sections[i];
+        let capacity = defaultCapacity;
+        if (section.building && section.room && !isNaN(Number.parseInt(section.room, 10))) {
+            const roomInfo = rooms.find(r => r.building === section.building && r.room === Number.parseInt(section.room, 10));
+            if (roomInfo) 
+                capacity = roomInfo.capacity;
+        }
         if (section.component === 'LAB' || section.component === 'REC') {
             const lab = classWrapper(section, term, subject, courseNum, capacity);
             lab.parentClassSection = lectureSection;
