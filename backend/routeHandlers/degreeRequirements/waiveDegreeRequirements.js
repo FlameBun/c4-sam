@@ -61,7 +61,7 @@ export async function waiveDegreeRequirements(req, res) {
 
     // Add audit log entry for student
     student.auditLogEntries.unshift({
-      placedBy: `${req.authUser.name.first} ${req.authUser.name.last}`,
+      placedBy: "Registrar",
       actionType: "WAIVE DEGREE REQUIREMENTS",
       actionDescription: `Waived: ${course.subject} ${course.courseNum}`,
     });
