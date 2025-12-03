@@ -167,7 +167,7 @@ export default function CourseCatalogPage() {
 
             {/* Course Filter Section */}
             <div className="mb-6">
-                <div className="bg-gradient-to-r from-[#29A8AB] to-[#3bc2c5] px-4 py-2">
+                <div className="bg-[#6B000d] px-4 py-2">
                     <h2 className="text-lg font-bold text-white">Course Filter</h2>
                 </div>
                 <div className="border border-gray-300 bg-white p-4">
@@ -185,7 +185,7 @@ export default function CourseCatalogPage() {
                                 <select
                                     value={combinedFilter}
                                     onChange={(e) => handleCombinedFilterChange(e.target.value)}
-                                    className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#29A8AB] focus:outline-none focus:ring-1 focus:ring-[#29A8AB]"
+                                    className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#6B000d] focus:outline-none focus:ring-1 focus:ring-[#6B000d]"
                                 >
                                     <option value="">All Prefixes &amp; Types</option>
                                     {combinedFilterOptions.map((option) => (
@@ -203,7 +203,7 @@ export default function CourseCatalogPage() {
                                     type="text"
                                     value={codeNumber}
                                     onChange={(e) => setCodeNumber(e.target.value)}
-                                    className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#29A8AB] focus:outline-none focus:ring-1 focus:ring-[#29A8AB]"
+                                    className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#6B000d] focus:outline-none focus:ring-1 focus:ring-[#6B000d]"
                                 />
                             </div>
 
@@ -214,7 +214,7 @@ export default function CourseCatalogPage() {
                                     type="text"
                                     value={keyword}
                                     onChange={(e) => setKeyword(e.target.value)}
-                                    className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#29A8AB] focus:outline-none focus:ring-1 focus:ring-[#29A8AB]"
+                                    className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm focus:border-[#6B000d] focus:outline-none focus:ring-1 focus:ring-[#6B000d]"
                                 />
                             </div>
                         </div>
@@ -227,7 +227,7 @@ export default function CourseCatalogPage() {
                                     id="wholeWord"
                                     checked={wholeWord}
                                     onChange={(e) => setWholeWord(e.target.checked)}
-                                    className="h-4 w-4 rounded border-gray-300 text-[#29A8AB] focus:ring-[#29A8AB]"
+                                    className="h-4 w-4 rounded border-gray-300 text-[#6B000d] focus:ring-[#6B000d]"
                                 />
                                 <label htmlFor="wholeWord" className="ml-2 text-sm">
                                     Find whole word or phrase only.
@@ -236,7 +236,7 @@ export default function CourseCatalogPage() {
 
                             <button
                                 onClick={handleFilter}
-                                className="rounded bg-gradient-to-r from-[#29A8AB] to-[#3bc2c5] px-6 py-2 text-sm font-medium text-white transition-all hover:shadow-lg"
+                                className="rounded bg-[#6B000d] px-6 py-2 text-sm font-medium text-white transition-all hover:shadow-lg"
                             >
                                 Filter
                             </button>
@@ -247,8 +247,8 @@ export default function CourseCatalogPage() {
 
             {/* Results Section */}
             {loading && (
-                <div className="mt-8 text-center">
-                    <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-[#29A8AB] border-r-transparent"></div>
+                    <div className="mt-8 text-center">
+                    <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-[#6B000d] border-r-transparent"></div>
                     <p className="mt-2 text-gray-600">Loading courses...</p>
                 </div>
             )}
@@ -293,7 +293,7 @@ export default function CourseCatalogPage() {
                             <button
                                 onClick={() => handlePageChange(currentPage - 1)}
                                 disabled={!pagination.hasPrevPage}
-                                className="rounded bg-gradient-to-r from-[#29A8AB] to-[#3bc2c5] px-4 py-2 text-sm font-medium text-white transition-all hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                                className="rounded bg-[#6B000d] px-4 py-2 text-sm font-medium text-white transition-all hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 Previous
                             </button>
@@ -312,7 +312,7 @@ export default function CourseCatalogPage() {
                                                 key={pageNum}
                                                 onClick={() => handlePageChange(pageNum)}
                                                 className={`rounded px-3 py-2 text-sm font-medium transition-all ${currentPage === pageNum
-                                                        ? 'bg-gradient-to-r from-[#29A8AB] to-[#3bc2c5] text-white'
+                                                        ? 'bg-[#6B000d] text-white'
                                                         : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                                                     }`}
                                             >
@@ -336,7 +336,7 @@ export default function CourseCatalogPage() {
                             <button
                                 onClick={() => handlePageChange(currentPage + 1)}
                                 disabled={!pagination.hasNextPage}
-                                className="rounded bg-gradient-to-r from-[#29A8AB] to-[#3bc2c5] px-4 py-2 text-sm font-medium text-white transition-all hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                                className="rounded bg-[#6B000d] px-4 py-2 text-sm font-medium text-white transition-all hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 Next
                             </button>
@@ -365,7 +365,7 @@ export default function CourseCatalogPage() {
             {loadingCourse && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
                     <div className="rounded-lg bg-white p-6 shadow-xl">
-                        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-[#29A8AB] border-r-transparent"></div>
+                        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-[#6B000d] border-r-transparent"></div>
                         <p className="mt-2 text-gray-600">Loading course details...</p>
                     </div>
                 </div>
