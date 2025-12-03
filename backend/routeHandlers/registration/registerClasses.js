@@ -1,6 +1,7 @@
 import { Student } from "../../models/userModel.js";
 import ClassModel from "../../models/classModel.js";
 import Course from "../../models/courseModel.js";
+import RegistrationHold from "../../models/registrationHoldModel.js";
 import { gradeToPointValueMap } from "../../services/gradeToPointValueMap.js";
 import { getTermValue } from "../../services/termUtils.js";
 import { semesterToOrderMap } from "../../models/shared/termSchema.js";
@@ -12,6 +13,18 @@ export async function registerClasses(req, res) {
     if (!studentId) {
       return res.status(401).json({
         message: "Unauthorized. Student ID not found.",
+        data: null,
+      });
+    }
+
+    // If student has registration hold, prevent ehm from registering
+    const registrationHold = await RegistrationHold.findOne({
+      blockedStudent: studentId,
+    });
+
+    if (registrationHold) {
+      return res.status(403).json({
+        message: "Registration Blocked: You have an active hold.",
         data: null,
       });
     }

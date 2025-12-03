@@ -194,7 +194,7 @@ export default function ClassSearchPage() {
         <div className="flex h-[50vh] w-full items-center justify-center text-[13px] text-[#6b000d]">
           Loading...
         </div>
-      ) : data.classes.length > 0 ? (
+      ) : data?.classes?.length > 0 ? (
         <>
           <div className="mb-2 grid grid-cols-[0.5fr_1fr_1fr_1fr_2fr_3fr_3fr_2fr_1.25fr_1.25fr_1.5fr] gap-3 border-b px-2 text-xs">
             <div className="text-center"></div>
