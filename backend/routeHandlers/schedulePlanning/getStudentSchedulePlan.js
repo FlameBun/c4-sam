@@ -25,10 +25,19 @@ export default async function getStudentSchedulePlan(req, res) {
 	const planWithHistory = extractAcademicHistoryCourses(academicHistory, studentResult.data.plannedSchedule);
 
 	// 4. Annotate plan courses with requirement info
-	const annotatedPlan = await annotateCourses(
-		planWithHistory,
-		extractPrograms(studentResult.data)
-	);
+	// const annotatedPlan = await annotateCourses(
+	// 	planWithHistory,
+	// 	extractPrograms(studentResult.data)
+	// );
+  const annotatedPlan = await annotateCourses(
+    planWithHistory,
+    extractPrograms(studentResult.data),
+    {
+      majors: studentResult.data.majorSubjects,
+      minors: studentResult.data.minorSubjects,
+      classStanding: studentResult.data.classStanding,
+    }
+  );
 
 	return Result.success(res, 
     200,
@@ -95,11 +104,25 @@ function extractAcademicHistoryCourses(academicHistory, plan) {
 	};
 }
 
-async function annotateCourses(plan, programs) {
-	// 1. Create ProgramRequirementsChecker
-	const checker = await MultiProgramRequirementsChecker.create(programs);
+// async function annotateCourses(plan, programs) {
+// 	// 1. Create ProgramRequirementsChecker
+// 	const checker = await MultiProgramRequirementsChecker.create(programs);
 
-	// 2. Annotate each course in the plan
-	const results = checker.annotatePlan(plan);
-	return results;
+// 	// 2. Annotate each course in the plan
+// 	const results = checker.annotatePlan(plan);
+// 	return results;
+// }
+async function annotateCourses(plan, programs, studentInfo) {
+  const checker = await MultiProgramRequirementsChecker.create(programs);
+
+  const opts = {
+    // these should be string arrays like ["CSE", "MAT"]
+    majors: studentInfo.majors || [],
+    minors: studentInfo.minors || [],
+    // e.g. "U1", "U2", "U3", "U4"
+    classStanding: studentInfo.classStanding,
+  };
+
+  return checker.annotatePlan(plan, opts);
 }
+

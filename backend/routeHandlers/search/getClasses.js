@@ -54,7 +54,7 @@ export async function getClasses(req, res) {
   const searchResult = await ClassDao.searchClasses(filters, page, PAGE_SIZE);
   if (searchResult.success)
     return Result.success(res, 200, "Success", {
-      classes: searchResult.data,
+      classes: await extractCourseCredits(searchResult.data),
       page: searchResult.pagination.page,
       pageSize: searchResult.pagination.pageSize,
       totalResults: searchResult.pagination.totalResults,
@@ -128,6 +128,21 @@ function transformInput(query) {
     ret.sbcs = sbcsArray;
   }
   return ret;
+}
+
+async function extractCourseCredits(classes) {
+	let extracted = [];
+	for (const cls of classes) {
+		const units = await CourseDao.searchCourseUnitsBySubjectAndNumber(
+			cls.subject,
+			cls.courseNum
+		);
+		extracted.push({
+			...cls,
+			units: units,
+		});
+	}
+	return extracted;
 }
 
 /**

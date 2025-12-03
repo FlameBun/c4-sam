@@ -179,8 +179,18 @@ export default function TermCard({
                   {/* Not required */}
                   {c.requiredValue === -1 && (
                     <span
+											className="ml-1 inline-flex items-center justify-center rounded-full bg-yellow-200 text-yellow-700 text-[10px] font-bold h-[16px] w-[16px]"
+											title="This course is NOT required for your major/minor"
+                    >
+                      △
+                    </span>
+                	)}
+
+									{/* Not satisfied */}
+									{c.requiredValue === -2 && (
+                    <span
                       className="ml-1 inline-flex items-center justify-center rounded-full bg-red-100 text-red-600 text-[10px] font-bold h-[16px] w-[16px]"
-                      title="This course is NOT required for your major/minor"
+                      title="Prerequisites not satisfied"
                     >
                       !
                     </span>
