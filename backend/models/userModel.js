@@ -215,7 +215,7 @@ const studentSchema = new Schema({
         },
         grade: {
           type: String,
-          enum: gradeEnum,
+          enum: [...gradeEnum, "T"],
           default: null,
         },
       }),

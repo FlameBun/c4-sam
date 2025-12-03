@@ -2,7 +2,7 @@ import { Schema } from "mongoose";
 import { courseSubschema } from "../courseSubschema.js";
 
 /**
- * Only letters grades or "S".
+ * Only letters grades, "S", or "T".
  */
 export const applicableMinGrades = [
   "A",
@@ -17,6 +17,7 @@ export const applicableMinGrades = [
   "D",
   "F",
   "S",
+  "T", // For transfer courses
 ];
 
 /**
