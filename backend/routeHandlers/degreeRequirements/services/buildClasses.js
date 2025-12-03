@@ -49,8 +49,9 @@ export async function buildClasses(
       .filter(
         (transferCourse) =>
           transferCourse.equivalentCourse !== null &&
-          transferCourse.grade in gradeToPointValueMap &&
-          gradeToPointValueMap[transferCourse.grade] >= gradeToPointValueMap["C"]
+          (transferCourse.grade === "T" ||
+            (transferCourse.grade in gradeToPointValueMap &&
+              gradeToPointValueMap[transferCourse.grade] >= gradeToPointValueMap["C"]))
       )
       .map((transferCourse) => ({
         _id: transferCourse._id,

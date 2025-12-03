@@ -216,7 +216,7 @@ function evaluateCourseSetGpaFulfillmentStatus(requirement, classes) {
 
   // Get graded classes in `courses` and `courseRanges`
   requirement.satisfiedClasses = applicableClasses.filter((cls) => {
-    if (cls.grade === null) {
+    if (cls.grade === null || cls.grade === "T") {
       return false;
     }
 
@@ -406,7 +406,7 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
    * are not considered. Postprocessing must be done outside of this function to account for that.
    */
   let satisfiedClasses = applicableClasses.filter((cls) => {
-    // Ensure the class is graded with a letter grade or "S" if it's an SBU class or transfer course
+    // Ensure the class is graded with a letter grade, "S", or "T" if it's an SBU class or transfer course
     if (
       ["sbuClass", "transferCourse"].includes(cls.type) &&
       (cls.grade === null || !applicableMinGrades.includes(cls.grade))
@@ -453,7 +453,10 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
            * If the specified minimum grade required is "S", assume the course can only be satisfied
            * with a grade of "S".
            */
-          if (cls.grade === "S" && course.minGradeRequired === "S") {
+          if (cls.grade === "T") {
+            // Grade of "T" assumes the course was completed with an adequate grade
+            return true;
+          } else if (cls.grade === "S" && course.minGradeRequired === "S") {
             return true;
           } else if (
             cls.grade !== "S" &&
@@ -470,8 +473,8 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
             cls.course.subject === courseRange.subject &&
             cls.course.courseNum >= courseRange.courseNumRange[0] &&
             cls.course.courseNum <= courseRange.courseNumRange[1] &&
-            cls.grade !== "S" &&
-            gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"]
+            (cls.grade === "T" ||
+              (cls.grade !== "S" && gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"]))
         )
       );
     } else {
@@ -510,13 +513,17 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
           ["sbuClass", "transferCourse"].includes(cls.type) &&
           ["sbuClass", "transferCourse"].includes(existingClass.type)
         ) {
-          if (
-            cls.grade !== "S" &&
-            gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]
-          ) {
-            uniqueClassMap[key] = cls;
-          } else if (cls.grade === "S" && existingClass.grade === "S") {
+          if (existingClass.grade === "T" || (cls.grade === "T" && existingClass.grade !== "T")) {
             uniqueClassMap[key] = cls.credits > existingClass.credits ? cls : existingClass;
+          } else if (cls.grade !== "T" && existingClass.grade !== "T") {
+            if (
+              cls.grade !== "S" &&
+              gradeToPointValueMap[cls.grade] > gradeToPointValueMap[existingClass.grade]
+            ) {
+              uniqueClassMap[key] = cls;
+            } else if (cls.grade === "S" && existingClass.grade === "S") {
+              uniqueClassMap[key] = cls.credits > existingClass.credits ? cls : existingClass;
+            }
           }
         }
       } else {
@@ -629,8 +636,8 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
         const cls = applicableClasses[i];
 
         /**
-         * Ensure the class is graded with a letter grade or "S" if it's an SBU class or transfer
-         * course.
+         * Ensure the class is graded with a letter grade, "S", or "T" if it's an SBU class or
+         * transfer course.
          */
         if (
           ["sbuClass", "transferCourse"].includes(cls.type) &&
@@ -662,7 +669,10 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
                * If the specified minimum grade required is "S", assume the course can only be satisfied
                * with a grade of "S".
                */
-              if (cls.grade === "S" && course.minGradeRequired === "S") {
+              if (cls.grade === "T") {
+                // Grade of "T" assumes the course was completed with an adequate grade
+                return true;
+              } else if (cls.grade === "S" && course.minGradeRequired === "S") {
                 return true;
               } else if (
                 cls.grade !== "S" &&
@@ -679,8 +689,9 @@ function getSatisfiedAndInProgressClasses(requirement, classes) {
                 cls.course.subject === courseRange.subject &&
                 cls.course.courseNum >= courseRange.courseNumRange[0] &&
                 cls.course.courseNum <= courseRange.courseNumRange[1] &&
-                cls.grade !== "S" &&
-                gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"]
+                (cls.grade === "T" ||
+                  (cls.grade !== "S" &&
+                    gradeToPointValueMap[cls.grade] >= gradeToPointValueMap["C"]))
             );
         } else {
           isSatisfiedClassException =
