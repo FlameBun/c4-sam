@@ -126,7 +126,9 @@ students:
   planned_minors: []
   planned_minor_requirement_versions: []
   graduation: {semester: Spring, year: 2028}
-  transfer_courses: []
+  transfer_courses:
+      # Equivalent Course: CSE 320
+    - {class: CSE520, university: BING, credits: 3, department: CSE, course_num: 320, grade: A}
 
   classes:
     # ---------- UNKNOWN CLASSES (Class will be under `unknownClasses` for Nicholas' User document) ----------

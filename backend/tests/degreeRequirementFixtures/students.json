@@ -1,6 +1,6 @@
 [{
   "_id": {
-    "$oid": "692aeeb6954ca12be1c0892d"
+    "$oid": "6930c67df365ba044213be04"
   },
   "sbuId": 115045776,
   "name": {
@@ -93,7 +93,7 @@
       "gpnc": null,
       "grade": null,
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0892e"
+        "$oid": "6930c67df365ba044213be05"
       }
     },
     {
@@ -112,7 +112,7 @@
       "gpnc": null,
       "grade": null,
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0892f"
+        "$oid": "6930c67df365ba044213be06"
       }
     },
     {
@@ -131,7 +131,7 @@
       "gpnc": null,
       "grade": null,
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08930"
+        "$oid": "6930c67df365ba044213be07"
       }
     },
     {
@@ -150,7 +150,7 @@
       "gpnc": "C",
       "grade": "P",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08931"
+        "$oid": "6930c67df365ba044213be08"
       }
     },
     {
@@ -169,7 +169,7 @@
       "gpnc": null,
       "grade": "D",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08932"
+        "$oid": "6930c67df365ba044213be09"
       }
     },
     {
@@ -188,7 +188,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08933"
+        "$oid": "6930c67df365ba044213be0a"
       }
     },
     {
@@ -207,7 +207,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08934"
+        "$oid": "6930c67df365ba044213be0b"
       }
     },
     {
@@ -226,7 +226,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08935"
+        "$oid": "6930c67df365ba044213be0c"
       }
     },
     {
@@ -245,7 +245,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08936"
+        "$oid": "6930c67df365ba044213be0d"
       }
     },
     {
@@ -264,7 +264,7 @@
       "gpnc": null,
       "grade": "C-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08937"
+        "$oid": "6930c67df365ba044213be0e"
       }
     },
     {
@@ -283,7 +283,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08938"
+        "$oid": "6930c67df365ba044213be0f"
       }
     },
     {
@@ -302,7 +302,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08939"
+        "$oid": "6930c67df365ba044213be10"
       }
     },
     {
@@ -321,7 +321,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0893a"
+        "$oid": "6930c67df365ba044213be11"
       }
     },
     {
@@ -340,7 +340,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0893b"
+        "$oid": "6930c67df365ba044213be12"
       }
     },
     {
@@ -359,7 +359,7 @@
       "gpnc": null,
       "grade": "A-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0893c"
+        "$oid": "6930c67df365ba044213be13"
       }
     },
     {
@@ -378,7 +378,7 @@
       "gpnc": null,
       "grade": "A-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0893d"
+        "$oid": "6930c67df365ba044213be14"
       }
     },
     {
@@ -397,7 +397,7 @@
       "gpnc": null,
       "grade": "A-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0893e"
+        "$oid": "6930c67df365ba044213be15"
       }
     },
     {
@@ -416,7 +416,7 @@
       "gpnc": null,
       "grade": "A-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0893f"
+        "$oid": "6930c67df365ba044213be16"
       }
     },
     {
@@ -435,7 +435,7 @@
       "gpnc": null,
       "grade": "A-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08940"
+        "$oid": "6930c67df365ba044213be17"
       }
     },
     {
@@ -454,7 +454,7 @@
       "gpnc": null,
       "grade": "A-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08941"
+        "$oid": "6930c67df365ba044213be18"
       }
     },
     {
@@ -473,7 +473,7 @@
       "gpnc": null,
       "grade": "A-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08942"
+        "$oid": "6930c67df365ba044213be19"
       }
     }
   ],
@@ -488,7 +488,7 @@
       },
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08943"
+        "$oid": "6930c67df365ba044213be1a"
       }
     }
   ],
@@ -496,7 +496,7 @@
     "plannedGraduationTerm": null,
     "plannedTerms": [],
     "_id": {
-      "$oid": "692aeeb6954ca12be1c08944"
+      "$oid": "6930c67df365ba044213be1b"
     }
   },
   "shoppingCart": [],
@@ -505,7 +505,7 @@
 },
 {
   "_id": {
-    "$oid": "692aeeb6954ca12be1c08947"
+    "$oid": "6930c67df365ba044213be1e"
   },
   "sbuId": 115938041,
   "name": {
@@ -598,7 +598,7 @@
       "gpnc": "C",
       "grade": "P",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08948"
+        "$oid": "6930c67df365ba044213be1f"
       }
     },
     {
@@ -617,7 +617,7 @@
       "gpnc": null,
       "grade": "D",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08949"
+        "$oid": "6930c67df365ba044213be20"
       }
     },
     {
@@ -636,7 +636,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0894a"
+        "$oid": "6930c67df365ba044213be21"
       }
     },
     {
@@ -655,7 +655,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0894b"
+        "$oid": "6930c67df365ba044213be22"
       }
     },
     {
@@ -674,7 +674,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0894c"
+        "$oid": "6930c67df365ba044213be23"
       }
     },
     {
@@ -693,7 +693,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0894d"
+        "$oid": "6930c67df365ba044213be24"
       }
     },
     {
@@ -712,7 +712,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0894e"
+        "$oid": "6930c67df365ba044213be25"
       }
     },
     {
@@ -731,7 +731,7 @@
       "gpnc": null,
       "grade": null,
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0894f"
+        "$oid": "6930c67df365ba044213be26"
       }
     },
     {
@@ -750,7 +750,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08950"
+        "$oid": "6930c67df365ba044213be27"
       }
     },
     {
@@ -769,7 +769,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08951"
+        "$oid": "6930c67df365ba044213be28"
       }
     },
     {
@@ -788,7 +788,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08952"
+        "$oid": "6930c67df365ba044213be29"
       }
     },
     {
@@ -807,7 +807,7 @@
       "gpnc": null,
       "grade": null,
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08953"
+        "$oid": "6930c67df365ba044213be2a"
       }
     }
   ],
@@ -816,7 +816,7 @@
     "plannedGraduationTerm": null,
     "plannedTerms": [],
     "_id": {
-      "$oid": "692aeeb6954ca12be1c08954"
+      "$oid": "6930c67df365ba044213be2b"
     }
   },
   "shoppingCart": [],
@@ -825,7 +825,7 @@
 },
 {
   "_id": {
-    "$oid": "692aeeb6954ca12be1c08957"
+    "$oid": "6930c67ef365ba044213be2e"
   },
   "sbuId": 128512012,
   "name": {
@@ -843,7 +843,7 @@
   "collegeAcronym": "CAS",
   "classStanding": "U2",
   "cumGpa": 2.513023255813954,
-  "cumCredits": 43,
+  "cumCredits": 46,
   "actualGraduationTerm": {
     "semester": "Spring",
     "year": 2028,
@@ -907,7 +907,7 @@
       "gpnc": null,
       "grade": "D",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08958"
+        "$oid": "6930c67ef365ba044213be2f"
       }
     },
     {
@@ -926,7 +926,7 @@
       "gpnc": null,
       "grade": "D",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08959"
+        "$oid": "6930c67ef365ba044213be30"
       }
     },
     {
@@ -945,7 +945,7 @@
       "gpnc": null,
       "grade": "D",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0895a"
+        "$oid": "6930c67ef365ba044213be31"
       }
     },
     {
@@ -964,7 +964,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0895b"
+        "$oid": "6930c67ef365ba044213be32"
       }
     },
     {
@@ -983,7 +983,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0895c"
+        "$oid": "6930c67ef365ba044213be33"
       }
     },
     {
@@ -1002,7 +1002,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0895d"
+        "$oid": "6930c67ef365ba044213be34"
       }
     },
     {
@@ -1021,7 +1021,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0895e"
+        "$oid": "6930c67ef365ba044213be35"
       }
     },
     {
@@ -1040,7 +1040,7 @@
       "gpnc": null,
       "grade": "B-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c0895f"
+        "$oid": "6930c67ef365ba044213be36"
       }
     },
     {
@@ -1059,7 +1059,7 @@
       "gpnc": null,
       "grade": "B-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08960"
+        "$oid": "6930c67ef365ba044213be37"
       }
     },
     {
@@ -1078,7 +1078,7 @@
       "gpnc": null,
       "grade": "B+",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08961"
+        "$oid": "6930c67ef365ba044213be38"
       }
     },
     {
@@ -1097,7 +1097,7 @@
       "gpnc": null,
       "grade": "C",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08962"
+        "$oid": "6930c67ef365ba044213be39"
       }
     },
     {
@@ -1116,7 +1116,7 @@
       "gpnc": null,
       "grade": null,
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08963"
+        "$oid": "6930c67ef365ba044213be3a"
       }
     },
     {
@@ -1135,7 +1135,7 @@
       "gpnc": null,
       "grade": "A-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08964"
+        "$oid": "6930c67ef365ba044213be3b"
       }
     },
     {
@@ -1154,7 +1154,7 @@
       "gpnc": null,
       "grade": "B-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08965"
+        "$oid": "6930c67ef365ba044213be3c"
       }
     },
     {
@@ -1173,7 +1173,7 @@
       "gpnc": null,
       "grade": "B-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08966"
+        "$oid": "6930c67ef365ba044213be3d"
       }
     },
     {
@@ -1192,7 +1192,7 @@
       "gpnc": null,
       "grade": "B-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08967"
+        "$oid": "6930c67ef365ba044213be3e"
       }
     },
     {
@@ -1211,7 +1211,7 @@
       "gpnc": null,
       "grade": "B-",
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08968"
+        "$oid": "6930c67ef365ba044213be3f"
       }
     },
     {
@@ -1230,16 +1230,30 @@
       "gpnc": null,
       "grade": null,
       "_id": {
-        "$oid": "692aeeb6954ca12be1c08969"
+        "$oid": "6930c67ef365ba044213be40"
       }
     }
   ],
-  "transferCourses": [],
+  "transferCourses": [
+    {
+      "class": "CSE520",
+      "university": "BING",
+      "credits": 3,
+      "equivalentCourse": {
+        "subject": "CSE",
+        "courseNum": 320
+      },
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be41"
+      }
+    }
+  ],
   "plannedSchedule": {
     "plannedGraduationTerm": null,
     "plannedTerms": [],
     "_id": {
-      "$oid": "692aeeb6954ca12be1c0896a"
+      "$oid": "6930c67ef365ba044213be42"
     }
   },
   "shoppingCart": [],
@@ -1248,7 +1262,7 @@
 },
 {
   "_id": {
-    "$oid": "692aeeb7954ca12be1c0896d"
+    "$oid": "6930c67ef365ba044213be45"
   },
   "sbuId": 838195823,
   "name": {
@@ -1323,7 +1337,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c0896e"
+        "$oid": "6930c67ef365ba044213be46"
       }
     },
     {
@@ -1342,7 +1356,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c0896f"
+        "$oid": "6930c67ef365ba044213be47"
       }
     },
     {
@@ -1361,7 +1375,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08970"
+        "$oid": "6930c67ef365ba044213be48"
       }
     },
     {
@@ -1380,7 +1394,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08971"
+        "$oid": "6930c67ef365ba044213be49"
       }
     },
     {
@@ -1399,7 +1413,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08972"
+        "$oid": "6930c67ef365ba044213be4a"
       }
     },
     {
@@ -1418,7 +1432,7 @@
       "gpnc": null,
       "grade": "S",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08973"
+        "$oid": "6930c67ef365ba044213be4b"
       }
     },
     {
@@ -1437,7 +1451,7 @@
       "gpnc": null,
       "grade": "A",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08974"
+        "$oid": "6930c67ef365ba044213be4c"
       }
     },
     {
@@ -1456,7 +1470,7 @@
       "gpnc": null,
       "grade": "B+",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08975"
+        "$oid": "6930c67ef365ba044213be4d"
       }
     },
     {
@@ -1475,7 +1489,7 @@
       "gpnc": null,
       "grade": "B+",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08976"
+        "$oid": "6930c67ef365ba044213be4e"
       }
     },
     {
@@ -1494,7 +1508,7 @@
       "gpnc": null,
       "grade": null,
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08977"
+        "$oid": "6930c67ef365ba044213be4f"
       }
     },
     {
@@ -1513,7 +1527,7 @@
       "gpnc": null,
       "grade": "S",
       "_id": {
-        "$oid": "692aeeb7954ca12be1c08978"
+        "$oid": "6930c67ef365ba044213be50"
       }
     }
   ],
@@ -1522,7 +1536,7 @@
     "plannedGraduationTerm": null,
     "plannedTerms": [],
     "_id": {
-      "$oid": "692aeeb7954ca12be1c08979"
+      "$oid": "6930c67ef365ba044213be51"
     }
   },
   "shoppingCart": [],
