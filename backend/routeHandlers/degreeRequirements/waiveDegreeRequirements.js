@@ -27,8 +27,8 @@ export async function waiveDegreeRequirements(req, res) {
     const { studentId, course } = value;
 
     // Verify the student exists on SAM
-    const studentExists = await Student.exists({ _id: studentId });
-    if (!studentExists) {
+    const student = await Student.findById(studentId);
+    if (!student) {
       return Result.failure(res, StatusCodes.NOT_FOUND, "Student not found.");
     }
 
@@ -58,6 +58,14 @@ export async function waiveDegreeRequirements(req, res) {
         throw error;
       }
     }
+
+    // Add audit log entry for student
+    student.auditLogEntries.unshift({
+      placedBy: "Registrar",
+      actionType: "WAIVE DEGREE REQUIREMENTS",
+      actionDescription: `Waived: ${course.subject} ${course.courseNum}`,
+    });
+    await student.save();
 
     Result.success(res, StatusCodes.NO_CONTENT, ShareMessages.SUCCESS);
   } catch (error) {

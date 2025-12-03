@@ -6,8 +6,18 @@ import { calculateCumCredits } from "../../services/calculateCumCredits.js";
 import { calculateClassStanding } from "../../services/calculateClassStanding.js";
 import ClassModel from "../../models/classModel.js";
 import mongoose from "mongoose";
+import Joi from "joi";
 import Result from "../../models/result.js";
 import { UserImportLog } from "../../models/importLogModel.js";
+
+const transferCourseSchema = Joi.object({
+  class: Joi.string().required(),
+  university: Joi.string().required(),
+  credits: Joi.number().integer().required(),
+  department: Joi.string().allow(null),
+  course_num: Joi.number().integer().allow(null),
+  grade: Joi.string().allow(null),
+});
 
 export async function importUsers(req, res) {
   const fileName = req.file.originalname;
@@ -17,6 +27,9 @@ export async function importUsers(req, res) {
 
   // Reports on inconsistencies between imported students' class schedules and those in SAM
   const classScheduleErrors = [];
+
+  // Reports on data validation errors on transfer courses
+  const transferCourseErrors = [];
 
   // Indicator statuses of the user import
   let errorStatus = 0;
@@ -40,13 +53,19 @@ export async function importUsers(req, res) {
     }
 
     if (students) {
-      importPromises.push(importStudents(students, userImportErrors, classScheduleErrors));
+      importPromises.push(
+        importStudents(students, userImportErrors, classScheduleErrors, transferCourseErrors)
+      );
     }
 
     // Wait for all insertions to finish (errorFlag of 0 indicates success, 1 indicates some failure)
     const errorFlags = await Promise.allSettled(importPromises);
 
-    if (userImportErrors.length > 0 || classScheduleErrors.length > 0) {
+    if (
+      userImportErrors.length > 0 ||
+      classScheduleErrors.length > 0 ||
+      transferCourseErrors.length > 0
+    ) {
       warningStatus = 1;
     }
 
@@ -59,6 +78,7 @@ export async function importUsers(req, res) {
     Result.success(res, StatusCodes.OK, "Success", {
       userImportErrors,
       classScheduleErrors,
+      transferCourseErrors,
     });
   } catch (error) {
     logger.error(error);
@@ -87,6 +107,7 @@ export async function importUsers(req, res) {
         fileName,
         userImportErrors,
         classScheduleErrors,
+        transferCourseErrors,
       });
     } catch (error) {
       logger.error(error);
@@ -163,7 +184,12 @@ async function importAcademicAdvisors(advisors, userImportErrors) {
   }
 }
 
-async function importStudents(students, userImportErrors, classScheduleErrors) {
+async function importStudents(
+  students,
+  userImportErrors,
+  classScheduleErrors,
+  transferCourseErrors
+) {
   // Attempt to import one student at a time
   let errorFlag = 0;
   for (const student of students) {
@@ -196,6 +222,8 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
     session.startTransaction();
 
     try {
+      const validTransferCourses = []; // The transfer courses that are valid
+
       const unknownClasses = []; // The imported student's classes that are not found in the database
 
       const classFilters = []; // Filters for imported student's classes
@@ -206,9 +234,37 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
       // Map: `${class_id} ${department} ${course_num} ${section} ${semester} ${year}` => Mongoose Class document
       const classDocMap = {};
 
+      // Take only valid transfer courses and report errors on invalid ones
+      const invalidTransferCourseStrObjects = [];
+      for (const transferCourse of transfer_courses) {
+        const {
+          class: className,
+          university,
+          credits,
+          department,
+          course_num,
+          grade,
+        } = transferCourse;
+
+        const { error } = transferCourseSchema.validate(transferCourse);
+
+        if (error) {
+          invalidTransferCourseStrObjects.push({
+            transferCourseStr: `{ class: ${className}, university: ${university}, credits: ${credits}, department: ${department}, course_num: ${course_num}, grade: ${grade} }`,
+          });
+        } else {
+          validTransferCourses.push(transferCourse);
+        }
+      }
+
       // Build Class queries and studentClassMap
       for (const sbuClass of classes) {
-        const { class_id, department, course_num, section, semester, year } = sbuClass;
+        const { class_id, department, course_num, semester, year } = sbuClass;
+
+        // Add a leading zero if section is a single digit number
+        const section = Number.isInteger(sbuClass.section)
+          ? String(sbuClass.section).padStart(2, "0")
+          : sbuClass.section;
 
         classFilters.push({
           classNum: class_id,
@@ -244,15 +300,20 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
       // Collect the imported student's classes that are unknown
       const unknownClassStrObjects = []; // String representations of unknown classes
       for (const sbuClass of classes) {
-        const { class_id, department, course_num, section, semester, year } = sbuClass;
+        const { class_id, department, course_num, semester, year } = sbuClass;
+
+        // Add a leading zero if section is a single digit number
+        const section = Number.isInteger(sbuClass.section)
+          ? String(sbuClass.section).padStart(2, "0")
+          : sbuClass.section;
 
         const key = `${class_id} ${department} ${course_num} ${section} ${semester} ${year}`;
         if (!(key in classDocMap)) {
-          unknownClasses.push(sbuClass);
+          unknownClasses.push({ ...sbuClass, section });
 
           // Log the class inconsistency
           unknownClassStrObjects.push({
-            classStr: `{ class_id: ${class_id}, department: ${department}, course_num: ${course_num}, section: ${section}, semester: ${semester}, year: ${year} }`,
+            classStr: `{ class_id: ${class_id}, department: ${department}, course_num: ${course_num}, section: ${sbuClass.section}, semester: ${semester}, year: ${year} }`,
           });
         }
       }
@@ -321,7 +382,7 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
               degreeRequirementsVersion: planned_minor_requirement_versions[i],
             })),
             actualGraduationTerm: graduation,
-            transferCourses: transfer_courses.map((transferCourse) => ({
+            transferCourses: validTransferCourses.map((transferCourse) => ({
               class: transferCourse.class,
               university: transferCourse.university,
               credits: transferCourse.credits,
@@ -358,7 +419,7 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
                 grade: sbuClass.grade,
                 credits: sbuClass.credits,
               })),
-              transfer_courses.map((transferCourse) => ({
+              validTransferCourses.map((transferCourse) => ({
                 equivalentCourse:
                   transferCourse.department !== null && transferCourse.course_num !== null
                     ? {
@@ -389,7 +450,7 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
                 grade: sbuClass.grade,
                 credits: sbuClass.credits,
               })),
-              transfer_courses.map((transferCourse) => ({
+              validTransferCourses.map((transferCourse) => ({
                 equivalentCourse:
                   transferCourse.department !== null && transferCourse.course_num !== null
                     ? {
@@ -442,19 +503,38 @@ async function importStudents(students, userImportErrors, classScheduleErrors) {
 
       await session.commitTransaction();
 
-      // Confirm class schedule inconsistencies after successful Student import
-      classScheduleErrors.push({
-        user: {
-          name: {
-            first: first_name,
-            last: last_name,
+      /**
+       * Confirm transfer course errors and class schedule inconsistencies after successful Student
+       * import.
+       */
+      if (invalidTransferCourseStrObjects.length > 0) {
+        transferCourseErrors.push({
+          user: {
+            name: {
+              first: first_name,
+              last: last_name,
+            },
+            sbuId: SBU_ID,
+            email,
+            role: "student",
           },
-          sbuId: SBU_ID,
-          email,
-          role: "student",
-        },
-        unknownClasses: unknownClassStrObjects,
-      });
+          invalidTransferCourses: invalidTransferCourseStrObjects,
+        });
+      }
+      if (unknownClassStrObjects.length > 0) {
+        classScheduleErrors.push({
+          user: {
+            name: {
+              first: first_name,
+              last: last_name,
+            },
+            sbuId: SBU_ID,
+            email,
+            role: "student",
+          },
+          unknownClasses: unknownClassStrObjects,
+        });
+      }
     } catch (error) {
       logger.error(error);
       await session.abortTransaction();

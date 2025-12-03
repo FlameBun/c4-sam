@@ -31,7 +31,7 @@ export default function ClassRow({ sbuClass }) {
       <div className="text-center">
         {formatDate(sbuClass.startDate)} - {formatDate(sbuClass.endDate)}
       </div>
-      <div className="text-center">{sbuClass.credits}</div>
+      <div className="text-center"></div>
       <div className="flex justify-center">
         <div
           className={`h-[14px] w-[14px] rounded-full ${

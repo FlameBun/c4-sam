@@ -35,7 +35,7 @@ export async function importAcademicCalendar(req, res) {
   }
 
   // 4. Import academic calendar into database
-  const importResult = await AcademicCalendarDao.importAcademicCalendar(academic_calendar);
+  const importResult = await AcademicCalendarDao.importAcademicCalendar(academic_calendar, req.authUser._id);
   if (importResult.success) {
     logger.info(`Academic calendar imported successfully.`);
     return Result.success(res, 200, importResult.message);

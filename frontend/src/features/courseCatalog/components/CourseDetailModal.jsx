@@ -194,6 +194,15 @@ export default function CourseDetailModal({ course, onClose }) {
                         </div>
                     )}
 
+                    {/* Classie Link */}
+                    <a
+                        className="font-bold text-red-900 underline mb-6"
+                        href={`https://classie-evals.stonybrook.edu/?SearchKeyword=${course.subject}+${course.courseNum}&SearchTerm=ALL`}
+                        target="_blank"
+                    >
+                        Classie Evals
+                    </a>
+
                     {/* Version Info */}
                     {course.version && (
                         <div className="mt-8 border-t pt-4">

@@ -63,7 +63,10 @@ export async function placeRegistrationHold(req, res) {
     });
 
     student.auditLogEntries.unshift({
-      placedBy: `${authUser.name.first} ${authUser.name.last}`,
+      placedBy:
+        authUser.role === "registrar"
+          ? "Registrar"
+          : `${authUser.name.first} ${authUser.name.last}`,
       actionType: `${holdType.toUpperCase()} HOLD`,
       actionDescription: `${holdType.charAt(0).toUpperCase() + holdType.slice(1)} Hold Added`,
     });

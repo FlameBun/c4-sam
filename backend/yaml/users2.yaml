@@ -71,9 +71,9 @@ students:
   college: CEAS
   majors: [AMS]
   degrees: [BS]
-  major_requirement_versions: [{semester: Fall, year: 2024}]
+  major_requirement_versions: [{semester: Fall, year: 2025}]
   minors: [CSE, POL]
-  minor_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2024}]
+  minor_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
   planned_majors: []
   planned_major_requirement_versions: []
   planned_degrees: []
@@ -112,9 +112,9 @@ students:
   college: CEAS
   majors: [AMS]
   degrees: [BS]
-  major_requirement_versions: [{semester: Fall, year: 2024}]
+  major_requirement_versions: [{semester: Fall, year: 2025}]
   minors: [CSE, POL]
-  minor_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2024}]
+  minor_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
   planned_majors: []
   planned_major_requirement_versions: []
   planned_degrees: []
@@ -163,9 +163,9 @@ students:
   college: CEAS
   majors: [AMS]
   degrees: [BS]
-  major_requirement_versions: [{semester: Fall, year: 2024}]
+  major_requirement_versions: [{semester: Fall, year: 2025}]
   minors: [CSE, POL]
-  minor_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2024}]
+  minor_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
   planned_majors: []
   planned_major_requirement_versions: []
   planned_degrees: []
@@ -226,9 +226,9 @@ students:
   college: CEAS
   majors: [AMS]
   degrees: [BS]
-  major_requirement_versions: [{semester: Fall, year: 2024}]
+  major_requirement_versions: [{semester: Fall, year: 2025}]
   minors: [CSE, POL]
-  minor_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2024}]
+  minor_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
   planned_majors: []
   planned_major_requirement_versions: []
   planned_degrees: []
@@ -444,7 +444,7 @@ students:
   college: CEAS
   majors: [CSE, AMS]
   degrees: [BS, BS]
-  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2024}]
+  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
   minors: []
   minor_requirement_versions: []
   planned_majors: []
@@ -492,7 +492,7 @@ students:
   college: CEAS
   majors: [CSE, AMS]
   degrees: [BS, BS]
-  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2024}]
+  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
   minors: []
   minor_requirement_versions: []
   planned_majors: []
@@ -549,7 +549,7 @@ students:
   college: CEAS
   majors: [CSE, AMS]
   degrees: [BS, BS]
-  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2024}]
+  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
   minors: []
   minor_requirement_versions: []
   planned_majors: []
@@ -616,7 +616,7 @@ students:
   college: CEAS
   majors: [CSE, AMS]
   degrees: [BS, BS]
-  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2024}]
+  major_requirement_versions: [{semester: Fall, year: 2024}, {semester: Fall, year: 2025}]
   minors: []
   minor_requirement_versions: []
   planned_majors: []

@@ -120,11 +120,15 @@ export default function ShoppingCart() {
                       </div>
                       <div className="flex items-center justify-center"></div>
                       <div className="flex items-center justify-center">
-                        {cls.enrolledStudents.length < cls.enrolledCapacity
-                          ? "Open"
-                          : cls.waitlist.length < cls.waitlistCapacity
-                            ? "Waitlist"
-                            : "Full"}
+                        <div
+                          className={`h-[14px] w-[14px] rounded-full ${
+                            cls.enrolledStudents.length < cls.enrolledCapacity
+                              ? "bg-[#11FF00]"
+                              : cls.waitlist.length < cls.waitlistCapacity
+                                ? "bg-[#FFBB4D]"
+                                : "bg-[#6b000d]"
+                          }`}
+                        ></div>
                       </div>
                       <div
                         className="flex cursor-pointer items-center justify-center hover:text-[#6b000d]"

@@ -5,6 +5,11 @@ import Result from "../../models/result.js";
 import ShareMessages from "../../models/shareMessages.js";
 import { logger } from "../../config/logger.js";
 import { getCurrentTerm } from "../../services/termUtils.js";
+import { AdmissionRequirements } from "../../models/admissionRequirementsModel.js";
+import ClassModel from "../../models/classModel.js";
+import { buildClasses } from "../degreeRequirements/services/buildClasses.js";
+import { evaluateAdmissionRequirementsStatus } from "../degreeRequirements/services/evaluateAdmissionRequirementsStatus.js";
+import { evaluateOverallRequirements } from "../degreeRequirements/services/evaluateOverallRequirements.js";
 
 export async function evaluateProgramChangeRequest(req, res) {
   try {
@@ -27,7 +32,7 @@ export async function evaluateProgramChangeRequest(req, res) {
     let request = await ProgramAddRequest.findById(requestId)
       .populate("requestingStudent.studentRef")
       .populate("requestedProgram.programRef");
-    
+
     if (!request) {
       request = await ProgramDropRequest.findById(requestId)
         .populate("requestingStudent.studentRef")
@@ -54,7 +59,8 @@ export async function evaluateProgramChangeRequest(req, res) {
       if (request.requestType === "add" && request.requestToTransferIntoCeas) {
         hasPermission = advisor.collegeAcronyms && advisor.collegeAcronyms.includes("CEAS");
       } else if (program && program.collegeAcronym) {
-        hasPermission = advisor.collegeAcronyms && advisor.collegeAcronyms.includes(program.collegeAcronym);
+        hasPermission =
+          advisor.collegeAcronyms && advisor.collegeAcronyms.includes(program.collegeAcronym);
       }
     } else if (advisor.level === "department") {
       if (program && program.name) {
@@ -74,7 +80,8 @@ export async function evaluateProgramChangeRequest(req, res) {
     // If accepted, update student's majors/minors
     if (accepted) {
       // Get student ID - handle both populated and non-populated references
-      const studentId = request.requestingStudent.studentRef?._id || request.requestingStudent.studentRef;
+      const studentId =
+        request.requestingStudent.studentRef?._id || request.requestingStudent.studentRef;
       const student = await Student.findById(studentId);
       if (!student) {
         logger.error(`Student not found with ID: ${studentId}`);
@@ -91,12 +98,12 @@ export async function evaluateProgramChangeRequest(req, res) {
           student.majors.push({
             majorName: programName,
             degree: request.requestedProgram.degree,
-            degreeRequirementsVersion: currentTerm
+            degreeRequirementsVersion: currentTerm,
           });
 
           // Remove from plannedMajors if exists
           student.plannedMajors = student.plannedMajors.filter(
-            m => !(m.majorName === programName && m.degree === request.requestedProgram.degree)
+            (m) => !(m.majorName === programName && m.degree === request.requestedProgram.degree)
           );
 
           // Update collegeAcronym if transferring to CEAS
@@ -107,24 +114,101 @@ export async function evaluateProgramChangeRequest(req, res) {
           // Add to minors
           student.minors.push({
             minorName: programName,
-            degreeRequirementsVersion: currentTerm
+            degreeRequirementsVersion: currentTerm,
           });
 
           // Remove from plannedMinors if exists
-          student.plannedMinors = student.plannedMinors.filter(
-            m => m.minorName !== programName
-          );
+          student.plannedMinors = student.plannedMinors.filter((m) => m.minorName !== programName);
         }
+
+        let filter;
+        if (programType === "major") {
+          filter = {
+            "major.majorName": request.requestedProgram.programName,
+            "major.degree": request.requestedProgram.degree,
+          };
+        } else {
+          filter = { "minor.minorName": request.requestedProgram.programName };
+        }
+
+        // Query for the latest version of the program's admission requirements
+        const admissionReq = await AdmissionRequirements.findOne(filter)
+          .sort({ "version.year": -1, "version.semesterOrder": -1 })
+          .lean();
+
+        if (admissionReq) {
+          const { cumGpa, unknownClasses, transferCourses } = student;
+
+          const knownClasses = await ClassModel.find(
+            { "enrolledStudents.student": studentId },
+            {
+              "course.subject": 1,
+              "course.courseNum": 1,
+              "term.semester": 1,
+              "term.year": 1,
+              // Include only one matching subdocument, not the whole array
+              enrolledStudents: { $elemMatch: { student: studentId } },
+            }
+          ).lean();
+
+          const classes = await buildClasses(knownClasses, unknownClasses, transferCourses, []);
+
+          // Evaluate the student's admission requirements status for the specified program
+          evaluateAdmissionRequirementsStatus(admissionReq, classes, cumGpa);
+
+          // Add audit log entry if admission requirements were waived
+          if (admissionReq.status !== "satisfied") {
+            student.auditLogEntries.unshift({
+              placedBy: `${req.authUser.name.first} ${req.authUser.name.last}`,
+              actionType: "WAIVE ADMISSION REQUIREMENTS",
+              actionDescription:
+                programType === "major"
+                  ? `${request.requestedProgram.programName} (${request.requestedProgram.degree}) Major Admission Requirements Waived`
+                  : `${request.requestedProgram.programName} Minor Admission Requirements Waived`,
+            });
+            logger.debug("Shifting.");
+          }
+        }
+
+        // Add audit log entry to indicate notify of official major/minor declaration
+        student.auditLogEntries.unshift({
+          placedBy: `${req.authUser.name.first} ${req.authUser.name.last}`,
+          actionType: `DECLARED ${programType.toUpperCase()}`,
+          actionDescription:
+            programType === "major"
+              ? `${request.requestedProgram.programName} (${request.requestedProgram.degree}) Major Declared`
+              : `${request.requestedProgram.programName} Minor Declared`,
+        });
       } else {
         // Drop request
         if (programType === "major") {
+          const originalLength = student.majors.length;
+
           student.majors = student.majors.filter(
-            m => !(m.majorName === programName && m.degree === request.requestedProgram.degree)
+            (m) => !(m.majorName === programName && m.degree === request.requestedProgram.degree)
           );
+
+          // Create audit log entry if a major was actually dropped
+          if (originalLength !== student.majors.length) {
+            student.auditLogEntries.unshift({
+              placedBy: `${req.authUser.name.first} ${req.authUser.name.last}`,
+              actionType: `DROPPED MAJOR`,
+              actionDescription: `${request.requestedProgram.programName} (${request.requestedProgram.degree}) Major Dropped`,
+            });
+          }
         } else {
-          student.minors = student.minors.filter(
-            m => m.minorName !== programName
-          );
+          const originalLength = student.minors.length;
+
+          student.minors = student.minors.filter((m) => m.minorName !== programName);
+
+          // Create audit log entry if a minor was actually dropped
+          if (originalLength !== student.minors.length) {
+            student.auditLogEntries.unshift({
+              placedBy: `${req.authUser.name.first} ${req.authUser.name.last}`,
+              actionType: `DROPPED MINOR`,
+              actionDescription: `${request.requestedProgram.programName} Minor Dropped`,
+            });
+          }
         }
       }
 
@@ -150,7 +234,7 @@ export async function evaluateProgramChangeRequest(req, res) {
       }
 
       await student.save();
-      
+
       // Log the successful update
       const action = request.requestType === "add" ? "added to" : "removed from";
       const programTypeLabel = programType === "major" ? "major" : "minor";
@@ -160,16 +244,17 @@ export async function evaluateProgramChangeRequest(req, res) {
     }
 
     const message = accepted
-      ? `Request ${request.requestType === "add" ? "accepted" : "processed"} successfully. Student profile has been updated.`
+      ? `Request ${
+          request.requestType === "add" ? "accepted" : "processed"
+        } successfully. Student profile has been updated.`
       : "Request rejected successfully.";
 
     return Result.success(res, 200, message, {
       requestId: request._id,
-      accepted: accepted
+      accepted: accepted,
     });
   } catch (error) {
     logger.error(`Error evaluating program change request: ${error.message}`);
     return Result.failure(res, 500, ShareMessages.SERVER_ERROR);
   }
 }
-
