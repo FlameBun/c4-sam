@@ -55,8 +55,11 @@ export async function removeRegistrationHold(req, res) {
       type: holdType,
     });
 
-    await student.auditLogEntries.unshift({
-      placedBy: `${authUser.name.first} ${authUser.name.last}`,
+    student.auditLogEntries.unshift({
+      placedBy:
+        authUser.role === "registrar"
+          ? "Registrar"
+          : `${authUser.name.first} ${authUser.name.last}`,
       actionType: `${holdType.toUpperCase()} HOLD`,
       actionDescription: `${holdType.charAt(0).toUpperCase() + holdType.slice(1)} Hold Removed`,
     });
