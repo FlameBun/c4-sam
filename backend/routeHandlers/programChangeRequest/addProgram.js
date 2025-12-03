@@ -149,23 +149,71 @@ export async function addProgram(req, res) {
 
     const calendar = calendarResult.data.calendar;
     
-    // Validate that begin date is before end date
-    if (calendar.major_and_minor_changes_begin >= calendar.major_and_minor_changes_end) {
-      logger.error(`Invalid academic calendar dates: begin (${calendar.major_and_minor_changes_begin.toISOString()}) is not before end (${calendar.major_and_minor_changes_end.toISOString()})`);
-      return Result.failure(
-        res, 
-        500, 
-        "Academic calendar has invalid date configuration. Please contact the administrator."
-      );
+    // Compute an effective submission window that allows begin dates to come from
+    // previous-term calendars (professor-provided calendars may place the begin
+    // date in a preceding term). We look back up to two previous terms for a
+    // plausible begin date and use the current term's end as the window end.
+    async function computeMajorMinorWindow(term, currentCal) {
+      const windowEnd = currentCal.major_and_minor_changes_end;
+
+      // Fetch all calendars sorted by semester_end (ascending)
+      try {
+        const allRes = await AcademicCalendarDao.getSortedAcademicCalendars();
+        if (!allRes.success || !Array.isArray(allRes.data)) {
+          return { windowStart: null, windowEnd };
+        }
+
+        // Collect all begin dates that are defined
+        const begins = allRes.data
+          .map((c) => c.calendar && c.calendar.major_and_minor_changes_begin)
+          .filter((d) => d instanceof Date);
+
+        // Find latest begin that is <= windowEnd
+        const validBegins = begins.filter((d) => d <= windowEnd);
+        if (validBegins.length > 0) {
+          const windowStart = new Date(Math.max(...validBegins.map((d) => d.getTime())));
+          return { windowStart, windowEnd };
+        }
+
+        // No begin found before end. As a permissive fallback (to support
+        // calendars where a "begin" is intentionally placed in a different
+        // term file), try pairing the current term's begin with the next
+        // term's end. Find the calendar entry matching the effective term
+        // and, if its begin exists and the next calendar has an end, return
+        // that derived window.
+        // Find the index of the calendar that corresponds to the current term
+        const idx = allRes.data.findIndex((c) => {
+          return c.term && c.term.semester === term.semester && c.term.year === term.year;
+        });
+        if (idx !== -1) {
+          const currentEntry = allRes.data[idx];
+          const maybeBegin = currentEntry?.calendar?.major_and_minor_changes_begin;
+          if (maybeBegin instanceof Date) {
+            // Look for the next calendar entry after idx that has an end
+            for (let j = idx + 1; j < allRes.data.length; j++) {
+              const nextEnd = allRes.data[j]?.calendar?.major_and_minor_changes_end;
+              if (nextEnd instanceof Date && nextEnd > maybeBegin) {
+                return { windowStart: maybeBegin, windowEnd: nextEnd };
+              }
+            }
+          }
+        }
+
+        return { windowStart: null, windowEnd };
+      } catch (e) {
+        return { windowStart: null, windowEnd };
+      }
     }
-    
+
+    const { windowStart, windowEnd } = await computeMajorMinorWindow(effectiveTermObj, calendar);
+
     // Check if current date is within the allowed window
-    if (currentDate < calendar.major_and_minor_changes_begin || 
-        currentDate > calendar.major_and_minor_changes_end) {
+    if (!windowStart || currentDate < windowStart || currentDate > windowEnd) {
+      const startText = windowStart ? windowStart.toISOString() : "(no valid start date found)";
       return Result.failure(
-        res, 
-        400, 
-        `Requests can only be submitted between ${calendar.major_and_minor_changes_begin.toISOString()} and ${calendar.major_and_minor_changes_end.toISOString()}`
+        res,
+        400,
+        `Requests can only be submitted between ${startText} and ${windowEnd.toISOString()}`
       );
     }
 
