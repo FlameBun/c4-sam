@@ -278,7 +278,7 @@ function classWrapper(section, term, subject, courseNum, capacity) {
             room: section.room,
             building: section.building
         },
-        instructors: [section.instructor],
+        instructors: section.instructor.split(';').map(name => name.trim()),
         enrolledCapacity: capacity,
         waitlistCapacity: Math.ceil(capacity / 5),   // 20% of enrolled capacity
     };
