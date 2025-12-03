@@ -3,6 +3,7 @@ import { CourseDao } from "../../dao/courseDao.js";
 import { semesterToOrderMap } from "../../models/shared/termSchema.js";
 import Result from "../../models/result.js";
 import ShareMessages from "../../models/shareMessages.js";
+import { logger } from "../../config/logger.js";
 
 const semester = new Set(["Fall", "Spring", "SummerI", "SummerII"]);
 const daysMap = {

@@ -115,15 +115,51 @@ export class ClassDao {
 		const session = await mongoose.startSession();
 		const skip = (page - 1) * pageSize;
 
+		const buildEmptyResult = () => ({
+			success: true,
+			code: 200,
+			message: ShareMessages.SUCCESS,
+			data: [],
+			pagination: {
+				page,
+				pageSize,
+				totalResults: 0,
+				totalPages: 0,
+			},
+		});
+
 		try {
 			const baseFilters = { ...conditions };
+
+			if (baseFilters.classNum != null) {
+				const classNumFilter = Number(baseFilters.classNum);
+				delete baseFilters.classNum;
+
+				const classDoc = await ClassModel.findOne(
+					{ classNum: classNumFilter },
+					{ "course.subject": 1, "course.courseNum": 1 }
+				)
+					.session(session)
+					.lean();
+
+				if (!classDoc) {
+					return buildEmptyResult();
+				}
+
+				baseFilters["course.subject"] = classDoc.course.subject;
+				baseFilters["course.courseNum"] = Number(classDoc.course.courseNum);
+			}
 
 			// ---- 1) Collect candidate (subject, courseNum) pairs from KEYWORD ----
 			let keywordPairs = null;
 			if (typeof keyword === "string" && keyword.trim()) {
 				const courseSearchResult = await CourseDao.searchCoursesByKeyword(keyword.trim());
 				if (!courseSearchResult.success) {
-					return { success: false, code: courseSearchResult.code, message: courseSearchResult.message };
+					return {
+						success: false,
+						code: courseSearchResult.code,
+						message: courseSearchResult.message,
+					};
 				}
 				const set = new Set();
 				keywordPairs = [];
@@ -137,19 +173,7 @@ export class ClassDao {
 					}
 				}
 				if (keywordPairs.length === 0) {
-					// Nothing matches the keyword → overall empty result
-					return {
-						success: true,
-						code: 200,
-						message: ShareMessages.SUCCESS,
-						data: [],
-						pagination: {
-							page,
-							pageSize,
-							totalResults: 0,
-							totalPages: 0,
-						},
-					};
+					return buildEmptyResult();
 				}
 			}
 
@@ -188,19 +212,7 @@ export class ClassDao {
 					}
 				}
 				if (sbcPairs.length === 0) {
-					// No courses satisfy the sbc filter → overall empty result
-					return {
-						success: true,
-						code: 200,
-						message: ShareMessages.SUCCESS,
-						data: [],
-						pagination: {
-							page,
-							pageSize,
-							totalResults: 0,
-							totalPages: 0,
-						},
-					};
+					return buildEmptyResult();
 				}
 			}
 
@@ -210,23 +222,11 @@ export class ClassDao {
 				const bset = new Set(sbcPairs.map(p => `${p.subject.toUpperCase()}#${p.courseNum}`));
 				finalPairs = keywordPairs.filter(p => bset.has(`${p.subject.toUpperCase()}#${p.courseNum}`));
 			} else {
-				finalPairs = keywordPairs || sbcPairs; // may be null if neither filter provided
+				finalPairs = keywordPairs || sbcPairs;
 			}
 
-			// If both filters were present but intersection is empty → no results
 			if ((keywordPairs || sbcPairs) && finalPairs && finalPairs.length === 0) {
-				return {
-					success: true,
-					code: 200,
-					message: ShareMessages.SUCCESS,
-					data: [],
-					pagination: {
-						page,
-						pageSize,
-						totalResults: 0,
-						totalPages: 0,
-					},
-				};
+				return buildEmptyResult();
 			}
 
 			// Convert to a single $or for Class match
@@ -255,7 +255,7 @@ export class ClassDao {
 			const totalResults = countResult?.[0]?.totalResults || 0;
 			const totalPages = totalResults === 0 ? 0 : Math.ceil(totalResults / pageSize);
 
-			// ---- 4) Your original aggregation, with paging ----
+			// ---- 4) Aggregation with paging ----
 			const groupsPipeline = [
 				{ $match: finalMatch },
 
@@ -315,41 +315,76 @@ export class ClassDao {
 					},
 				},
 
+				// --- Fallback: if no lectures match (e.g., only LAB docs matched),
+				// build sections from labs so sections is never [].
 				{
 					$project: {
 						subject: 1,
 						courseNum: 1,
 						sections: {
-							$map: {
-								input: "$lectures",
-								as: "lec",
-								in: {
-									classNum: "$$lec.classNum",
-									component: "$$lec.component",
-									section: "$$lec.section",
-									parentClassSection: "$$lec.parentClassSection",
-									hasLab: "$$lec.hasLab",
-									days: "$$lec.days",
-									startTime: "$$lec.startTime",
-									endTime: "$$lec.endTime",
-									startDate: "$$lec.startDate",
-									endDate: "$$lec.endDate",
-									location: "$$lec.location",
-									instructors: "$$lec.instructors",
-									enrolledStudents: "$$lec.enrolledStudents",
-									enrolledCapacity: "$$lec.enrolledCapacity",
-									waitlist: "$$lec.waitlist",
-									waitlistCapacity: "$$lec.waitlistCapacity",
-									_id: "$$lec._id",
-									associatedSections: {
-										$filter: {
-											input: "$labs",
-											as: "lab",
-											cond: { $eq: ["$$lab.parentClassSection", "$$lec.section"] },
+							$cond: [
+								{ $gt: [{ $size: "$lectures" }, 0] },
+								// Case 1: We have lectures → original logic
+								{
+									$map: {
+										input: "$lectures",
+										as: "lec",
+										in: {
+											classNum: "$$lec.classNum",
+											component: "$$lec.component",
+											section: "$$lec.section",
+											parentClassSection: "$$lec.parentClassSection",
+											hasLab: "$$lec.hasLab",
+											days: "$$lec.days",
+											startTime: "$$lec.startTime",
+											endTime: "$$lec.endTime",
+											startDate: "$$lec.startDate",
+											endDate: "$$lec.endDate",
+											location: "$$lec.location",
+											instructors: "$$lec.instructors",
+											enrolledStudents: "$$lec.enrolledStudents",
+											enrolledCapacity: "$$lec.enrolledCapacity",
+											waitlist: "$$lec.waitlist",
+											waitlistCapacity: "$$lec.waitlistCapacity",
+											_id: "$$lec._id",
+											associatedSections: {
+												$filter: {
+													input: "$labs",
+													as: "lab",
+													cond: { $eq: ["$$lab.parentClassSection", "$$lec.section"] },
+												},
+											},
 										},
 									},
 								},
-							},
+								// Case 2: No lectures (only labs) → treat labs as standalone sections
+								{
+									$map: {
+										input: "$labs",
+										as: "lab",
+										in: {
+											classNum: "$$lab.classNum",
+											component: "$$lab.component",
+											section: "$$lab.section",
+											parentClassSection: "$$lab.parentClassSection",
+											hasLab: "$$lab.hasLab",
+											days: "$$lab.days",
+											startTime: "$$lab.startTime",
+											endTime: "$$lab.endTime",
+											startDate: "$$lab.startDate",
+											endDate: "$$lab.endDate",
+											location: "$$lab.location",
+											instructors: "$$lab.instructors",
+											enrolledStudents: "$$lab.enrolledStudents",
+											enrolledCapacity: "$$lab.enrolledCapacity",
+											waitlist: "$$lab.waitlist",
+											waitlistCapacity: "$$lab.waitlistCapacity",
+											_id: "$$lab._id",
+											associatedSections: [],
+										},
+									},
+								},
+							],
 						},
 					},
 				},
