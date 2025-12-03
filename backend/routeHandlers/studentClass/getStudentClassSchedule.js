@@ -11,9 +11,9 @@ export async function getStudentClassSchedule(req, res) {
   try {
     // authUser is the requesting student user
     const { authUser } = req;
+    const { semester, year } = req.query;
 
-    // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
-    const currentTerm = { semester: "Fall", year: 2025 };
+    const currentTerm = { semester, year: Number(year) };
 
     // 1. fetch enrolled classes
     const enrolledClassQuery = await ClassModel.find(
@@ -25,7 +25,7 @@ export async function getStudentClassSchedule(req, res) {
       { enrolledStudents: { $elemMatch: { student: authUser._id } } }
     )
       .select(
-        "_id course.subject course.courseNum section classNum instructors days startTime endTime location component"
+        "_id course.subject course.courseNum section classNum instructors days startTime endTime location component term"
       )
       .lean();
 

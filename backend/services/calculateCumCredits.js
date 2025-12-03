@@ -70,8 +70,13 @@ export function calculateCumCredits(classes, transferCourses) {
     /**
      * Academic courses from another institution must be completed with at least a "C" to be
      * considered transferable.
+     *
+     * Transfer courses with a grade of "T" are also considered transferable.
      */
-    if (grade in gradeToPointValueMap && gradeToPointValueMap[grade] >= gradeToPointValueMap["C"]) {
+    if (
+      grade === "T" ||
+      (grade in gradeToPointValueMap && gradeToPointValueMap[grade] >= gradeToPointValueMap["C"])
+    ) {
       // Check if the transfer course has a direct equivalency to an SBU course
       if (equivalentCourse !== null) {
         const key = `${equivalentCourse.subject} ${equivalentCourse.courseNum}`;

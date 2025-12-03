@@ -57,7 +57,7 @@ const parseSBCs = (sbcString) => {
   if (!sbcString) return [];
   
   const validSBCs = [
-    "ARTS", "GLO", "HUM", "LANG", "QPS", "SBS", "SNW", "TECH", "USA", "WRT",
+    "ARTS", "GLO", "HUM", "LANG", "QPS", "SBS", "SNW", "TECH", "USA", "WRT", "STAS",
     "EXP+", "HFA+", "SBS+", "STEM+", "CER", "DIV", "ESI", "SPK", "WRTD"
   ];
   
@@ -446,8 +446,9 @@ export async function addCoursesByPrefix(req, res) {
     
     console.log(`Found ${allCourses.length} total courses for all prefixes`);
     
-    // Transform and insert courses
-    let successCount = 0;
+    // Transform and insert/update courses
+    let insertedCount = 0;
+    let updatedCount = 0;
     let skippedCount = 0;
     let errorCount = 0;
     const errors = [];
@@ -465,25 +466,40 @@ export async function addCoursesByPrefix(req, res) {
           continue;
         }
         
-        // Check if course already exists (using upsert logic)
-        const existingCourse = await Course.findOne({
+        // Build the query to find existing course (based on unique index)
+        const query = {
           subject: transformedCourse.subject,
           courseNum: transformedCourse.courseNum,
           "version.year": transformedCourse.version.year,
           "version.semester": transformedCourse.version.semester,
-        });
+        };
+        
+        // Check if course already exists
+        const existingCourse = await Course.findOne(query);
         
         if (existingCourse) {
-          // Update existing course
-          Object.assign(existingCourse, transformedCourse);
+          // Update existing course - properly handle all fields including nested objects
+          existingCourse.title = transformedCourse.title;
+          existingCourse.description = transformedCourse.description;
+          existingCourse.credits = transformedCourse.credits;
+          existingCourse.version = transformedCourse.version;
+          existingCourse.departmentPermissionRequired = transformedCourse.departmentPermissionRequired;
+          existingCourse.prerequisiteClassStandings = transformedCourse.prerequisiteClassStandings;
+          existingCourse.prerequisiteMajors = transformedCourse.prerequisiteMajors;
+          existingCourse.prerequisiteCourses = transformedCourse.prerequisiteCourses;
+          existingCourse.corequisiteCourses = transformedCourse.corequisiteCourses;
+          existingCourse.antirequisiteCourses = transformedCourse.antirequisiteCourses;
+          existingCourse.advisoryPrerequisites = transformedCourse.advisoryPrerequisites;
+          existingCourse.sbcsSatisfied = transformedCourse.sbcsSatisfied;
+          
           await existingCourse.save();
-          successCount++;
-          console.log(`Updated: ${transformedCourse.subject} ${transformedCourse.courseNum}`);
+          updatedCount++;
+          console.log(`↻ Updated: ${transformedCourse.subject} ${transformedCourse.courseNum}`);
         } else {
           // Create new course
           await Course.create(transformedCourse);
-          successCount++;
-          console.log(`Inserted: ${transformedCourse.subject} ${transformedCourse.courseNum}`);
+          insertedCount++;
+          console.log(`✓ Inserted: ${transformedCourse.subject} ${transformedCourse.courseNum}`);
         }
         
       } catch (error) {
@@ -492,7 +508,7 @@ export async function addCoursesByPrefix(req, res) {
           course: scrapedCourse.code || scrapedCourse.title,
           error: error.message
         });
-        console.error(`Error processing course ${scrapedCourse.code}:`, error.message);
+        console.error(`✗ Error processing course ${scrapedCourse.code}:`, error.message);
       }
     }
     
@@ -502,8 +518,8 @@ export async function addCoursesByPrefix(req, res) {
         prefixes: prefixesToProcess,
         term: currentTerm,
         coursesFound: allCourses.length,
-        coursesInserted: successCount,
-        coursesUpdated: 0, // Could track separately if needed
+        coursesInserted: insertedCount,
+        coursesUpdated: updatedCount,
         coursesSkipped: skippedCount,
         coursesErrored: errorCount + totalErrorCount,
         errors: [...errors, ...allErrors].slice(0, 10), // Return first 10 errors if any

@@ -9,13 +9,15 @@ export async function getStudentClassGpnc(req, res) {
   try {
     // authUser is the requesting instructor user
     const { authUser } = req;
+    const { semester, year } = req.query;
 
-    // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
-    const currentTerm = { semester: "Fall", year: 2025 };
+    const currentTerm = { semester, year: Number(year) };
 
     const classes = await ClassModel.find(
       {
         "enrolledStudents.student": authUser._id,
+        "term.semester": currentTerm.semester,
+        "term.year": currentTerm.year,
       },
       {
         course: 1,

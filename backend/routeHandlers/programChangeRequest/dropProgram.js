@@ -94,7 +94,7 @@ export async function dropProgram(req, res) {
     }
     const currentDate = currentDateResult.data;
 
-    // Get academic calendar for effective term
+    // Get academic calendar for effective term and compute an effective window
     const effectiveTermObj = {
       semester: effectiveTerm.semester,
       year: effectiveTerm.year
@@ -106,14 +106,58 @@ export async function dropProgram(req, res) {
     }
 
     const calendar = calendarResult.data.calendar;
-    
-    // Check if current date is within the allowed window
-    if (currentDate < calendar.major_and_minor_changes_begin || 
-        currentDate > calendar.major_and_minor_changes_end) {
+
+    // Compute window allowing begin dates to be sourced from previous terms
+    async function computeMajorMinorWindow(term, currentCal) {
+      const windowEnd = currentCal.major_and_minor_changes_end;
+      try {
+        const allRes = await AcademicCalendarDao.getSortedAcademicCalendars();
+        if (!allRes.success || !Array.isArray(allRes.data)) {
+          return { windowStart: null, windowEnd };
+        }
+
+        const begins = allRes.data
+          .map((c) => c.calendar && c.calendar.major_and_minor_changes_begin)
+          .filter((d) => d instanceof Date);
+
+        const validBegins = begins.filter((d) => d <= windowEnd);
+        if (validBegins.length > 0) {
+          const windowStart = new Date(Math.max(...validBegins.map((d) => d.getTime())));
+          return { windowStart, windowEnd };
+        }
+          // No begin found before end. Try permissive fallback: pair the
+          // current term's begin with the next term's end so calendars that
+          // intentionally place begin/end across files are supported.
+          const idx = allRes.data.findIndex((c) => {
+            return c.term && c.term.semester === term.semester && c.term.year === term.year;
+          });
+          if (idx !== -1) {
+            const currentEntry = allRes.data[idx];
+            const maybeBegin = currentEntry?.calendar?.major_and_minor_changes_begin;
+            if (maybeBegin instanceof Date) {
+              for (let j = idx + 1; j < allRes.data.length; j++) {
+                const nextEnd = allRes.data[j]?.calendar?.major_and_minor_changes_end;
+                if (nextEnd instanceof Date && nextEnd > maybeBegin) {
+                  return { windowStart: maybeBegin, windowEnd: nextEnd };
+                }
+              }
+            }
+          }
+
+          return { windowStart: null, windowEnd };
+      } catch (e) {
+        return { windowStart: null, windowEnd };
+      }
+    }
+
+    const { windowStart, windowEnd } = await computeMajorMinorWindow(effectiveTermObj, calendar);
+
+    if (!windowStart || currentDate < windowStart || currentDate > windowEnd) {
+      const startText = windowStart ? windowStart.toISOString() : "(no valid start date found)";
       return Result.failure(
-        res, 
-        400, 
-        `Requests can only be submitted between ${calendar.major_and_minor_changes_begin.toISOString()} and ${calendar.major_and_minor_changes_end.toISOString()}`
+        res,
+        400,
+        `Requests can only be submitted between ${startText} and ${windowEnd.toISOString()}`
       );
     }
 

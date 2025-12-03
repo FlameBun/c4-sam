@@ -67,7 +67,7 @@ export default function CourseDetailModal({ course, onClose }) {
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="sticky top-0 z-10 bg-gradient-to-r from-[#29A8AB] to-[#3bc2c5] px-6 py-4">
+                <div className="sticky top-0 z-10 bg-[#6B000d] px-6 py-4">
                     <div className="flex items-start justify-between">
                         <div>
                             <h2 className="text-2xl font-bold text-white">
@@ -119,7 +119,7 @@ export default function CourseDetailModal({ course, onClose }) {
                                 {course.sbcsSatisfied.map((sbc, index) => (
                                     <span
                                         key={index}
-                                        className="rounded-full bg-gradient-to-r from-[#29A8AB] to-[#3bc2c5] px-3 py-1 text-sm font-medium text-white"
+                                        className="rounded-full bg-[#6B000d] px-3 py-1 text-sm font-medium text-white"
                                     >
                                         {sbc.sbc}
                                         {sbc.partialFulfillment && ' (Partial)'}
@@ -208,7 +208,7 @@ export default function CourseDetailModal({ course, onClose }) {
                 <div className="sticky bottom-0 bg-gray-50 px-6 py-4">
                     <button
                         onClick={onClose}
-                        className="w-full rounded bg-gradient-to-r from-[#29A8AB] to-[#3bc2c5] px-6 py-2 font-medium text-white transition-all hover:shadow-lg"
+                        className="w-full rounded bg-[#6B000d] px-6 py-2 font-medium text-white transition-all hover:shadow-lg"
                     >
                         Close
                     </button>

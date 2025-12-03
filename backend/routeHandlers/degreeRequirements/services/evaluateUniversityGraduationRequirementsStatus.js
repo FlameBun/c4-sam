@@ -40,8 +40,19 @@ export function evaluateUniversityGraduationRequirementsStatus(
   };
 
   // Evaluate minimum upper-division credit requirement
-  const upperDivisionClasses = classes.filter((cls) => cls.course.courseNum >= 300);
-  const upperDivisionCredits = calculateCumCredits(upperDivisionClasses, []);
+  const upperDivisionClassesSbu = classes.filter(
+    (cls) => cls.course.courseNum >= 300 && cls.type === "sbuClass"
+  );
+  const upperDivisionClassesTransfer = classes
+    .filter((cls) => cls.course.courseNum >= 300 && cls.type === "transferCourse")
+    .map((cls) => ({
+      ...cls,
+      equivalentCourse: cls.course,
+    }));
+  const upperDivisionCredits = calculateCumCredits(
+    upperDivisionClassesSbu,
+    upperDivisionClassesTransfer
+  );
   const upperDivisionCreditRequirement = {
     status: upperDivisionCredits >= minUpperDivisionCredits ? "satisfied" : "unsatisfied",
     minUpperDivisionCredits,
@@ -76,7 +87,8 @@ export function evaluateUniversityGraduationRequirementsStatus(
 
       /**
        * If the SBC is LANG, WRT, or QPS, the class must be passed with at least a C. Otherwise,
-       * the class must be passed with either S or with a letter grade of at least a D.
+       * the class must be passed with either "S", a letter grade of at least a D, or "T" (in case
+       * the class is transferable).
        */
       if (["LANG", "WRT", "QPS"].includes(sbc)) {
         if ((gradeToPointValueMap[cls.grade] ?? 0) >= gradeToPointValueMap["C"]) {
@@ -85,6 +97,7 @@ export function evaluateUniversityGraduationRequirementsStatus(
       } else {
         if (
           cls.grade === "S" ||
+          cls.grade === "T" ||
           (gradeToPointValueMap[cls.grade] ?? 0) >= gradeToPointValueMap["D"]
         ) {
           return true;

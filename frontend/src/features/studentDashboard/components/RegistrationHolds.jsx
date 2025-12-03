@@ -51,13 +51,6 @@ export default function RegistrationHolds() {
         </div>
 
         <div className="overflow-y-auto">
-          {/* {Object.entries(calendar).map(([event, date]) => (
-            <div key={event} className="mt-3 rounded-md border p-3">
-              <p className="text-[11px] font-semibold text-[#6B000D]">{formatDate(date)}</p>
-              <p className="text-[15px]">{formatEventName(event)}</p>
-            </div>
-          ))} */}
-
           <div className="h-[22vh] overflow-y-auto">
             {!isFetching &&
               (data.holds.length > 0 ? (

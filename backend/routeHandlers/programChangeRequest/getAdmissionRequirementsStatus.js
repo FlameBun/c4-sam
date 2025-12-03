@@ -8,7 +8,6 @@ import ShareMessages from "../../models/shareMessages.js";
 import { buildClasses } from "../degreeRequirements/services/buildClasses.js";
 import { evaluateAdmissionRequirementsStatus } from "../degreeRequirements/services/evaluateAdmissionRequirementsStatus.js";
 import { getProgramName } from "../../memoryStore/subjectToProgramNameMap.js";
-import { getCurrentTerm } from "../../services/termUtils.js";
 import { logger } from "../../config/logger.js";
 import ClassModel from "../../models/classModel.js";
 
