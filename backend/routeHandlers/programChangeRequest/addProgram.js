@@ -69,6 +69,13 @@ export async function addProgram(req, res) {
       if (hasMajor) {
         return Result.failure(res, 400, "Student already has this major");
       }
+      
+      const hasMinor = student.minors.some(
+        m => m.majorName === programName && m.degree === degree
+      );
+      if (hasMinor) {
+        return Result.failure(res, 400, "Student already has this minor");
+      }
 
       // Check planned majors
       // const hasPlannedMajor = student.plannedMajors.some(
@@ -82,7 +89,10 @@ export async function addProgram(req, res) {
       if (hasMinor) {
         return Result.failure(res, 400, "Student already has this minor");
       }
-
+      const hasMajor = student.majors.some(m => m.minorName === programName);
+      if (hasMajor) {
+        return Result.failure(res, 400, "Student already has this major");
+      }
       // Check planned minors
       // const hasPlannedMinor = student.plannedMinors.some(m => m.minorName === programName);
       // if (hasPlannedMinor) {
