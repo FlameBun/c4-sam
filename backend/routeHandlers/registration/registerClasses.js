@@ -249,12 +249,11 @@ export async function registerClasses(req, res) {
     }
 
     // Update shopping cart - remove successfully registered classes
-    student.shoppingCart = student.shoppingCart.filter(
-      (cartItem) =>
-        !classesToRemoveFromCart.some(
-          (removeId) => removeId.toString() === cartItem.classId.toString()
-        )
-    );
+    student.shoppingCart = student.shoppingCart.filter((cartItem) => {
+      const cartClassId = cartItem.classId?._id?.toString() || cartItem.classId.toString();
+
+      return !classesToRemoveFromCart.some((removeId) => removeId.toString() === cartClassId);
+    });
 
     await student.save();
 
