@@ -213,10 +213,16 @@ function extractAttributes($, container) {
     const hasColon = colonIndex !== -1;
 
     if (!hasColon && /credit/i.test(labelRaw)) {
+      // Keep the raw credits string (may be a range like "0-3 credits")
       credits = labelRaw;
-      const numeric = parseFloat(labelRaw);
-      if (!Number.isNaN(numeric)) {
-        creditHours = numeric;
+
+      // Only set creditHours when the label is a single numeric value (e.g. "3 credits").
+      // Avoid treating ranges like "0-3" or "0 to 3" as a single number (parseFloat would return 0).
+      const singleNumberMatch = labelRaw.match(/^\s*(\d+(?:\.\d+)?)\s*$/);
+      if (singleNumberMatch) {
+        creditHours = parseFloat(singleNumberMatch[1]);
+      } else {
+        creditHours = null;
       }
       return;
     }
