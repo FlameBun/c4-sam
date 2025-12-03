@@ -10,13 +10,14 @@ import { exportUser } from "../api/exportUser";
 
 export default function UserCard({ user, role }) {
   const { authUser } = useContext(AuthContext);
+
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const placeHoldMutation = useMutation({
     mutationFn: () => placeRegistrationHold({ studentId: user._id }),
     onSuccess: () => {
-      toast.success(`${user.name.first} ${user.name.last}: Financial Hold Added`);
+      toast.success(`${user.name.first} ${user.name.last}: Hold Added`);
       queryClient.invalidateQueries(["userSearch"]);
     },
     onError: () => {
@@ -27,7 +28,7 @@ export default function UserCard({ user, role }) {
   const removeHoldMutation = useMutation({
     mutationFn: () => removeRegistrationHold({ studentId: user._id }),
     onSuccess: () => {
-      toast.success(`${user.name.first} ${user.name.last}: Financial Hold Removed`);
+      toast.success(`${user.name.first} ${user.name.last}: Hold Removed`);
       queryClient.invalidateQueries(["userSearch"]);
     },
     onError: () => {
@@ -84,11 +85,23 @@ export default function UserCard({ user, role }) {
                   </>
                 )}
 
-                {authUser.role === "academic_advisor" && (
-                  <button className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
-                    Add Advising Hold
-                  </button>
-                )}
+                {authUser.role === "academic_advisor" &&
+                  user.hasHold !== null &&
+                  (!user.hasHold ? (
+                    <button
+                      className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                      onClick={() => placeHoldMutation.mutate()}
+                    >
+                      Add Advising Hold
+                    </button>
+                  ) : (
+                    <button
+                      className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                      onClick={() => removeHoldMutation.mutate()}
+                    >
+                      Remove Advising Hold
+                    </button>
+                  ))}
 
                 <button
                   className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"

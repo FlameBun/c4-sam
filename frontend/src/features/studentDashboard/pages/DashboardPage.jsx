@@ -14,14 +14,17 @@ export default function DashboardPage() {
   const { studentId } = useParams();
 
   const { data, isFetching } = useQuery({
-    queryKey: ["student-dashboard", studentId],
+    queryKey: ["student-dashboard", authUser.role === "student" ? authUser._id : studentId],
     queryFn: () => getStudentDashboard(authUser.role === "student" ? authUser._id : studentId),
   });
+
+  console.log(data);
 
   const term = data?.term;
   const student = data?.student;
   const academicCalendar = data?.academicCalendar;
   const classes = data?.classes;
+  const auditLog = data?.auditLog;
 
   return (
     <>
@@ -29,9 +32,11 @@ export default function DashboardPage() {
         <div className="flex w-full items-center justify-center">Loading...</div>
       ) : (
         <div className="mr-8 ml-15 w-full overflow-y-auto [&::-webkit-scrollbar]:hidden">
-          <div className="flex justify-between">
+          <div className="flex items-stretch justify-between">
             <StudentInfo student={student} />
-            <AuditLog />
+            <div className="ml-15 min-h-[250px] flex-1">
+              <AuditLog auditLog={auditLog} />
+            </div>
           </div>
 
           <div className="mb-10 flex max-h-[500px] justify-between">
