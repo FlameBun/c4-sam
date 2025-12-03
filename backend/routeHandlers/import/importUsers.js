@@ -259,7 +259,12 @@ async function importStudents(
 
       // Build Class queries and studentClassMap
       for (const sbuClass of classes) {
-        const { class_id, department, course_num, section, semester, year } = sbuClass;
+        const { class_id, department, course_num, semester, year } = sbuClass;
+
+        // Add a leading zero if section is a single digit number
+        const section = Number.isInteger(sbuClass.section)
+          ? String(sbuClass.section).padStart(2, "0")
+          : sbuClass.section;
 
         classFilters.push({
           classNum: class_id,
@@ -295,15 +300,20 @@ async function importStudents(
       // Collect the imported student's classes that are unknown
       const unknownClassStrObjects = []; // String representations of unknown classes
       for (const sbuClass of classes) {
-        const { class_id, department, course_num, section, semester, year } = sbuClass;
+        const { class_id, department, course_num, semester, year } = sbuClass;
+
+        // Add a leading zero if section is a single digit number
+        const section = Number.isInteger(sbuClass.section)
+          ? String(sbuClass.section).padStart(2, "0")
+          : sbuClass.section;
 
         const key = `${class_id} ${department} ${course_num} ${section} ${semester} ${year}`;
         if (!(key in classDocMap)) {
-          unknownClasses.push(sbuClass);
+          unknownClasses.push({ ...sbuClass, section });
 
           // Log the class inconsistency
           unknownClassStrObjects.push({
-            classStr: `{ class_id: ${class_id}, department: ${department}, course_num: ${course_num}, section: ${section}, semester: ${semester}, year: ${year} }`,
+            classStr: `{ class_id: ${class_id}, department: ${department}, course_num: ${course_num}, section: ${sbuClass.section}, semester: ${semester}, year: ${year} }`,
           });
         }
       }
