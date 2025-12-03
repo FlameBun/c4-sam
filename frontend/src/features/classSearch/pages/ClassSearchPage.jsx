@@ -192,7 +192,7 @@ export default function ClassSearchPage() {
               </>
             ))}
             <Pagination
-              count={10} // temporary count
+              count={data?.totalPages ?? 1}
               page={page}
               onChange={(event, value) => {
                 setPage(value);
