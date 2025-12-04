@@ -5,6 +5,7 @@ import { logger } from "../../config/logger.js";
 import ShareMessages from "../../models/shareMessages.js";
 import { gradeToPointValueMap } from "../../services/gradeToPointValueMap.js";
 import { Student } from "../../models/userModel.js";
+import { recalculateStudentStats } from "./services/recalculcateStudentStats.js";
 
 export async function editGrades(req, res) {
   try {
@@ -49,6 +50,11 @@ export async function editGrades(req, res) {
     }
 
     await sbuClass.save();
+
+    // Recalculate the cumulative GPA, credits, and class standing
+    for (const student of sbuClass.enrolledStudents) {
+      await recalculateStudentStats(student.student._id);
+    }
 
     return Result.success(res, 200, ShareMessages.SUCCESS, sbuClass);
   } catch (error) {
