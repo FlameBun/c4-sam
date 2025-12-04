@@ -24,6 +24,7 @@ export default function DashboardPage() {
   const student = data?.student;
   const academicCalendar = data?.academicCalendar;
   const classes = data?.classes;
+  const unknownClasses = data?.student.unknownClasses;
   const auditLog = data?.auditLog;
 
   return (
@@ -46,7 +47,7 @@ export default function DashboardPage() {
               <RegistrationHolds />
             )}
 
-            <StudentCourses term={term} classes={classes} />
+            <StudentCourses term={term} classes={classes} unknownClasses={unknownClasses} />
           </div>
         </div>
       )}

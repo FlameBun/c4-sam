@@ -62,8 +62,8 @@ export async function getStudentDashboard(req, res) {
               as: "unknownClass",
               in: {
                 _id: "$$unknownClass._id",
-                subject: "$$unknownClass.subject",
-                courseNum: "$$unknownClass.courseNum",
+                classNum: "$$unknownClass.classNum",
+                course: "$$unknownClass.course",
               },
             },
           },
@@ -130,7 +130,7 @@ export async function getStudentDashboard(req, res) {
     }));
 
     // Query for the courses corresponding to the student's classes
-    const subjectCourseNumPairs = classes.map((sbuClass) => ({
+    const subjectCourseNumPairs = [...classes, ...student.unknownClasses].map((sbuClass) => ({
       subject: sbuClass.course.subject,
       courseNum: sbuClass.course.courseNum,
     }));
@@ -141,7 +141,7 @@ export async function getStudentDashboard(req, res) {
     // Populate each class with its appropriate course title, or null if the appropriate course
     // info does not exist in SAM
     const currentTermValue = getTermValue(currentTerm);
-    for (const sbuClass of classes) {
+    for (const sbuClass of [...classes, ...student.unknownClasses]) {
       // Filter by courses that correspond to the current class
       const matchingCourses = courses.filter(
         (course) =>

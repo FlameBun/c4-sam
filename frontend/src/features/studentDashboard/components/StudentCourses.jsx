@@ -1,4 +1,4 @@
-export default function StudentCourses({ term, classes }) {
+export default function StudentCourses({ term, classes, unknownClasses }) {
   return (
     <>
       <div className="flex w-[65%] flex-col">
@@ -44,6 +44,24 @@ export default function StudentCourses({ term, classes }) {
               <div className="text-center leading-4">
                 {cls.location.building} {cls.location.room}
               </div>
+            </div>
+          ))}
+
+          {unknownClasses.map((unknownCls) => (
+            <div
+              key={unknownCls._id}
+              className="mt-3 grid grid-cols-[0.8fr_2.75fr_1.8fr_1.75fr_1fr] items-center gap-3 rounded-[10px] border py-3 pr-6 pl-3 text-[13.5px]"
+            >
+              <div className="text-center">
+                {unknownCls.course.subject} {unknownCls.course.courseNum}
+              </div>
+              <div className="text-center leading-4">{unknownCls.course.title}</div>
+              <div className="text-center leading-4"></div>
+              <div className="text-center leading-4">
+                <p></p>
+                <p></p>
+              </div>
+              <div className="text-center leading-4"></div>
             </div>
           ))}
         </div>
