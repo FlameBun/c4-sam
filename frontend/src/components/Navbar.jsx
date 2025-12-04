@@ -139,20 +139,20 @@ function Navbar({ role, mode, student }) {
         path: "/class-search",
         pathPrefix: "/class-search",
       },
-      {
-        label: "REQUESTS",
-        icon: LuPenTool,
-        iconClassName: "w-[18px] h-[18px]",
-        path: "/requests",
-        pathPrefix: "/requests",
-      },
-      {
-        label: "WAIVERS",
-        icon: GrDocumentText,
-        iconClassName: "w-[18px] h-[18px]",
-        path: "/waivers",
-        pathPrefix: "/waivers",
-      },
+      // {
+      //   label: "REQUESTS",
+      //   icon: LuPenTool,
+      //   iconClassName: "w-[18px] h-[18px]",
+      //   path: "/requests",
+      //   pathPrefix: "/requests",
+      // },
+      // {
+      //   label: "WAIVERS",
+      //   icon: GrDocumentText,
+      //   iconClassName: "w-[18px] h-[18px]",
+      //   path: "/waivers",
+      //   pathPrefix: "/waivers",
+      // },
     ],
   };
 
