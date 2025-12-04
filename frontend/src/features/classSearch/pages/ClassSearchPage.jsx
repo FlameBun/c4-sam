@@ -210,7 +210,6 @@ export default function ClassSearchPage() {
             <div className="text-center"></div>
           </div>
 
-          {/* <div className="text-[9px]">X Results</div> */}
           <div className="overflow-auto-y flex flex-col gap-y-1.5">
             {data?.classes?.map((sbuClass) => (
               <>
@@ -220,7 +219,11 @@ export default function ClassSearchPage() {
 
                 {sbuClass.sections?.map((section) => (
                   <>
-                    <ClassCard sbuClass={section} onUpdateCapacity={handleUpdateCapacity} />
+                    <ClassCard
+                      sbuClass={section}
+                      onUpdateCapacity={handleUpdateCapacity}
+                      units={sbuClass.units}
+                    />
                   </>
                 ))}
               </>
