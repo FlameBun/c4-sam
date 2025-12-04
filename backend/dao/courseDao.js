@@ -51,6 +51,7 @@ export class CourseDao {
       { subject: subject, courseNum: courseNum },
       { title: 1, subject: 1, courseNum: 1, credits: 1 }
     ).lean();
+    if (!course || !course.credits) return 3;
     const credits = Array.isArray(course.credits) ? course.credits : [];
     if (!credits.length) return null;
     return credits.length ? credits[credits.length - 1] : 0;
