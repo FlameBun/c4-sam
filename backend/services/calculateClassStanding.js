@@ -12,6 +12,10 @@ import { calculateCumCredits } from "./calculateCumCredits.js";
  *    credits: Number
  * }]} classes
  * @param {[{
+ *    equivalentCourse: {
+ *      subject: String,
+ *      courseNum: Number,
+ *    } | null,
  *    grade: String | null,
  *    credits: Number
  * }]} transferCourses

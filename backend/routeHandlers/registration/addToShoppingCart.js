@@ -109,7 +109,7 @@ export async function addToShoppingCart(req, res) {
         const isClassFull = classDoc.enrolledStudents.length >= classDoc.enrolledCapacity;
 
         if (isClassFull) {
-          const calculatedWaitlistCapacity = Math.floor(classDoc.enrolledCapacity * 0.2);
+          const calculatedWaitlistCapacity = Math.ceil(classDoc.enrolledCapacity * 0.2);
           const effectiveWaitlistCapacity = Math.max(
             classDoc.waitlistCapacity,
             calculatedWaitlistCapacity

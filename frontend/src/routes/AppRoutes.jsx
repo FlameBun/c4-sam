@@ -20,9 +20,10 @@ import ProgramChangeRequestsPage from "../features/requests/pages/ProgramChangeR
 import RegistrationSchedule from "../features/registrationSchedule/pages/RegistrationSchedule";
 import DegreeRequirementsPage from "../features/degreeRequirements/pages/DegreeRequirementsPage";
 import DeclareProgramPage from "../features/declareProgram/pages/DeclareProgramPage";
+import MyProgramChangeRequestsPage from "../features/declareProgram/pages/MyProgramChangeRequestsPage";
+import StudentProfilePage from "../features/studentProfile/pages/StudentProfilePage";
 
 export default function AppRoutes() {
-  // probably group routes BY FEATURE later in the future
   return (
     <Routes>
       {/* Public routes; accessible by unauthenticated users */}
@@ -63,11 +64,6 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        {/* <Route path="/enrollment/shopping-cart" element={<ShoppingCartPage />} />
-        <Route path="/schedule-planning" element={<SchedulePlanningPage />} />
-        <Route path="/degree-requirements" element={<DegreeRequirementsPage />} />
-        <Route path="/declare-program" element={<DeclareProgramPage />} />
-        */}
         <Route
           path="/schedule-planning"
           element={
@@ -97,6 +93,14 @@ export default function AppRoutes() {
           element={
             <Layout>
               <AcademicHistoryPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/my-program-requests"
+          element={
+            <Layout>
+              <MyProgramChangeRequestsPage />
             </Layout>
           }
         />
@@ -170,18 +174,29 @@ export default function AppRoutes() {
             </Layout>
           }
         />
-        {/* <Route
+        <Route
           path="/search/students"
           element={
             <Layout>
-              <StudentSearchPage />
+              <UsersPage />
             </Layout>
           }
-        /> */}
+        />
         {/*
-        <Route path="/students" element={<StudentSearchPage />} />
         <Route path="/requests/waivers" element={<WaiverRequestsPage />} />
         */}
+      </Route>
+
+      {/* shared student profile route for registrars and advisors */}
+      <Route element={<ProtectedRoute allowedRoles={["academic_advisor", "registrar"]} />}>
+        <Route path="/students/:studentId" element={<StudentProfilePage />}>
+          {/* default tab */}
+          <Route index element={<DashboardPage />} />
+
+          <Route path="overview" element={<DashboardPage />} />
+          <Route path="degree-requirements/:tab" element={<DegreeRequirementsPage />} />
+          <Route path="academic-history" element={<AcademicHistoryPage />} />
+        </Route>
       </Route>
 
       {/* shared authenticated routes */}

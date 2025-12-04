@@ -5,7 +5,17 @@ import RegistrationHold from "../../models/registrationHoldModel.js";
 
 export async function getRegistrationHolds(req, res) {
   try {
-    let holds = await RegistrationHold.find({ blockedStudent: req.authUser._id }).select(
+    const { authUser } = req;
+    const { studentId } = req.params;
+
+    let targetStudentId;
+    if (authUser.role === "student") {
+      targetStudentId = authUser._id;
+    } else {
+      targetStudentId = studentId;
+    }
+
+    let holds = await RegistrationHold.find({ blockedStudent: targetStudentId }).select(
       "_id type placedBy createdAt"
     );
 

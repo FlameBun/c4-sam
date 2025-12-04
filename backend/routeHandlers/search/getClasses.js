@@ -3,6 +3,7 @@ import { CourseDao } from "../../dao/courseDao.js";
 import { semesterToOrderMap } from "../../models/shared/termSchema.js";
 import Result from "../../models/result.js";
 import ShareMessages from "../../models/shareMessages.js";
+import { logger } from "../../config/logger.js";
 
 const semester = new Set(["Fall", "Spring", "SummerI", "SummerII"]);
 const daysMap = {
@@ -25,37 +26,39 @@ export async function getClasses(req, res) {
       : 1;
 
   // If classNum is provided, return the specific class
-  if (req.query.classNum && !isNaN(Number.parseInt(req.query.classNum))) {
-    const classNum = Number.parseInt(req.query.classNum);
-    const searchResult = await ClassDao.getClassByClassNum(
-      {
-        semester: req.query.semester,
-        semesterOrder: semesterToOrderMap[req.query.semester],
-        year: Number.parseInt(req.query.year),
-      },
-      classNum
-    );
-    if (searchResult.success)
-      return Result.success(res, 200, "Success", {
-        classes: searchResult.data,
-        page: 1,
-        pageSize: 1,
-      });
-    return Result.failure(res, searchResult.code, searchResult.message);
-  }
+  //   if (req.query.classNum && !isNaN(Number.parseInt(req.query.classNum))) {
+  //     const classNum = Number.parseInt(req.query.classNum);
+  //     const searchResult = await ClassDao.getClassByClassNum(
+  //       {
+  //         semester: req.query.semester,
+  //         semesterOrder: semesterToOrderMap[req.query.semester],
+  //         year: Number.parseInt(req.query.year),
+  //       },
+  //       classNum
+  //     );
+  //     if (searchResult.success)
+  //       return Result.success(res, 200, "Success", {
+  //         classes: searchResult.data,
+  //         page: 1,
+  //         pageSize: 1,
+  //       });
+  //     return Result.failure(res, searchResult.code, searchResult.message);
+  //   }
 
-//   const keyword = 'introduction';
-//   const courseSearchResult = await CourseDao.searchCoursesByKeyword(keyword);
-//     if (courseSearchResult.success) {
-//         console.log("Courses matching keyword:", courseSearchResult.data);
-//     }
+  //   const keyword = 'introduction';
+  //   const courseSearchResult = await CourseDao.searchCoursesByKeyword(keyword);
+  //     if (courseSearchResult.success) {
+  //         console.log("Courses matching keyword:", courseSearchResult.data);
+  //     }
 
   const searchResult = await ClassDao.searchClasses(filters, page, PAGE_SIZE);
   if (searchResult.success)
     return Result.success(res, 200, "Success", {
-      classes: searchResult.data,
-      page,
-      pageSize: PAGE_SIZE,
+      classes: await extractCourseCredits(searchResult.data),
+      page: searchResult.pagination.page,
+      pageSize: searchResult.pagination.pageSize,
+      totalResults: searchResult.pagination.totalResults,
+      totalPages: searchResult.pagination.totalPages,
     });
   return Result.failure(res, searchResult.code, searchResult.message);
 }
@@ -118,13 +121,24 @@ function transformInput(query) {
   }
   if (query.instructor) filter.push({ instructors: { $regex: query.instructor, $options: "i" } });
   let ret = { conditions: { $and: filter }, keyword: null, sbcs: [] };
-  if (query.keyword && query.keyword.trim().length > 0) 
-    ret.keyword = query.keyword.trim();
+  if (query.keyword && query.keyword.trim().length > 0) ret.keyword = query.keyword.trim();
   if (query.sbcs) {
     const sbcsArray = Array.isArray(query.sbcs) ? query.sbcs : [query.sbcs];
     ret.sbcs = sbcsArray;
   }
   return ret;
+}
+
+async function extractCourseCredits(classes) {
+  let extracted = [];
+  for (const cls of classes) {
+    const units = await CourseDao.searchCourseUnitsBySubjectAndNumber(cls.subject, cls.courseNum);
+    extracted.push({
+      ...cls,
+      units: units,
+    });
+  }
+  return extracted;
 }
 
 /**

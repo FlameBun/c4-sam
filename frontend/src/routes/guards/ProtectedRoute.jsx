@@ -1,6 +1,7 @@
 import { Navigate, useLocation, Outlet } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
+import { TermContext } from "../../contexts/TermContext";
 
 // ProtectedRoute surrounds routes only accessible by authenticated users; further access control
 // constraints are specified in its props
@@ -9,11 +10,12 @@ export default function ProtectedRoute({
   allowedAdvisorLevels,
   allowedCollegeAdvisors,
 }) {
-  const { authUser, isLoading, isError } = useContext(AuthContext);
+  const { authUser, isLoading: isAuthLoading, isError: isAuthError } = useContext(AuthContext);
+  const { isLoading: isTermLoading, isError: isTermError } = useContext(TermContext);
   const location = useLocation();
 
-  // Display full page loading screen while fetching current user's session
-  if (isLoading) {
+  // Display full page loading screen while fetching current user's session and/or the current term
+  if (isAuthLoading || isTermLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <p className="text-lg text-gray-500">Loading your session...</p>
@@ -21,7 +23,7 @@ export default function ProtectedRoute({
     );
   }
 
-  if (isError) {
+  if (isAuthError || isTermError) {
     return (
       <div className="flex h-screen items-center justify-center">
         <p className="text-lg text-gray-500">There was an error with loading the page.</p>

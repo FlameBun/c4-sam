@@ -5,13 +5,16 @@ import { Student } from "../../models/userModel.js";
 import RegistrationHold from "../../models/registrationHoldModel.js";
 
 export async function placeRegistrationHold(req, res) {
+  const { authUser } = req;
   const holdType = req.authUser.role === "academic_advisor" ? "advising" : "financial";
 
   try {
     const studentId = req.body.studentId;
 
     // Ensure the student exists
-    const student = await Student.findById(studentId).select("-_id collegeAcronym majors").lean();
+    const student = await Student.findById(studentId).select(
+      "_id collegeAcronym majors auditLogEntries"
+    );
     if (student === null) {
       return Result.failure(res, StatusCodes.BAD_REQUEST, "Student was not found.");
     }
@@ -58,6 +61,17 @@ export async function placeRegistrationHold(req, res) {
         },
       },
     });
+
+    student.auditLogEntries.unshift({
+      placedBy:
+        authUser.role === "registrar"
+          ? "Registrar"
+          : `${authUser.name.first} ${authUser.name.last}`,
+      actionType: `${holdType.toUpperCase()} HOLD`,
+      actionDescription: `${holdType.charAt(0).toUpperCase() + holdType.slice(1)} Hold Added`,
+    });
+
+    await student.save();
 
     Result.success(res, StatusCodes.NO_CONTENT, ShareMessages.SUCCESS);
   } catch (error) {

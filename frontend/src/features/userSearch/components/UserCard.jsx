@@ -1,21 +1,23 @@
 import { useContext } from "react";
 import { AuthContext } from "../../../contexts/AuthContext";
 import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { placeRegistrationHold } from "../api/placeRegistrationHold";
 import { removeRegistrationHold } from "../api/removeRegistrationHold";
+import { exportUser } from "../api/exportUser";
 
 export default function UserCard({ user, role }) {
   const { authUser } = useContext(AuthContext);
-  const queryClient = useQueryClient();
 
-  console.log(user);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const placeHoldMutation = useMutation({
     mutationFn: () => placeRegistrationHold({ studentId: user._id }),
     onSuccess: () => {
-      toast.success(`${user.name.first} ${user.name.last}: Financial Hold Added`);
+      toast.success(`${user.name.first} ${user.name.last}: Hold Added`);
       queryClient.invalidateQueries(["userSearch"]);
     },
     onError: () => {
@@ -26,12 +28,17 @@ export default function UserCard({ user, role }) {
   const removeHoldMutation = useMutation({
     mutationFn: () => removeRegistrationHold({ studentId: user._id }),
     onSuccess: () => {
-      toast.success(`${user.name.first} ${user.name.last}: Financial Hold Removed`);
+      toast.success(`${user.name.first} ${user.name.last}: Hold Removed`);
       queryClient.invalidateQueries(["userSearch"]);
     },
     onError: () => {
       toast.error(`Failed to remove hold for ${user.name.first} ${user.name.last}`);
     },
+  });
+
+  const exportUserMutation = useMutation({
+    mutationFn: () => exportUser(user._id),
+    onError: () => toast.error(`Failed to export ${user.name.first} ${user.name.last}.`),
   });
 
   return (
@@ -49,36 +56,67 @@ export default function UserCard({ user, role }) {
             </div>
           </div>
 
-          <div>
-            {role === "students" && (
+          <div className="flex gap-5">
+            {role === "students" ? (
               <>
-                {authUser.role === "registrar" &&
+                {authUser.role === "registrar" && (
+                  <>
+                    <button
+                      className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                      onClick={() => exportUserMutation.mutate()}
+                    >
+                      Export User
+                    </button>
+                    {!user.hasHold ? (
+                      <button
+                        className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                        onClick={() => placeHoldMutation.mutate()}
+                      >
+                        Add Financial Hold
+                      </button>
+                    ) : (
+                      <button
+                        className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                        onClick={() => removeHoldMutation.mutate()}
+                      >
+                        Remove Financial Hold
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {authUser.role === "academic_advisor" &&
+                  user.hasHold !== null &&
                   (!user.hasHold ? (
                     <button
                       className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
                       onClick={() => placeHoldMutation.mutate()}
                     >
-                      Add Financial Hold
+                      Add Advising Hold
                     </button>
                   ) : (
                     <button
                       className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
                       onClick={() => removeHoldMutation.mutate()}
                     >
-                      Remove Financial Hold
+                      Remove Advising Hold
                     </button>
                   ))}
 
-                {authUser.role === "academic_advisor" && (
-                  <button className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
-                    Add Advising Hold
-                  </button>
-                )}
-
-                <button className="ml-5 h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]">
+                <button
+                  className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                  onClick={() => navigate(`/students/${user._id}/overview`)}
+                >
                   View Profile
                 </button>
               </>
+            ) : (
+              <button
+                className="h-[25px] cursor-pointer rounded-full border border-[#6B000D] px-3 py-0.5 text-[14px] text-[#6b000d]"
+                onClick={() => exportUserMutation.mutate()}
+              >
+                Export User
+              </button>
             )}
           </div>
         </div>

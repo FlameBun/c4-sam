@@ -54,6 +54,7 @@ const programChangeRequestSchema = new Schema(
     requestType: {
       type: String,
       enum: ["add", "drop"],
+      required: true,
     },
     /**
      * Student who made the request.
@@ -133,7 +134,10 @@ programChangeRequestSchema.index({
 });
 
 // Base ProgramChangeRequest model
-const ProgramChangeRequest = mongoose.model("ProgramChangeRequest", programChangeRequestSchema);
+export const ProgramChangeRequest = mongoose.model(
+  "ProgramChangeRequest",
+  programChangeRequestSchema
+);
 
 // Request models derived from ProgramChangeRequest
 export const ProgramAddRequest = ProgramChangeRequest.discriminator("add", programAddRequest);

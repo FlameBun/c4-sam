@@ -1,7 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 import Result from "../../models/result.js";
 import { logger } from "../../config/logger.js";
-import yaml from "js-yaml";
 import Program from "../../models/programModel.js";
 import {
   MajorDegreeRequirements,
@@ -11,20 +10,21 @@ import {
   MajorAdmissionRequirements,
   MinorAdmissionRequirements,
 } from "../../models/admissionRequirementsModel.js";
+import { DegreeAdmissionRequirementsLog } from "../../models/importLogModel.js";
 
 export async function importDegreeRequirements(req, res) {
   try {
-    // Parse YAML file
-    const yamlString = req.file.buffer.toString();
+    const fileName = req.file.originalname;
+
     const {
       majorDegreeRequirements,
       minorDegreeRequirements,
       majorAdmissionRequirements,
       minorAdmissionRequirements,
-    } = yaml.load(yamlString);
+    } = req.parsedYaml;
 
-    const degreeReqImportErrorLogs = [];
-    const admissionReqImportErrorLogs = [];
+    const degreeReqImportErrors = [];
+    const admissionReqImportErrors = [];
 
     const allPromiseResults = [];
     const importDegreeReqPromises = []; // Promises for degree requirement creation
@@ -32,13 +32,13 @@ export async function importDegreeRequirements(req, res) {
 
     if (majorDegreeRequirements) {
       importDegreeReqPromises.push(
-        importMajorDegreeRequirements(majorDegreeRequirements, degreeReqImportErrorLogs)
+        importMajorDegreeRequirements(majorDegreeRequirements, degreeReqImportErrors)
       );
     }
 
     if (minorDegreeRequirements) {
       importDegreeReqPromises.push(
-        importMinorDegreeRequirements(minorDegreeRequirements, degreeReqImportErrorLogs)
+        importMinorDegreeRequirements(minorDegreeRequirements, degreeReqImportErrors)
       );
     }
 
@@ -47,13 +47,13 @@ export async function importDegreeRequirements(req, res) {
 
     if (majorAdmissionRequirements) {
       importAdmissionReqPromises.push(
-        importMajorAdmissionRequirements(majorAdmissionRequirements, admissionReqImportErrorLogs)
+        importMajorAdmissionRequirements(majorAdmissionRequirements, admissionReqImportErrors)
       );
     }
 
     if (minorAdmissionRequirements) {
       importAdmissionReqPromises.push(
-        importMinorAdmissionRequirements(minorAdmissionRequirements, admissionReqImportErrorLogs)
+        importMinorAdmissionRequirements(minorAdmissionRequirements, admissionReqImportErrors)
       );
     }
 
@@ -67,9 +67,21 @@ export async function importDegreeRequirements(req, res) {
       }
     }
 
+    // Log the import of degree/admission requirements
+    await DegreeAdmissionRequirementsLog.create({
+      registrar: req.authUser._id,
+      status:
+        degreeReqImportErrors.length > 0 || admissionReqImportErrors.length > 0
+          ? "warning"
+          : "success",
+      fileName,
+      degreeReqImportErrors,
+      admissionReqImportErrors,
+    });
+
     Result.success(res, StatusCodes.OK, "Success", {
-      degreeReqImportErrorLogs,
-      admissionReqImportErrorLogs,
+      degreeReqImportErrors,
+      admissionReqImportErrors,
     });
   } catch (error) {
     logger.error(error);

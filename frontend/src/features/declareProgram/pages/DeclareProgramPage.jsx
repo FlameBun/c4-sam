@@ -1,6 +1,6 @@
 import { useState } from "react";
 import SelectSection from "../components/selectSection";
-import OperateSection from "../components/operateSection";
+import ProgramForm from "../components/programForm";
 
 export default function DeclareProgramPage() {
   // 0 = none, 1 = add major, 2 = add minor, 3 = drop major, 4 = drop minor
@@ -12,12 +12,7 @@ export default function DeclareProgramPage() {
         <h2 className="text-[15px]">DECLARE MAJOR/MINOR</h2>
       </div>
       <SelectSection selectType={selectType} setSelectType={setSelectType} />
-      {selectType !== 0 && 
-        <OperateSection 
-          selectType={selectType} 
-          setSelectType={setSelectType} 
-        />
-      }
+      {selectType !== 0 && <ProgramForm selectType={selectType} />}
     </div>
   );
 }

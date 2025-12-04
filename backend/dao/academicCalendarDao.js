@@ -3,14 +3,16 @@ import AcademicCalendar from '../models/academicCalendarModel.js'
 import ShareMessages from '../models/shareMessages.js';
 import { logger } from '../config/logger.js';
 import RegistrationSchedule from '../models/registrationScheduleModel.js';
+import { AcademicCalendarLog } from '../models/importLogModel.js';
 
 export default class AcademicCalendarDao {
     /**
      * Imports an academic calendar into the database.
      * @param {Object} academic_calendar - The academic calendar data to import.
+     * @param {String} registrarId - ObjectId of the registrar performing the import.
      * @returns {Promise<Object>} - The result of the import operation.
      */
-    static async importAcademicCalendar(academic_calendar) {
+    static async importAcademicCalendar(academic_calendar, registrarId) {
         // 1. Delete existing academic calendar entries
         const deleteResult = await this.deleteAcademicCalendar(academic_calendar.term);
         if (!deleteResult.success) 
@@ -22,6 +24,16 @@ export default class AcademicCalendarDao {
                 // 2. Insert new academic calendar entries
                 const newAcademicCalendar = new AcademicCalendar(academic_calendar);
                 await newAcademicCalendar.save({ session });
+
+                await AcademicCalendarLog.create({
+                    registrar: registrarId,
+                    status: "success",
+                    version: {
+                        semester: academic_calendar.term.semester,
+                        semesterOrder: 4,
+                        year: academic_calendar.term.year,
+                    }
+                });
 
                 // 3. Create a new RegistrationSchedule if it does not already exist
                 await RegistrationSchedule.updateOne(

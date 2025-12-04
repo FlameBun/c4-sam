@@ -9,6 +9,7 @@ export const sbcEnum = [
   "TECH",
   "USA",
   "WRT",
+  "STAS",
   "EXP+",
   "HFA+",
   "SBS+",

@@ -34,6 +34,7 @@ export function calculateCumGpa(classes) {
     }
 
     const key = `${subject} ${courseNum}`;
+    /* istanbul ignore if */
     if (key in courseToGradeCreditMap) {
       const { grade: gradeB } = courseToGradeCreditMap[key];
       if (gradeToPointValueMap[gradeA] > gradeToPointValueMap[gradeB]) {

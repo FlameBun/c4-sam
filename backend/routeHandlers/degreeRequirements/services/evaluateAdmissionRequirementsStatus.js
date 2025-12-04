@@ -1,4 +1,5 @@
 import { evaluateProgramRequirementsStatus } from "./evaluateProgramRequirementsStatus.js";
+import { evaluateOverallRequirements } from "./evaluateOverallRequirements.js";
 
 /**
  * Evaluate the status of the specified admission requirements based on the provided student's
@@ -13,12 +14,19 @@ export async function evaluateAdmissionRequirementsStatus(admissionRequirements,
   evaluateProgramRequirementsStatus(admissionRequirements.requirements, classes);
 
   // Evaluate the minimum cumulative GPA requirement, if it exists
-  admissionRequirements.minCumGpaRequirement =
-    admissionRequirements.minCumGpa !== null
-      ? {
-          status: cumGpa >= admissionRequirements.minCumGpa ? "satisfied" : "unsatisfied",
-          minCumGpaRequired: admissionRequirements.minCumGpa,
-          currentCumGpa: cumGpa,
-        }
-      : null;
+  if (admissionRequirements.minCumGpa !== null) {
+    admissionRequirements.requirements = [
+      {
+        _id: "cumGpaRequirement",
+        type: "cumGpaRequirement",
+        status: cumGpa >= admissionRequirements.minCumGpa ? "satisfied" : "unsatisfied",
+        minCumGpaRequired: admissionRequirements.minCumGpa,
+        currentCumGpa: cumGpa,
+      },
+      ...admissionRequirements.requirements,
+    ];
+  }
+
+  // Evaluate the overall status of the admission requirements
+  admissionRequirements.status = evaluateOverallRequirements(admissionRequirements.requirements);
 }

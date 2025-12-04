@@ -7,7 +7,20 @@ import { getSbcFullName } from "../../utils/getSbcFullName";
 export default function SbcRequirements({ generalRequirements }) {
   return (
     <RequirementCard>
-      <h2 className="mb-6 text-xl font-bold">Stony Brook Curriculum Requirements</h2>
+      <div className="mb-6 flex items-center gap-3">
+        <h2 className="text-xl font-bold">Stony Brook Curriculum Requirements</h2>
+        <div
+          className={`border px-2.5 py-0.5 text-xs ${
+            generalRequirements.sbcRequirements.status === "unsatisfied"
+              ? "text-red-700"
+              : generalRequirements.sbcRequirements.status === "pending"
+                ? "text-blue-500"
+                : "text-green-700"
+          }`}
+        >
+          {generalRequirements.sbcRequirements.status.toUpperCase()}
+        </div>
+      </div>
       <div className="grid grid-cols-[2.5fr_1.2fr_1.75fr_0.6fr_0.6fr_0.8fr] text-sm">
         <h3 className="px-4 py-3.5 font-bold"></h3>
         <h3 className="px-4 py-3.5 font-bold">Course</h3>
@@ -29,10 +42,25 @@ export default function SbcRequirements({ generalRequirements }) {
 
             return (
               <Fragment key={"sbcPlusSet"}>
-                <div className={`col-span-6 flex gap-4 border-t border-gray-400 px-4 py-3.5`}>
+                <div
+                  className={`flex gap-4 border-t border-gray-400 px-4 py-3.5 ${
+                    requirement.status !== "unsatisfied" ? "col-span-6" : ""
+                  }`}
+                >
                   <StatusIcon className="mt-0.5 shrink-0 text-base" status={requirement.status} />
                   <h3>{`Pursue Deeper Understanding: Complete 3 of 4 Categories`}</h3>
                 </div>
+                {requirement.status === "unsatisfied" && (
+                  <>
+                    <div className="border-t border-gray-400 px-4 py-3.5 font-bold">
+                      Still Needed:
+                    </div>
+                    <div className="col-span-4 border-t border-gray-400 px-4 py-3.5">
+                      Choose From <Bold>{3 - satisfiedAndInProgressRequirements.length}</Bold> of
+                      the Following:
+                    </div>
+                  </>
+                )}
                 {requirement.status === "satisfied" || requirement.status === "pending"
                   ? satisfiedAndInProgressRequirements.map((sbcPlusRequirement) => (
                       <SbcRequirement
@@ -93,8 +121,8 @@ function SbcRequirement({ requirement }) {
               </div>
             ) : null}
           </div>
-          <div className="border-t border-gray-400 px-4 py-3.5">{`${cls.course.title}`}</div>
-          <div className="border-t border-gray-400 px-4 py-3.5">{`${cls.grade ?? ""}`}</div>
+          <div className="border-t border-gray-400 px-4 py-3.5">{cls.course.title}</div>
+          <div className="border-t border-gray-400 px-4 py-3.5">{cls.grade}</div>
           <div className="border-t border-gray-400 px-4 py-3.5">
             {cls.grade ? `${cls.credits}` : `(${cls.credits})`}
           </div>
@@ -105,8 +133,14 @@ function SbcRequirement({ requirement }) {
       ))}
       {requirement.status === "unsatisfied" && (
         <>
-          <div className="border-t border-gray-400 px-4 py-3.5 font-bold">Still Needed:</div>
-          <div className="col-span-4 border-t border-gray-400 px-4 py-3.5">
+          <div className="border-t border-gray-400 px-4 py-3.5 font-bold">
+            {requirement.type === "sbc" ? "Still Needed:" : null}
+          </div>
+          <div
+            className={`col-span-4 border-t border-gray-400 py-3.5 ${
+              requirement.type === "sbc" ? "px-4" : "pr-4 pl-9"
+            }`}
+          >
             {satisfiedAndInProgressClasses.length === 1 ? (
               <>
                 <Bold>1</Bold> Class in <Bold>{requirement.sbc}</Bold> or <Bold>1</Bold> Class That

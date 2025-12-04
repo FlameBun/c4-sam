@@ -1,6 +1,7 @@
 import { Student } from "../../models/userModel.js";
 import ClassModel from "../../models/classModel.js";
 import Course from "../../models/courseModel.js";
+import RegistrationHold from "../../models/registrationHoldModel.js";
 import { gradeToPointValueMap } from "../../services/gradeToPointValueMap.js";
 import { getTermValue } from "../../services/termUtils.js";
 import { semesterToOrderMap } from "../../models/shared/termSchema.js";
@@ -12,6 +13,18 @@ export async function registerClasses(req, res) {
     if (!studentId) {
       return res.status(401).json({
         message: "Unauthorized. Student ID not found.",
+        data: null,
+      });
+    }
+
+    // If student has registration hold, prevent ehm from registering
+    const registrationHold = await RegistrationHold.findOne({
+      blockedStudent: studentId,
+    });
+
+    if (registrationHold) {
+      return res.status(403).json({
+        message: "Registration Blocked: You have an active hold.",
         data: null,
       });
     }
@@ -124,7 +137,7 @@ export async function registerClasses(req, res) {
         // Check if class is full
         if (currentClass.enrolledStudents.length >= currentClass.enrolledCapacity) {
           // Calculate waitlist capacity as 20% of room capacity (enrolledCapacity)
-          const calculatedWaitlistCapacity = Math.floor(currentClass.enrolledCapacity * 0.2);
+          const calculatedWaitlistCapacity = Math.ceil(currentClass.enrolledCapacity * 0.2);
           const effectiveWaitlistCapacity = Math.max(
             currentClass.waitlistCapacity,
             calculatedWaitlistCapacity
@@ -201,7 +214,7 @@ export async function registerClasses(req, res) {
             courseInfo: currentClass.course,
             section: currentClass.section,
             success: false,
-            message: `Time conflict with ${currentClass.course.subject} ${currentClass.course.courseNum} - ${currentClass.section} and ${conflictingClass.course.subject} ${conflictingClass.course.courseNum} - ${conflictingClass.section}.`,
+            message: `Time conflict with ${conflictingClass.course.subject} ${conflictingClass.course.courseNum} - ${conflictingClass.section}.`,
           });
           classesToKeepInCart.push(classId);
           continue;
@@ -249,12 +262,11 @@ export async function registerClasses(req, res) {
     }
 
     // Update shopping cart - remove successfully registered classes
-    student.shoppingCart = student.shoppingCart.filter(
-      (cartItem) =>
-        !classesToRemoveFromCart.some(
-          (removeId) => removeId.toString() === cartItem.classId._id.toString()
-        )
-    );
+    student.shoppingCart = student.shoppingCart.filter((cartItem) => {
+      const cartClassId = cartItem.classId?._id?.toString() || cartItem.classId.toString();
+
+      return !classesToRemoveFromCart.some((removeId) => removeId.toString() === cartClassId);
+    });
 
     await student.save();
 
@@ -293,12 +305,20 @@ function checkTimeConflict(class1, class2) {
   }
 
   // Check if time ranges overlap
-  const start1 = parseTime(class1.startTime);
+  // Pass the endTime as context to help infer AM/PM for startTime if missing
+  const start1 = parseTime(class1.startTime, class1.endTime);
   const end1 = parseTime(class1.endTime);
-  const start2 = parseTime(class2.startTime);
+  const start2 = parseTime(class2.startTime, class2.endTime);
   const end2 = parseTime(class2.endTime);
 
+  // If any time couldn't be parsed (returns 0 or null), skip conflict check
+  // This handles TBA or invalid time formats
+  if (start1 === null || end1 === null || start2 === null || end2 === null) {
+    return false;
+  }
+
   // Two time ranges overlap if one starts before the other ends
+  // But they don't overlap if one ends exactly when the other starts
   return start1 < end2 && start2 < end1;
 }
 
@@ -319,20 +339,82 @@ function doClassDaysOverlap(days1, days2) {
 }
 
 /**
- * Helper function to parse time string (e.g., "10:00 AM") to minutes since midnight
+ * Helper function to parse time string (e.g., "10:00 AM" or "12:30") to minutes since midnight
+ * @param {string} timeString - The time string to parse
+ * @param {string} contextTime - Optional context time (e.g., endTime) to help infer AM/PM if missing
+ * @returns {number|null} Minutes since midnight, or null if time is TBA or invalid
  */
-function parseTime(timeString) {
-  const match = timeString.match(/(\d+):(\d+)\s*(AM|PM)/i);
-  if (!match) return 0;
+function parseTime(timeString, contextTime = null) {
+  // Handle TBA or empty strings
+  if (!timeString || timeString.trim().toUpperCase() === "TBA") {
+    return null;
+  }
+
+  // Try to match with AM/PM first
+  let match = timeString.match(/(\d+):(\d+)\s*(AM|PM)/i);
+
+  if (match) {
+    let hours = parseInt(match[1]);
+    const minutes = parseInt(match[2]);
+    const period = match[3].toUpperCase();
+
+    if (period === "PM" && hours !== 12) {
+      hours += 12;
+    } else if (period === "AM" && hours === 12) {
+      hours = 0;
+    }
+
+    return hours * 60 + minutes;
+  }
+
+  // If no AM/PM, try to match just the time
+  match = timeString.match(/(\d+):(\d+)/);
+  if (!match) {
+    return null;
+  }
 
   let hours = parseInt(match[1]);
   const minutes = parseInt(match[2]);
-  const period = match[3].toUpperCase();
 
-  if (period === "PM" && hours !== 12) {
-    hours += 12;
-  } else if (period === "AM" && hours === 12) {
-    hours = 0;
+  // If we have a context time, use it to infer AM/PM
+  if (contextTime) {
+    const contextMatch = contextTime.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (contextMatch) {
+      const contextPeriod = contextMatch[3].toUpperCase();
+      const contextHours12 = parseInt(contextMatch[1]); // 12-hour format
+
+      // Convert context to 24-hour for comparison
+      let contextHours24 = contextHours12;
+      if (contextPeriod === "PM" && contextHours12 !== 12) {
+        contextHours24 = contextHours12 + 12;
+      } else if (contextPeriod === "AM" && contextHours12 === 12) {
+        contextHours24 = 0;
+      }
+
+      // Infer AM/PM based on context
+      if (contextPeriod === "PM") {
+        // If context is PM, the start time is likely also PM (same day)
+        // Special case: if hours is 12, it's noon (12 PM)
+        if (hours === 12) {
+          // 12:XX is noon (12 PM), so hours stays 12
+        } else if (hours >= 1 && hours <= 11) {
+          // For class schedules, if endTime is PM, startTime is almost always PM too
+          hours += 12; // Convert to 24-hour (PM)
+        }
+      } else {
+        // Context is AM
+        if (hours === 12) {
+          hours = 0; // Midnight (12 AM)
+        }
+        // Otherwise keep hours as-is (AM, 1-11)
+      }
+    } else {
+      // Context doesn't have AM/PM either, can't reliably infer
+      return null;
+    }
+  } else {
+    // No context, can't reliably determine AM/PM
+    return null;
   }
 
   return hours * 60 + minutes;

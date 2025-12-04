@@ -11,9 +11,9 @@ export async function getStudentClassSchedule(req, res) {
   try {
     // authUser is the requesting student user
     const { authUser } = req;
+    const { semester, year } = req.query;
 
-    // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
-    const currentTerm = { semester: "Fall", year: 2025 };
+    const currentTerm = { semester, year: Number(year) };
 
     // 1. fetch enrolled classes
     const enrolledClassQuery = await ClassModel.find(
@@ -25,7 +25,7 @@ export async function getStudentClassSchedule(req, res) {
       { enrolledStudents: { $elemMatch: { student: authUser._id } } }
     )
       .select(
-        "_id course.subject course.courseNum section classNum instructors days startTime endTime location component"
+        "_id course.subject course.courseNum section classNum instructors days startTime endTime location component term"
       )
       .lean();
 
@@ -36,7 +36,7 @@ export async function getStudentClassSchedule(req, res) {
     }));
 
     const enrolledCourses = await Course.find({ $or: subjectEnrolledCourseNumPairs })
-      .select("_id title subject courseNum")
+      .select("_id title subject courseNum version")
       .lean();
 
     // Populate each class with its appropriate course title, or null if the appropriate course
@@ -57,14 +57,14 @@ export async function getStudentClassSchedule(req, res) {
 
       // Get the course from the nearest term
       const nearestCourse = matchingCourses.reduce((nearestCourse, course) => {
-        const diff = Math.abs(getTermValue(course.term) - currentTermValue);
-        const nearestDiff = Math.abs(getTermValue(nearestCourse.term) - currentTermValue);
+        const diff = Math.abs(getTermValue(course.version) - currentTermValue);
+        const nearestDiff = Math.abs(getTermValue(nearestCourse.version) - currentTermValue);
 
         if (diff < nearestDiff) return course;
         if (diff > nearestDiff) return nearestCourse;
 
         // Prefer course from past term if there is a tie-breaker in closeness to the current term
-        if (getTermValue(course.term) < currentTermValue) {
+        if (getTermValue(course.version) < currentTermValue) {
           return course;
         } else {
           return nearestCourse;
@@ -92,7 +92,7 @@ export async function getStudentClassSchedule(req, res) {
     }));
 
     const waitlistCourses = await Course.find({ $or: subjectWaitlistCourseNumPairs })
-      .select("_id title subject courseNum")
+      .select("_id title subject courseNum version")
       .lean();
 
     // Populate each class with its appropriate course title, or null if the appropriate course
@@ -112,14 +112,14 @@ export async function getStudentClassSchedule(req, res) {
 
       // Get the course from the nearest term
       const nearestCourse = matchingCourses.reduce((nearestCourse, course) => {
-        const diff = Math.abs(getTermValue(course.term) - currentTermValue);
-        const nearestDiff = Math.abs(getTermValue(nearestCourse.term) - currentTermValue);
+        const diff = Math.abs(getTermValue(course.version) - currentTermValue);
+        const nearestDiff = Math.abs(getTermValue(nearestCourse.version) - currentTermValue);
 
         if (diff < nearestDiff) return course;
         if (diff > nearestDiff) return nearestCourse;
 
         // Prefer course from past term if there is a tie-breaker in closeness to the current term
-        if (getTermValue(course.term) < currentTermValue) {
+        if (getTermValue(course.version) < currentTermValue) {
           return course;
         } else {
           return nearestCourse;

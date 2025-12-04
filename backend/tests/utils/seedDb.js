@@ -43,9 +43,10 @@ function convertExtendedJSON(obj) {
  *  model: Model;
  *  fixtureName: String;
  * }} seeds
+ * @param {String} fixtureFolderName
  * @returns An object with the data from each fixture.
  */
-export async function seedDb(seeds) {
+export async function seedDb(seeds, fixtureFolderName) {
   const results = {};
 
   /**
@@ -53,7 +54,7 @@ export async function seedDb(seeds) {
    */
   for (const { model, fixtureName } of seeds) {
     const currentDir = path.dirname(fileURLToPath(import.meta.url));
-    const filePath = path.join(currentDir, "../fixtures", `${fixtureName}.json`);
+    const filePath = path.join(currentDir, `../${fixtureFolderName}`, `${fixtureName}.json`);
     const rawData = JSON.parse(await readFile(filePath, "utf-8"));
 
     // Convert extended JSON ObjectIds to Mongoose ObjectIds

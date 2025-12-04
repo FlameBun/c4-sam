@@ -5,28 +5,42 @@ import { LiaEditSolid } from "react-icons/lia";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FaRegCircleCheck } from "react-icons/fa6";
 import WaitlistIcon from "../assets/WaitlistIcon";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
 import { getRegistrationHolds } from "../api/getRegistrationHolds";
+import { AuthContext } from "../../../contexts/AuthContext";
+import { TermContext } from "../../../contexts/TermContext";
 
 export default function EnrollmentSection() {
   const navigate = useNavigate();
+
+  const { authUser } = useContext(AuthContext);
+  const { currentTerm } = useContext(TermContext);
+  const [selectedTerm, setSelectedTerm] = useState({
+    semester: currentTerm.semester,
+    year: currentTerm.year,
+  });
+
+  const termOptions = [
+    { semester: "Fall", year: 2025 },
+    { semester: "Spring", year: 2026 },
+  ];
 
   const [enrollmentDate, setEnrollmentDate] = useState(null);
   const [enrollmentTime, setEnrollmentTime] = useState(null);
 
   const { data: classes, isFetching: isClassLoading } = useQuery({
-    queryKey: ["student-classes"],
-    queryFn: () => getStudentClassSchedule(),
+    queryKey: ["student-classes", selectedTerm],
+    queryFn: () => getStudentClassSchedule(selectedTerm),
   });
 
   console.log(classes);
 
   const { data: holds, isFetching: isHoldsLoading } = useQuery({
-    queryKey: ["registration-holds"],
-    queryFn: () => getRegistrationHolds(),
+    queryKey: ["registration-holds", authUser._id],
+    queryFn: () => getRegistrationHolds(authUser._id),
   });
 
   console.log(holds);
@@ -109,10 +123,20 @@ export default function EnrollmentSection() {
               name="dropdown"
               id="dropdown"
               className="ml-5 w-[130px] rounded-full bg-[#6b000d] text-center text-[12px] text-white"
+              onChange={(e) => {
+                const [semester, year] = e.target.value.split("-");
+                setSelectedTerm({ semester, year: Number(year) });
+              }}
             >
-              <option value="Fall 2025" className="bg-white text-black">
-                Fall 2025
-              </option>
+              {termOptions.map((term) => (
+                <option
+                  key={`${term.semester}-${term.year}`}
+                  value={`${term.semester}-${term.year}`}
+                  className="bg-white text-black"
+                >
+                  {term.semester} {term.year}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -140,14 +164,13 @@ export default function EnrollmentSection() {
             </button>
           </div>
 
-          {/* sample data */}
           {isClassLoading ? (
             <div>Loading...</div>
           ) : (
-            <>
+            <div className="mt-5 overflow-y-auto" style={{ height: "calc(100vh - 275px)" }}>
               {classes.enrolledClassQuery.length > 0 && (
                 <>
-                  <div className="mt-5 rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
+                  <div className="rounded-full bg-[#6b000d] pl-2 text-[12px] text-white">
                     ENROLLED
                   </div>
 
@@ -276,7 +299,7 @@ export default function EnrollmentSection() {
                     No Classes
                   </div>
                 )}
-            </>
+            </div>
           )}
         </div>
 
@@ -304,7 +327,7 @@ export default function EnrollmentSection() {
           <div className="mt-8 border-b text-[15px]">REGISTRATION HOLDS</div>
           <div className="h-[22vh] overflow-y-auto">
             {!isHoldsLoading &&
-              (holds.holds.length > 0 ? (
+              (holds?.holds?.length > 0 ? (
                 holds?.holds?.map(({ _doc }) => {
                   const { formattedDate, formattedTime } = formatDateTime(_doc.createdAt);
 

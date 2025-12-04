@@ -31,7 +31,7 @@ export default function Header() {
   });
 
   const [isEditingDate, setIsEditingDate] = useState(false);
-  const [editedDate, setEditedDate] = useState(new Date());
+  const [editedDate, setEditedDate] = useState();
 
   // get current date
   const { data: currentDate, isLoading } = useQuery({
@@ -43,11 +43,28 @@ export default function Header() {
     enabled: authUser.role === "registrar",
   });
 
+  // sync editedDate with the system date when it loads
+  useEffect(() => {
+    if (currentDate?.data) {
+      setEditedDate(new Date(currentDate.data));
+    }
+  }, [currentDate]);
+
+  const formatLocalDateTime = (date) => {
+    if (!date) return "";
+    const offset = date.getTimezoneOffset();
+    const localDate = new Date(date.getTime() - offset * 60 * 1000);
+    return localDate.toISOString().slice(0, 16);
+  };
+
   const displayDate = currentDate?.data
     ? new Date(currentDate.data).toLocaleString()
     : "Loading date...";
 
   async function handleDateChange(newDate) {
+    // do nothing if date is cleared
+    if (!newDate) return;
+
     const current = new Date(currentDate.data);
 
     const offset = {
@@ -58,6 +75,7 @@ export default function Header() {
     };
 
     await api.put("/api/current-date", { newOffset: offset });
+    queryClient.invalidateQueries(["currentDate"]);
     setIsEditingDate(false);
   }
 
@@ -93,8 +111,11 @@ export default function Header() {
               <>
                 <input
                   type="datetime-local"
-                  value={editedDate.toISOString().slice(0, 16)}
-                  onChange={(e) => setEditedDate(new Date(e.target.value))}
+                  value={formatLocalDateTime(editedDate)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setEditedDate(value ? new Date(value) : null);
+                  }}
                   className="ml-6 rounded border"
                 />
                 <button className="ml-3" onClick={() => handleDateChange(editedDate)}>

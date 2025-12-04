@@ -2,7 +2,6 @@ import re
 import json
 import pdfplumber
 
-
 # Regular expressions for parsing course header, including dc_flag
 # Format: DEPT NUM DC_FLAG TITLE Credit(s): CREDIT [SBC: SBC]
 COURSE_HDR_RE = re.compile(r'''
@@ -17,7 +16,6 @@ COURSE_HDR_RE = re.compile(r'''
     \s*$
 ''', re.VERBOSE)
 
-
 # Regular expressions for parsing course header, without dc_flag
 # Format: DEPT NUM TITLE Credit(s): CREDIT [SBC: SBC]
 COURSE_HDR_RE_NO_FLAG = re.compile(r'''
@@ -31,7 +29,6 @@ COURSE_HDR_RE_NO_FLAG = re.compile(r'''
     \s*$
 ''', re.VERBOSE)
 
-
 # Regular expressions for parsing course sections
 # Format: CLS_NUM COMPONENT SECTION DAYS_TIME START END BUILDING ROOM INSTRUCTOR
 SECTION_RE = re.compile(r'''
@@ -42,6 +39,9 @@ SECTION_RE = re.compile(r'''
     (?P<days_time>
         (?:
             [MTWRFSU]{1,4}\s+\d{1,2}:\d{2}-\d{1,2}:\d{2}(?:AM|PM)  # e.g. TR 12:30-01:50PM
+            |RECR{1,4}\s+\d{1,2}:\d{2}-\d{1,2}:\d{2}(?:AM|PM)  # e.g. RECR 12:30-01:50PM
+            |RECT{1,4}\s+\d{1,2}:\d{2}-\d{1,2}:\d{2}(?:AM|PM)  # e.g. RECT 12:30-01:50PM
+            |TRF{1,4}\s+\d{1,2}:\d{2}-\d{1,2}:\d{2}(?:AM|PM)  # e.g. TRF 12:30-01:50PM
             |APPT\s+TBA                                  # appointment TBA
             |HTBA\s+TBA
         )
@@ -52,7 +52,6 @@ SECTION_RE = re.compile(r'''
     (?P<room>(?:\S*\d\S*|TBA|TBD|ONLINE|ARR))\s+       # room — must contain at least one digit
     (?P<instructor>.+)$                               # instructor — rest of line
 ''', re.VERBOSE)
-
 
 # Some sections do not have class numbers because they are associated with a lab
 # Regular expression for parsing course sections without class number
@@ -75,7 +74,6 @@ SECTION_RE_NO_CLS_NUM = re.compile(r'''
     (?P<instructor>.+)$                               # instructor — rest of line
 ''', re.VERBOSE)
 
-
 # Some lines continue sections without repeating class number, component, or section,
 # usually the lecture has multiple meeting times, locations, or instructors.
 # Format: DAYS_TIME START END BUILDING ROOM INSTRUCTOR
@@ -95,6 +93,8 @@ SECTION_RE_CONTINUE = re.compile(r'''
     (?P<instructor>.+)$                               # instructor — rest of line
 ''', re.VERBOSE)
 
+HEAD_LINE_RE = re.compile(r'^(Undergraduate|DEPT|Cls)')
+
 
 def file_valid(path):
     """ Check if the file at the given path is a valid PDF. """
@@ -109,8 +109,18 @@ def normalize_lines(text):
     """ Normalize text by removing extra spaces, non-breaking spaces, and empty lines. """
     text = text.replace('\xa0', ' ')
     lines = [ln.rstrip() for ln in text.splitlines() if ln.strip()]
-    lines = [ln for ln in lines if not re.match(r'^[_\-=\s]{5,}$', ln)]
-    return lines
+
+    cleaned = []
+    for ln in lines:
+        # Skip long underline/equals separators
+        if re.match(r'^[_\-=\s]{5,}$', ln):
+            continue
+        # Skip header lines
+        if HEAD_LINE_RE.match(ln):
+            continue
+        cleaned.append(ln)
+
+    return cleaned
 
 
 def parse_pdf(path):
@@ -220,7 +230,14 @@ def parse_pdf(path):
                 "room": d['room'],
                 "instructor": ' '.join(d['instructor'].split())
             }
-            current['sections'].append(section)
+            if (section['days_time'] == last_section.get("days_time", "") and
+                    section['start_date'] == last_section.get("start_date", "") and
+                    section['end_date'] == last_section.get("end_date", "") and
+                    section['building'] == last_section.get("building", "") and
+                    section['room'] == last_section.get("room", "")):
+                last_section['instructor'] = last_section['instructor'] + ';' + section['instructor']
+            else:
+                current['sections'].append(section)
             continue
 
         # if ln_stripped.startswith("Note") and current:

@@ -1,0 +1,1545 @@
+[{
+  "_id": {
+    "$oid": "6930c67df365ba044213be04"
+  },
+  "sbuId": 115045776,
+  "name": {
+    "first": "Justin",
+    "last": "Wu"
+  },
+  "email": "justin.wu.2@stonybrook.edu",
+  "role": "student",
+  "universityEntry": {
+    "semester": "Fall",
+    "year": 2022,
+    "semesterOrder": 4
+  },
+  "directAdmit": "CSE",
+  "collegeAcronym": "CEAS",
+  "classStanding": "U3",
+  "cumGpa": 3.3350980392156857,
+  "cumCredits": 57,
+  "actualGraduationTerm": {
+    "semester": "Spring",
+    "year": 2028,
+    "semesterOrder": 1
+  },
+  "aoi": null,
+  "majors": [
+    {
+      "majorName": "CSE",
+      "degree": "BS",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2024,
+        "semesterOrder": 4
+      }
+    },
+    {
+      "majorName": "BIO",
+      "degree": "BA",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "minors": [
+    {
+      "minorName": "AMS",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "plannedMajors": [
+    {
+      "majorName": "PSY",
+      "degree": "BA",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "plannedMinors": [
+    {
+      "minorName": "POL",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "unknownClasses": [
+    {
+      "classNum": 89901,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 416
+      },
+      "section": "02",
+      "term": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": null,
+      "_id": {
+        "$oid": "6930c67df365ba044213be05"
+      }
+    },
+    {
+      "classNum": 76727,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 351
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": null,
+      "_id": {
+        "$oid": "6930c67df365ba044213be06"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "CHE",
+        "courseNum": 154
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      },
+      "credits": 2,
+      "gpnc": null,
+      "grade": null,
+      "_id": {
+        "$oid": "6930c67df365ba044213be07"
+      }
+    },
+    {
+      "classNum": 77777,
+      "course": {
+        "subject": "BIO",
+        "courseNum": 201
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": "C",
+      "grade": "P",
+      "_id": {
+        "$oid": "6930c67df365ba044213be08"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "PHY",
+        "courseNum": 131
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "D",
+      "_id": {
+        "$oid": "6930c67df365ba044213be09"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "PHY",
+        "courseNum": 133
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 1,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67df365ba044213be0a"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "CHE",
+        "courseNum": 152
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67df365ba044213be0b"
+      }
+    },
+    {
+      "classNum": 12351,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 301
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2024,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be0c"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 316
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2024,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be0d"
+      }
+    },
+    {
+      "classNum": 12351,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 320
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2024,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "C-",
+      "_id": {
+        "$oid": "6930c67df365ba044213be0e"
+      }
+    },
+    {
+      "classNum": 12351,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 337
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2024,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be0f"
+      }
+    },
+    {
+      "classNum": 91137,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 361
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2024,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be10"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 215
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerII",
+        "year": 2024,
+        "semesterOrder": 3
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be11"
+      }
+    },
+    {
+      "classNum": 12351,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 337
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerII",
+        "year": 2023,
+        "semesterOrder": 3
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67df365ba044213be12"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 326
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerI",
+        "year": 2024,
+        "semesterOrder": 2
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A-",
+      "_id": {
+        "$oid": "6930c67df365ba044213be13"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 361
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerI",
+        "year": 2024,
+        "semesterOrder": 2
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "A-",
+      "_id": {
+        "$oid": "6930c67df365ba044213be14"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 395
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerI",
+        "year": 2024,
+        "semesterOrder": 2
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "A-",
+      "_id": {
+        "$oid": "6930c67df365ba044213be15"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 396
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerI",
+        "year": 2024,
+        "semesterOrder": 2
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "A-",
+      "_id": {
+        "$oid": "6930c67df365ba044213be16"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 397
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerI",
+        "year": 2024,
+        "semesterOrder": 2
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A-",
+      "_id": {
+        "$oid": "6930c67df365ba044213be17"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 398
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerI",
+        "year": 2024,
+        "semesterOrder": 2
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A-",
+      "_id": {
+        "$oid": "6930c67df365ba044213be18"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 399
+      },
+      "section": "01",
+      "term": {
+        "semester": "SummerI",
+        "year": 2024,
+        "semesterOrder": 2
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A-",
+      "_id": {
+        "$oid": "6930c67df365ba044213be19"
+      }
+    }
+  ],
+  "transferCourses": [
+    {
+      "class": "CSE420",
+      "university": "BING",
+      "credits": 3,
+      "equivalentCourse": {
+        "subject": "CSE",
+        "courseNum": 220
+      },
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be1a"
+      }
+    }
+  ],
+  "plannedSchedule": {
+    "plannedGraduationTerm": null,
+    "plannedTerms": [],
+    "_id": {
+      "$oid": "6930c67df365ba044213be1b"
+    }
+  },
+  "shoppingCart": [],
+  "auditLogEntries": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6930c67df365ba044213be1e"
+  },
+  "sbuId": 115938041,
+  "name": {
+    "first": "Amanda",
+    "last": "Wang"
+  },
+  "email": "amanda.wang.1@stonybrook.edu",
+  "role": "student",
+  "universityEntry": {
+    "semester": "Fall",
+    "year": 2022,
+    "semesterOrder": 4
+  },
+  "directAdmit": "CSE",
+  "collegeAcronym": "CEAS",
+  "classStanding": "U2",
+  "cumGpa": 2.8260869565217392,
+  "cumCredits": 26,
+  "actualGraduationTerm": {
+    "semester": "Spring",
+    "year": 2028,
+    "semesterOrder": 1
+  },
+  "aoi": null,
+  "majors": [
+    {
+      "majorName": "CSE",
+      "degree": "BS",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2024,
+        "semesterOrder": 4
+      }
+    },
+    {
+      "majorName": "AMS",
+      "degree": "BS",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "minors": [
+    {
+      "minorName": "BIO",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "plannedMajors": [
+    {
+      "majorName": "PSY",
+      "degree": "BA",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "plannedMinors": [
+    {
+      "minorName": "POL",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "unknownClasses": [
+    {
+      "classNum": 77777,
+      "course": {
+        "subject": "BIO",
+        "courseNum": 201
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": "C",
+      "grade": "P",
+      "_id": {
+        "$oid": "6930c67df365ba044213be1f"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "PHY",
+        "courseNum": 131
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "D",
+      "_id": {
+        "$oid": "6930c67df365ba044213be20"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "PHY",
+        "courseNum": 133
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 1,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67df365ba044213be21"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "CHE",
+        "courseNum": 152
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67df365ba044213be22"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "CHE",
+        "courseNum": 154
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 2,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be23"
+      }
+    },
+    {
+      "classNum": 91831,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 487
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 1,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67df365ba044213be24"
+      }
+    },
+    {
+      "classNum": 89961,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 316
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be25"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 361
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": null,
+      "_id": {
+        "$oid": "6930c67df365ba044213be26"
+      }
+    },
+    {
+      "classNum": 91831,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 487
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      },
+      "credits": 2,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be27"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 150
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2023,
+        "semesterOrder": 1
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67df365ba044213be28"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 114
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2022,
+        "semesterOrder": 4
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67df365ba044213be29"
+      }
+    },
+    {
+      "classNum": 91836,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 214
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2022,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": null,
+      "_id": {
+        "$oid": "6930c67df365ba044213be2a"
+      }
+    }
+  ],
+  "transferCourses": [],
+  "plannedSchedule": {
+    "plannedGraduationTerm": null,
+    "plannedTerms": [],
+    "_id": {
+      "$oid": "6930c67df365ba044213be2b"
+    }
+  },
+  "shoppingCart": [],
+  "auditLogEntries": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6930c67ef365ba044213be2e"
+  },
+  "sbuId": 128512012,
+  "name": {
+    "first": "Nicholas",
+    "last": "Tao"
+  },
+  "email": "nicholas.tao.1@stonybrook.edu",
+  "role": "student",
+  "universityEntry": {
+    "semester": "Fall",
+    "year": 2022,
+    "semesterOrder": 4
+  },
+  "directAdmit": "CSE",
+  "collegeAcronym": "CAS",
+  "classStanding": "U2",
+  "cumGpa": 2.513023255813954,
+  "cumCredits": 46,
+  "actualGraduationTerm": {
+    "semester": "Spring",
+    "year": 2028,
+    "semesterOrder": 1
+  },
+  "aoi": null,
+  "majors": [
+    {
+      "majorName": "BIO",
+      "degree": "BA",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    },
+    {
+      "majorName": "ENG",
+      "degree": "BA",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "minors": [
+    {
+      "minorName": "POL",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    },
+    {
+      "minorName": "ARH",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "plannedMajors": [],
+  "plannedMinors": [],
+  "unknownClasses": [
+    {
+      "classNum": 77777,
+      "course": {
+        "subject": "CHE",
+        "courseNum": 321
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "D",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be2f"
+      }
+    },
+    {
+      "classNum": 77777,
+      "course": {
+        "subject": "CHE",
+        "courseNum": 322
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "D",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be30"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "PHY",
+        "courseNum": 131
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "D",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be31"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "PHY",
+        "courseNum": 133
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 1,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be32"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "CHE",
+        "courseNum": 152
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be33"
+      }
+    },
+    {
+      "classNum": 66666,
+      "course": {
+        "subject": "CHE",
+        "courseNum": 154
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2025,
+        "semesterOrder": 1
+      },
+      "credits": 2,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be34"
+      }
+    },
+    {
+      "classNum": 91837,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 310
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2024,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be35"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 323
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "B-",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be36"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 325
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "B-",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be37"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 328
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "B+",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be38"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 214
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "C",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be39"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 216
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": null,
+      "_id": {
+        "$oid": "6930c67ef365ba044213be3a"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 214
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2023,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A-",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be3b"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 216
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2023,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "B-",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be3c"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "PHI",
+        "courseNum": 367
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2023,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "B-",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be3d"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 102
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2022,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "B-",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be3e"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "POL",
+        "courseNum": 201
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2022,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "B-",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be3f"
+      }
+    },
+    {
+      "classNum": 91838,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 114
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2022,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": null,
+      "_id": {
+        "$oid": "6930c67ef365ba044213be40"
+      }
+    }
+  ],
+  "transferCourses": [
+    {
+      "class": "CSE520",
+      "university": "BING",
+      "credits": 3,
+      "equivalentCourse": {
+        "subject": "CSE",
+        "courseNum": 320
+      },
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be41"
+      }
+    }
+  ],
+  "plannedSchedule": {
+    "plannedGraduationTerm": null,
+    "plannedTerms": [],
+    "_id": {
+      "$oid": "6930c67ef365ba044213be42"
+    }
+  },
+  "shoppingCart": [],
+  "auditLogEntries": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6930c67ef365ba044213be45"
+  },
+  "sbuId": 838195823,
+  "name": {
+    "first": "Blake",
+    "last": "Griffin"
+  },
+  "email": "blake.griffin.1@stonybrook.edu",
+  "role": "student",
+  "universityEntry": {
+    "semester": "Fall",
+    "year": 2022,
+    "semesterOrder": 4
+  },
+  "directAdmit": "CSE",
+  "collegeAcronym": "CEAS",
+  "classStanding": "U2",
+  "cumGpa": 3.8124000000000002,
+  "cumCredits": 31,
+  "actualGraduationTerm": {
+    "semester": "Spring",
+    "year": 2028,
+    "semesterOrder": 1
+  },
+  "aoi": null,
+  "majors": [
+    {
+      "majorName": "AMS",
+      "degree": "BS",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "minors": [
+    {
+      "minorName": "BIO",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "plannedMajors": [
+    {
+      "majorName": "POL",
+      "degree": "BA",
+      "degreeRequirementsVersion": {
+        "semester": "Fall",
+        "year": 2025,
+        "semesterOrder": 4
+      }
+    }
+  ],
+  "plannedMinors": [],
+  "unknownClasses": [
+    {
+      "classNum": 91133,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 301
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be46"
+      }
+    },
+    {
+      "classNum": 91134,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 361
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be47"
+      }
+    },
+    {
+      "classNum": 91837,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 310
+      },
+      "section": "01",
+      "term": {
+        "semester": "Spring",
+        "year": 2023,
+        "semesterOrder": 1
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be48"
+      }
+    },
+    {
+      "classNum": 91133,
+      "course": {
+        "subject": "BIO",
+        "courseNum": 310
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be49"
+      }
+    },
+    {
+      "classNum": 91133,
+      "course": {
+        "subject": "BIO",
+        "courseNum": 332
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be4a"
+      }
+    },
+    {
+      "classNum": 91133,
+      "course": {
+        "subject": "BIO",
+        "courseNum": 446
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2023,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "S",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be4b"
+      }
+    },
+    {
+      "classNum": 91832,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 210
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2022,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "A",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be4c"
+      }
+    },
+    {
+      "classNum": 91831,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 475
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2021,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "B+",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be4d"
+      }
+    },
+    {
+      "classNum": 91831,
+      "course": {
+        "subject": "ECO",
+        "courseNum": 321
+      },
+      "section": "01",
+      "term": {
+        "semester": "Fall",
+        "year": 2021,
+        "semesterOrder": 4
+      },
+      "credits": 4,
+      "gpnc": null,
+      "grade": "B+",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be4e"
+      }
+    },
+    {
+      "classNum": 89908,
+      "course": {
+        "subject": "CSE",
+        "courseNum": 312
+      },
+      "section": "02",
+      "term": {
+        "semester": "Fall",
+        "year": 2021,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": null,
+      "_id": {
+        "$oid": "6930c67ef365ba044213be4f"
+      }
+    },
+    {
+      "classNum": 89908,
+      "course": {
+        "subject": "AMS",
+        "courseNum": 300
+      },
+      "section": "02",
+      "term": {
+        "semester": "Fall",
+        "year": 2021,
+        "semesterOrder": 4
+      },
+      "credits": 3,
+      "gpnc": null,
+      "grade": "S",
+      "_id": {
+        "$oid": "6930c67ef365ba044213be50"
+      }
+    }
+  ],
+  "transferCourses": [],
+  "plannedSchedule": {
+    "plannedGraduationTerm": null,
+    "plannedTerms": [],
+    "_id": {
+      "$oid": "6930c67ef365ba044213be51"
+    }
+  },
+  "shoppingCart": [],
+  "auditLogEntries": [],
+  "__v": 0
+}]

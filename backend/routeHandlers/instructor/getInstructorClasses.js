@@ -9,9 +9,9 @@ export async function getInstructorClasses(req, res) {
   try {
     // authUser is the requesting instructor user
     const { authUser } = req;
+    const { semester, year } = req.query;
 
-    // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
-    const currentTerm = { semester: "Fall", year: 2025 };
+    const currentTerm = { semester, year: Number(year) };
 
     const fullName = `${authUser.name.first} ${authUser.name.last}`;
 
@@ -37,7 +37,7 @@ export async function getInstructorClasses(req, res) {
     }));
 
     const courses = await Course.find({ $or: subjectCourseNumPairs })
-      .select("_id title subject courseNum")
+      .select("_id title subject courseNum version")
       .lean();
 
     // Populate each class with its appropriate course title, or null if the appropriate course
@@ -58,14 +58,14 @@ export async function getInstructorClasses(req, res) {
 
       // Get the course from the nearest term
       const nearestCourse = matchingCourses.reduce((nearestCourse, course) => {
-        const diff = Math.abs(getTermValue(course.term) - currentTermValue);
-        const nearestDiff = Math.abs(getTermValue(nearestCourse.term) - currentTermValue);
+        const diff = Math.abs(getTermValue(course.version) - currentTermValue);
+        const nearestDiff = Math.abs(getTermValue(nearestCourse.version) - currentTermValue);
 
         if (diff < nearestDiff) return course;
         if (diff > nearestDiff) return nearestCourse;
 
         // Prefer course from past term if there is a tie-breaker in closeness to the current term
-        if (getTermValue(course.term) < currentTermValue) {
+        if (getTermValue(course.version) < currentTermValue) {
           return course;
         } else {
           return nearestCourse;

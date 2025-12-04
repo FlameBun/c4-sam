@@ -4,7 +4,7 @@ import ClassModel from "../../models/classModel.js";
 import Course from "../../models/courseModel.js";
 import Result from "../../models/result.js";
 import { Student } from "../../models/userModel.js";
-import { getTermValue } from "../../services/termUtils.js";
+import { getCurrentTerm, getTermValue } from "../../services/termUtils.js";
 import { logger } from "../../config/logger.js";
 import { Types } from "mongoose";
 import { getProgramName } from "../../memoryStore/subjectToProgramNameMap.js";
@@ -14,13 +14,20 @@ export async function getStudentDashboard(req, res) {
   try {
     // authUser is the requesting student user
     const { authUser } = req;
+    const { studentId } = req.params;
 
-    // TEMPORARY: GET CURRENT TERM DIFFERENTLY LATER
-    const currentTerm = { semester: "Fall", year: 2025 };
+    let targetStudentId;
+    if (authUser.role === "student") {
+      targetStudentId = authUser._id;
+    } else {
+      targetStudentId = studentId;
+    }
+
+    const currentTerm = await getCurrentTerm();
 
     // (TP: ChatGPT) Query for student info and unknown classes for the current term
     const studentDataQuery = Student.aggregate([
-      { $match: { _id: new Types.ObjectId(authUser._id) } },
+      { $match: { _id: new Types.ObjectId(targetStudentId) } },
       {
         $project: {
           _id: 0,
@@ -55,8 +62,8 @@ export async function getStudentDashboard(req, res) {
               as: "unknownClass",
               in: {
                 _id: "$$unknownClass._id",
-                subject: "$$unknownClass.subject",
-                courseNum: "$$unknownClass.courseNum",
+                classNum: "$$unknownClass.classNum",
+                course: "$$unknownClass.course",
               },
             },
           },
@@ -73,7 +80,7 @@ export async function getStudentDashboard(req, res) {
 
     // Query for classes the student is enrolled in for the current term
     const classesQuery = await ClassModel.find({
-      "enrolledStudents.student": authUser._id,
+      "enrolledStudents.student": targetStudentId,
       "term.year": currentTerm.year,
       "term.semester": currentTerm.semester,
     })
@@ -123,7 +130,7 @@ export async function getStudentDashboard(req, res) {
     }));
 
     // Query for the courses corresponding to the student's classes
-    const subjectCourseNumPairs = classes.map((sbuClass) => ({
+    const subjectCourseNumPairs = [...classes, ...student.unknownClasses].map((sbuClass) => ({
       subject: sbuClass.course.subject,
       courseNum: sbuClass.course.courseNum,
     }));
@@ -134,7 +141,7 @@ export async function getStudentDashboard(req, res) {
     // Populate each class with its appropriate course title, or null if the appropriate course
     // info does not exist in SAM
     const currentTermValue = getTermValue(currentTerm);
-    for (const sbuClass of classes) {
+    for (const sbuClass of [...classes, ...student.unknownClasses]) {
       // Filter by courses that correspond to the current class
       const matchingCourses = courses.filter(
         (course) =>

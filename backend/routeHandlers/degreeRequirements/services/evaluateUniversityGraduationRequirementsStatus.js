@@ -1,6 +1,7 @@
 import { universityGraduationRequirements } from "../../../memoryStore/universityGraduationRequirements.js";
 import { calculateCumCredits } from "../../../services/calculateCumCredits.js";
 import { gradeToPointValueMap } from "../../../services/gradeToPointValueMap.js";
+import { evaluateOverallRequirements } from "./evaluateOverallRequirements.js";
 
 /**
  * Evaluates university-level graduation requirements based on the student's provided information.
@@ -39,8 +40,19 @@ export function evaluateUniversityGraduationRequirementsStatus(
   };
 
   // Evaluate minimum upper-division credit requirement
-  const upperDivisionClasses = classes.filter((cls) => cls.course.courseNum >= 300);
-  const upperDivisionCredits = calculateCumCredits(upperDivisionClasses, []);
+  const upperDivisionClassesSbu = classes.filter(
+    (cls) => cls.course.courseNum >= 300 && cls.type === "sbuClass"
+  );
+  const upperDivisionClassesTransfer = classes
+    .filter((cls) => cls.course.courseNum >= 300 && cls.type === "transferCourse")
+    .map((cls) => ({
+      ...cls,
+      equivalentCourse: cls.course,
+    }));
+  const upperDivisionCredits = calculateCumCredits(
+    upperDivisionClassesSbu,
+    upperDivisionClassesTransfer
+  );
   const upperDivisionCreditRequirement = {
     status: upperDivisionCredits >= minUpperDivisionCredits ? "satisfied" : "unsatisfied",
     minUpperDivisionCredits,
@@ -75,7 +87,8 @@ export function evaluateUniversityGraduationRequirementsStatus(
 
       /**
        * If the SBC is LANG, WRT, or QPS, the class must be passed with at least a C. Otherwise,
-       * the class must be passed with either S or with a letter grade of at least a D.
+       * the class must be passed with either "S", a letter grade of at least a D, or "T" (in case
+       * the class is transferable).
        */
       if (["LANG", "WRT", "QPS"].includes(sbc)) {
         if ((gradeToPointValueMap[cls.grade] ?? 0) >= gradeToPointValueMap["C"]) {
@@ -84,6 +97,7 @@ export function evaluateUniversityGraduationRequirementsStatus(
       } else {
         if (
           cls.grade === "S" ||
+          cls.grade === "T" ||
           (gradeToPointValueMap[cls.grade] ?? 0) >= gradeToPointValueMap["D"]
         ) {
           return true;
@@ -231,25 +245,8 @@ export function evaluateUniversityGraduationRequirementsStatus(
   // All top-level requirements are "sbc" requirements and one "sbcPlusSet" requirement
   const allSbcRequirements = [...regularSbcRequirements, sbcPlusSetRequirement];
 
-  const satisfiedSbcRequirements = allSbcRequirements.filter(
-    (requirement) => requirement.status === "satisfied"
-  );
-  const inProgressSbcRequirements = allSbcRequirements.filter(
-    (requirement) => requirement.status === "pending"
-  );
-
-  // Evaluate status based on all top-level SBC requirements
-  let overallSbcRequirementsStatus;
-  if (satisfiedSbcRequirements.length === allSbcRequirements.length) {
-    overallSbcRequirementsStatus = "satisfied";
-  } else if (
-    satisfiedSbcRequirements.length + inProgressSbcRequirements.length ===
-    allSbcRequirements.length
-  ) {
-    overallSbcRequirementsStatus = "pending";
-  } else {
-    overallSbcRequirementsStatus = "unsatisfied";
-  }
+  // Evaluate overall status based on all top-level SBC requirements
+  const overallSbcRequirementsStatus = evaluateOverallRequirements(allSbcRequirements);
 
   return {
     gpaRequirement,

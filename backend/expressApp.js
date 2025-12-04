@@ -22,6 +22,9 @@ import schedulePlanningRouter from "./routers/schedulePlanningRouter.js";
 import programChangeRequestRouter from "./routers/programChangeRequest.js";
 import registrationScheduleRouter from "./routers/registrationSchedule.js";
 import degreeRequirementsRouter from "./routers/degreeRequirementsRouter.js";
+import exportRouter from "./routers/exportRouter.js";
+import studentHandlerRouter from "./routers/studentRouter.js";
+import studentProfileRouter from "./routers/studentProfileRouter.js";
 
 export const app = express();
 
@@ -51,6 +54,7 @@ app.use(authenticate);
 
 // Protected routes (requires authentication)
 app.use("/api/import", importRouter);
+app.use("/api/export", exportRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/edit", editRouter);
 app.use("/api/courses", courseCatalogRouter);
@@ -64,6 +68,8 @@ app.use("/api/program-change-request", programChangeRequestRouter);
 app.use("/api/studentClass", studentClassScheduleRouter);
 app.use("/api/registration-schedule", registrationScheduleRouter);
 app.use("/api/degree-requirements", degreeRequirementsRouter);
+app.use("/api/student", studentHandlerRouter);
+app.use("/api/student-profile", studentProfileRouter);
 
 // Global error handling
 // Must be defined after all other app.use() and routes

@@ -5,6 +5,7 @@ import { userNameSchema } from "./shared/userNameSchema.js";
 import { gradeEnum } from "./shared/gradeEnum.js";
 import { plannedScheduleSchema } from "./plannedScheduleSchema.js";
 import { courseSubschema } from "./shared/courseSubschema.js";
+import auditLogEntrySchema from "./auditLogModel.js";
 
 const userSchema = new Schema(
   {
@@ -215,7 +216,7 @@ const studentSchema = new Schema({
         },
         grade: {
           type: String,
-          enum: gradeEnum,
+          enum: [...gradeEnum, "T"],
           default: null,
         },
       }),
@@ -231,7 +232,7 @@ const studentSchema = new Schema({
             type: Schema.Types.ObjectId,
             ref: "Class",
             required: true,
-          }
+          },
         },
         { _id: false }
       ),
@@ -240,47 +241,7 @@ const studentSchema = new Schema({
     default: [],
   },
   auditLogEntries: {
-    type: [
-      new Schema(
-        {
-          actor: {
-            type: new Schema(
-              {
-                userRef: {
-                  type: Schema.Types.ObjectId,
-                  ref: "User",
-                  required: true,
-                },
-                name: {
-                  type: userNameSchema,
-                  required: true,
-                },
-                role: {
-                  type: String,
-                  enum: ["student", "instructor", "academic_advisor", "registrar"],
-                  required: true,
-                },
-              },
-              { _id: false }
-            ),
-            required: true,
-          },
-          actionType: {
-            type: String,
-            required: true,
-          },
-          actionDescription: {
-            type: String,
-            required: true,
-          },
-          note: {
-            type: String,
-            default: null,
-          },
-        },
-        { timestamps: { createdAt: true, updatedAt: false } }
-      ),
-    ],
+    type: [auditLogEntrySchema],
     required: true,
     default: [],
   },
@@ -291,23 +252,23 @@ const studentSchema = new Schema({
 });
 
 // Pre-validation middleware for students' number of majors/minors
-studentSchema.pre("validate", function (next) {
-  if (this.majors.length + this.plannedMajors.length > 2) {
-    this.invalidate(
-      "majors",
-      "Students cannot have more than two total majors (including planned majors)."
-    );
-  }
+// studentSchema.pre("validate", function (next) {
+//   if (this.majors.length + this.plannedMajors.length > 2) {
+//     this.invalidate(
+//       "majors",
+//       "Students cannot have more than two total majors (including planned majors)."
+//     );
+//   }
 
-  if (this.minors.length + this.plannedMinors.length > 3) {
-    this.invalidate(
-      "minors",
-      "Students cannot have more than three total minors (including planned minors)."
-    );
-  }
+//   if (this.minors.length + this.plannedMinors.length > 3) {
+//     this.invalidate(
+//       "minors",
+//       "Students cannot have more than three total minors (including planned minors)."
+//     );
+//   }
 
-  next();
-});
+//   next();
+// });
 
 const academicAdvisorSchema = new Schema({
   level: {

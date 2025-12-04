@@ -3,22 +3,41 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getStudentClassSchedule } from "../api/getStudentClassSchedule";
 import { useState } from "react";
 import { dropEnrolledClasses } from "../api/dropEnrolledClasses";
+import { IoIosArrowBack } from "react-icons/io";
 import toast from "react-hot-toast";
+import { useContext } from "react";
+import { TermContext } from "../../../contexts/TermContext";
 
 export default function WithdrawClassSection() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [selectedClassIds, setSelectedClassIds] = useState([]);
+  const { currentTerm } = useContext(TermContext);
 
-  const { data, isFetching } = useQuery({
-    queryKey: ["student-classes"],
-    queryFn: () => getStudentClassSchedule(),
+  const [selectedClassIds, setSelectedClassIds] = useState([]);
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const [selectedTerm, setSelectedTerm] = useState({
+    semester: currentTerm.semester,
+    year: currentTerm.year,
   });
 
-  function handleCheckboxChange(classId) {
-    setSelectedClassIds((prev) =>
-      prev.includes(classId) ? prev.filter((id) => id !== classId) : [...prev, classId],
-    );
+  const termOptions = [
+    { semester: "Fall", year: 2025 },
+    { semester: "Spring", year: 2026 },
+  ];
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["student-classes", selectedTerm],
+    queryFn: () => getStudentClassSchedule(selectedTerm),
+  });
+
+  console.log(data);
+
+  function handleCheckboxChange(cls) {
+    setSelectedClassIds((prev) => {
+      const exists = prev.find((c) => c._id === cls._id);
+
+      return exists ? prev.filter((c) => c._id !== cls._id) : [...prev, cls];
+    });
   }
 
   const dropClassMutation = useMutation({
@@ -32,20 +51,40 @@ export default function WithdrawClassSection() {
     },
   });
 
-  console.log(data);
+  const selectedClasses = selectedClassIds;
+
+  console.log(selectedClasses);
 
   return (
     <>
+      <button
+        className="mb-5 flex cursor-pointer items-center gap-1 text-[13px] hover:text-[#6b0009]"
+        onClick={() => navigate("/enrollment")}
+      >
+        <IoIosArrowBack />
+        <p>Return to My Classes</p>
+      </button>
+
       <div className="flex items-center border-b text-[15px]">
         <p>WITHDRAW CLASS</p>
         <select
           name="dropdown"
           id="dropdown"
+          onChange={(e) => {
+            const [semester, year] = e.target.value.split("-");
+            setSelectedTerm({ semester, year: Number(year) });
+          }}
           className="ml-5 w-[130px] rounded-full bg-[#6b000d] text-center text-[12px] text-white"
         >
-          <option value="Fall 2025" className="bg-white text-black">
-            Fall 2025
-          </option>
+          {termOptions.map((term) => (
+            <option
+              key={`${term.semester}-${term.year}`}
+              value={`${term.semester}-${term.year}`}
+              className="bg-white text-black"
+            >
+              {term.semester} {term.year}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -70,14 +109,19 @@ export default function WithdrawClassSection() {
               </div>
 
               {data.enrolledClassQuery.map((enrolledClass) => (
-                <div className="mt-2 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 rounded-[10px] border py-2 text-[13px]">
+                <div
+                  className={`mt-2 grid grid-cols-[1fr_1.5fr_4fr_2fr_2fr_2fr_1fr] gap-3 rounded-[10px] border py-2 text-[13px] ${
+                    selectedClasses.includes(enrolledClass) ? "border-blue-400 bg-blue-50" : ""
+                  }`}
+                  key={enrolledClass._id}
+                >
                   <div className="flex items-center justify-center">
                     <input
                       type="checkbox"
                       id="class"
                       className="h-[14px] w-[14px]"
-                      checked={selectedClassIds.includes(enrolledClass._id)}
-                      onChange={() => handleCheckboxChange(enrolledClass._id)}
+                      checked={selectedClassIds.includes(enrolledClass)}
+                      onChange={() => handleCheckboxChange(enrolledClass)}
                     />
                   </div>
                   <div className="flex items-center justify-center text-center leading-4">
@@ -104,8 +148,8 @@ export default function WithdrawClassSection() {
                     {enrolledClass.location.building} {enrolledClass.location.room}
                   </div>
                   <div className="flex items-center justify-center">
-                    {enrolledClass.instructors.map((instructor) => (
-                      <p>{instructor}</p>
+                    {enrolledClass.instructors.map((instructor, index) => (
+                      <p key={index}>{instructor}</p>
                     ))}
                   </div>
                   <div className="flex items-center justify-center"></div>
@@ -176,10 +220,10 @@ export default function WithdrawClassSection() {
           )}
 
           {data.enrolledClassQuery.length > 0 || data.waitlistClassQuery.length > 0 ? (
-            <div className="mt-5 flex gap-5 text-[13px]">
+            <div className="mt-5 mb-10 flex gap-5 text-[13px]">
               <button
                 className="w-[110px] cursor-pointer rounded-[10px] bg-[#6b000d] text-white"
-                onClick={() => dropClassMutation.mutate(selectedClassIds)}
+                onClick={() => setShowWithdrawModal(true)}
               >
                 CONFIRM
               </button>
@@ -193,6 +237,41 @@ export default function WithdrawClassSection() {
           ) : (
             <div className="flex h-[50vh] items-center justify-center text-[13px] text-[#6b000d]">
               No Classes
+            </div>
+          )}
+
+          {showWithdrawModal && (
+            <div className="absolute inset-0 flex items-center justify-center bg-[rgba(237,237,237,0.4)]">
+              <div className="w-[400px] rounded-lg border bg-white p-6 text-center">
+                <div className="mb-7 text-[14px]">
+                  Are you sure you want to withdraw from the following class(es)?
+                  <ul className="mt-3 text-center text-[13px] font-bold">
+                    {selectedClasses.map((cls) => (
+                      <li key={cls._id} className="mb-1">
+                        {cls.term?.semester} {cls.term?.year}: {cls.course.subject}{" "}
+                        {cls.course.courseNum}-{cls.section} ({cls.course.title})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="flex justify-around text-[14px]">
+                  <button
+                    className="w-[120px] cursor-pointer rounded-full border px-4 py-0.5 text-[#6b000d]"
+                    onClick={() => setShowWithdrawModal(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="w-[120px] cursor-pointer rounded-full bg-[#6b000d] px-4 py-0.5 text-white"
+                    onClick={() => {
+                      dropClassMutation.mutate(selectedClassIds.map((cls) => cls._id));
+                      setShowWithdrawModal(false);
+                    }}
+                  >
+                    Confirm
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </>

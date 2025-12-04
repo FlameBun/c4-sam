@@ -1,6 +1,6 @@
 import { IoIosInformationCircle } from "react-icons/io";
 
-export default function ClassRow({ sbuClass }) {
+export default function ClassRow({ sbuClass, units }) {
   function formatDate(dateValue) {
     const date = new Date(dateValue);
     return date.toLocaleDateString("en-US", { timeZone: "UTC" });
@@ -31,13 +31,17 @@ export default function ClassRow({ sbuClass }) {
       <div className="text-center">
         {formatDate(sbuClass.startDate)} - {formatDate(sbuClass.endDate)}
       </div>
-      <div className="text-center">{sbuClass.credits}</div>
-      <div className="text-center">
-        {sbuClass.numEnrolled < sbuClass.enrolledCapacity
-          ? "Open"
-          : sbuClass.numWaitlist < sbuClass.waitlistCapacity
-            ? "Waitlist"
-            : "Full"}
+      <div className="text-center">{units}</div>
+      <div className="flex justify-center">
+        <div
+          className={`h-[14px] w-[14px] rounded-full ${
+            sbuClass.enrolledStudents.length < sbuClass.enrolledCapacity
+              ? "bg-[#11FF00]"
+              : sbuClass.waitlist.length < sbuClass.waitlistCapacity
+                ? "bg-[#FFBB4D]"
+                : "bg-[#6b000d]"
+          }`}
+        ></div>
       </div>
     </>
   );
